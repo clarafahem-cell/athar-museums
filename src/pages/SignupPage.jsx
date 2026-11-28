@@ -4,11 +4,11 @@ import { User, Mail, LockKeyhole, Check, Circle } from "lucide-react";
 import InputField from "../components/InputField";
 import GoogleIcon from "../components/GoogleIcon";
 import { useLanguage } from "../context/LanguageContext";
+import { register } from "../services/authService";
 import logo from "../assets/images/login/logo.png";
 import hero from "../assets/images/login/hero.png";
 import "../styles/LoginPage.css";
 import "../styles/SignupPage.css";
-import { saveUser, userExists } from "../data/users";
 
 export default function SignupPage() {
   const { language } = useLanguage();
@@ -51,6 +51,7 @@ export default function SignupPage() {
   });
 
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -74,10 +75,16 @@ export default function SignupPage() {
     emailExists: isArabic
       ? "يوجد حساب بالفعل بهذا البريد الإلكتروني"
       : "An account with this email already exists",
+
+    general: isArabic
+      ? "حدث خطأ أثناء إنشاء الحساب. حاولي مرة أخرى."
+      : "Something went wrong while creating your account. Please try again.",
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (loading) return;
 
     if (!allRulesPassed) {
       setError("passwordRules");
@@ -89,14 +96,33 @@ export default function SignupPage() {
       return;
     }
 
-    if (userExists(form.email)) {
-      setError("emailExists");
-      return;
+    try {
+      setLoading(true);
+      setError("");
+
+      await register(
+        form.fullName.trim(),
+        form.email.trim(),
+        form.password
+      );
+
+      window.location.assign(`${import.meta.env.BASE_URL}?page=museums`);
+    } catch (err) {
+      const message = err.response?.data?.message || "";
+
+      if (
+        err.response?.status === 409 ||
+        message.toLowerCase().includes("already registered") ||
+        message.toLowerCase().includes("already exists")
+      ) {
+        setError("emailExists");
+      } else {
+        console.error("Signup error:", err);
+        setError("general");
+      }
+    } finally {
+      setLoading(false);
     }
-
-    saveUser({ fullName: form.fullName, email: form.email });
-
-    window.location.assign(`${import.meta.env.BASE_URL}?page=museums`);
   };
 
   return (
@@ -106,9 +132,7 @@ export default function SignupPage() {
           <img className="login-form__logo" src={logo} alt="Athar" />
 
           <header className="login-form__header">
-            <h1>
-              {isArabic ? "إنشاء حساب" : "Create Account"}
-            </h1>
+            <h1>{isArabic ? "إنشاء حساب" : "Create Account"}</h1>
 
             <p>
               {isArabic
@@ -180,8 +204,15 @@ export default function SignupPage() {
           <button
             type="submit"
             className="login-btn login-btn--gold signup-submit"
+            disabled={loading}
           >
-            {isArabic ? "إنشاء حساب" : "Sign Up"}
+            {loading
+              ? isArabic
+                ? "جاري إنشاء الحساب..."
+                : "Creating Account..."
+              : isArabic
+                ? "إنشاء حساب"
+                : "Sign Up"}
           </button>
 
           <div className="login-form__divider">
@@ -194,9 +225,7 @@ export default function SignupPage() {
           </button>
 
           <p className="login-form__signup">
-            {isArabic
-              ? "لديك حساب بالفعل؟ "
-              : "Already have an account? "}
+            {isArabic ? "لديك حساب بالفعل؟ " : "Already have an account? "}
 
             <a href={import.meta.env.BASE_URL} className="login-form__link">
               {isArabic ? "تسجيل الدخول" : "Login"}
