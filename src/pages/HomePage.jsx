@@ -1,3 +1,4 @@
+
 import {
   ArrowRight,
   Play,
@@ -34,7 +35,6 @@ const features = [
   },
 ];
 
-// استخدام نفس بيانات وصور صفحة Museums
 const featuredMuseums = [
   museums.find((museum) => museum.id === 2),
   museums.find((museum) => museum.id === 1),
@@ -154,12 +154,26 @@ export default function HomePage() {
               <h3>{museum.name}</h3>
               <p>{museum.description}</p>
 
-              <a
-                href={`${BASE}?page=museums`}
-                className="home-card__link"
-              >
-                View Details <ArrowRight size={14} />
-              </a>
+              {museum.id === 1 ? (
+                <a
+                  href={`${BASE}?page=museum-details`}
+                  className="home-card__link"
+                >
+                  View Details <ArrowRight size={14} />
+                </a>
+              ) : (
+                <span
+                  className="home-card__link"
+                  style={{
+                    cursor: "not-allowed",
+                    opacity: 0.5,
+                    pointerEvents: "none",
+                  }}
+                  aria-disabled="true"
+                >
+                  View Details <ArrowRight size={14} />
+                </span>
+              )}
             </article>
           ))}
         </div>
