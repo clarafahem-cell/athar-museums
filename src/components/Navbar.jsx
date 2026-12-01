@@ -28,6 +28,8 @@ function Navbar({
   const isBooking = variant === "booking";
   const isDetails = variant === "details";
 
+  const currentPage = new URLSearchParams(window.location.search).get("page") || "home";
+
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("user");
@@ -84,15 +86,8 @@ function Navbar({
           aria-expanded={open}
           onClick={() => setOpen(true)}
         >
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="M3 6h18M3 12h18M3 18h18" />
           </svg>
         </button>
@@ -113,24 +108,25 @@ function Navbar({
           aria-label={t("closeMenu")}
           onClick={closeMenu}
         >
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-          >
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
 
-        <a href="#home" onClick={closeMenu}>
+        <a
+          href={`${BASE}?page=home`}
+          className={currentPage === "home" ? "active" : ""}
+          onClick={closeMenu}
+        >
           {t("home")}
         </a>
 
-        <a href="#museums" className="active" onClick={closeMenu}>
+        <a
+          href={`${BASE}?page=museums`}
+          className={currentPage === "museums" ? "active" : ""}
+          onClick={closeMenu}
+        >
           {t("museums")}
         </a>
 
@@ -186,16 +182,9 @@ function Navbar({
               window.location.href = `${BASE}?page=booking`;
             }}
           >
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+              strokeLinejoin="round">
               <rect x="3" y="4" width="18" height="18" rx="2" />
               <path d="M16 2v4M8 2v4M3 10h18" />
             </svg>
@@ -205,11 +194,7 @@ function Navbar({
       </div>
 
       <div className={`navbar__search ${searchOpen ? "open" : ""}`}>
-        <Search
-          className="navbar__search-icon"
-          size={18}
-          strokeWidth={2}
-        />
+        <Search className="navbar__search-icon" size={18} strokeWidth={2} />
 
         <input
           ref={inputRef}
