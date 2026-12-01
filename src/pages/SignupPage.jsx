@@ -6,6 +6,7 @@ import GoogleIcon from "../components/GoogleIcon";
 import { useLanguage } from "../context/LanguageContext";
 import { register } from "../services/authService";
 import logo from "../assets/images/login/logo.png";
+import hero from "../assets/images/login/hero.png";
 import "../styles/LoginPage.css";
 import "../styles/SignupPage.css";
 
