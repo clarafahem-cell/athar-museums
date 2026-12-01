@@ -44,6 +44,19 @@ const DIAL_CODES = [
   { country: "US", dial: "+1" },
   { country: "DE", dial: "+49" },
   { country: "FR", dial: "+33" },
+  { country: "BR", dial: "+55" },
+  { country: "CA", dial: "+1" },
+  { country: "CN", dial: "+86" },
+  { country: "JP", dial: "+81" },
+  { country: "RU", dial: "+7" },
+  { country: "SY", dial: "+963" },
+  { country: "IQ", dial: "+964" },
+  { country: "SD", dial: "+249" },
+  { country: "MA", dial: "+212" },
+  { country: "DZ", dial: "+213" },
+  { country: "TN", dial: "+216" },
+  { country: "LY", dial: "+218" },
+  { country: "ES", dial: "+34" },
 ];
 
 const NATIONALITIES = [
