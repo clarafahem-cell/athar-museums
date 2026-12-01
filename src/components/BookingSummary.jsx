@@ -1,4 +1,3 @@
-
 import {
   CalendarDays,
   Clock,
@@ -10,9 +9,11 @@ import {
 } from "lucide-react";
 import {
   formatDate,
+  formatTimeRange,
   TICKET_TYPES,
   LANGUAGES,
-  VISITOR_TYPES,
+  NATIONALITIES,
+  CURRENCY,
 } from "../data/bookingData";
 import museums from "../data/museums";
 import { useLanguage } from "../context/LanguageContext";
@@ -20,16 +21,23 @@ import "../styles/BookingSummary.css";
 
 const EMPTY = "—";
 
+const MISSING_AR = {
+  Museum: "المتحف",
+  Date: "التاريخ",
+  Time: "الوقت",
+  Language: "اللغة",
+  Tickets: "التذاكر",
+};
+
 export default function BookingSummary({
   museum,
   date,
   time,
-  ticketLabel,
+  typeId,
   language,
   showLanguage,
   visitorsText,
-  totalEgyptian,
-  totalOther,
+  total,
   nationality,
   missing = [],
   disabled,
@@ -39,24 +47,20 @@ export default function BookingSummary({
   const isArabic = siteLanguage === "AR";
 
   const selectedMuseum = museums.find((m) => m.name === museum);
+  const selectedTicket = TICKET_TYPES.find((t) => t.id === typeId);
+  const selectedTourLanguage = LANGUAGES.find((l) => l.id === language);
+  const selectedNationality = NATIONALITIES.find((n) => n.id === nationality);
 
-  const selectedTicket = TICKET_TYPES.find(
-    (t) => t.label === ticketLabel
-  );
-
-  const selectedTourLanguage = LANGUAGES.find(
-    (lang) => lang.id === language
-  );
+  const ticketName = isArabic ? selectedTicket?.labelAr : selectedTicket?.label;
+  const nationalityName = isArabic
+    ? selectedNationality?.labelAr
+    : selectedNationality?.label;
 
   const rows = [
     {
       icon: Landmark,
       label: isArabic ? "المتحف" : "Museum",
-      value: museum
-        ? isArabic
-          ? selectedMuseum?.nameAr || museum
-          : museum
-        : "",
+      value: museum ? (isArabic ? selectedMuseum?.nameAr || museum : museum) : "",
     },
     {
       icon: CalendarDays,
@@ -66,16 +70,12 @@ export default function BookingSummary({
     {
       icon: Clock,
       label: isArabic ? "الوقت" : "Time",
-      value: time ? time.replace(":", " : ") : "",
+      value: time ? formatTimeRange(time, selectedTicket?.durationHours) : "",
     },
     {
       icon: Ticket,
       label: isArabic ? "نوع التذكرة" : "Ticket Type",
-      value: ticketLabel
-        ? isArabic
-          ? selectedTicket?.labelAr || ticketLabel
-          : ticketLabel
-        : "",
+      value: ticketName || "",
     },
     ...(showLanguage
       ? [
@@ -97,19 +97,9 @@ export default function BookingSummary({
     },
   ];
 
-  const translatedMissing = missing.map((item) => {
-    if (!isArabic) return item;
-
-    const translations = {
-      Museum: "المتحف",
-      Date: "التاريخ",
-      Time: "الوقت",
-      Language: "اللغة",
-      Tickets: "التذاكر",
-    };
-
-    return translations[item] || item;
-  });
+  const translatedMissing = missing.map((item) =>
+    isArabic ? MISSING_AR[item] || item : item
+  );
 
   return (
     <aside className="summary">
@@ -121,9 +111,7 @@ export default function BookingSummary({
         {rows.map(({ icon: Icon, label, value }) => (
           <li className="summary__row" key={label}>
             <Icon className="summary__icon" strokeWidth={1.6} />
-
             <span className="summary__label">{label}</span>
-
             <span className={`summary__value ${value ? "" : "is-empty"}`}>
               {value || EMPTY}
             </span>
@@ -131,30 +119,24 @@ export default function BookingSummary({
         ))}
       </ul>
 
-      {nationality === "egyptian" ? (
-        <div className="summary__total">
-          <span>
-            {isArabic ? "الإجمالي للمصريين" : "Egyptian Total"}
-          </span>
-          <span>EGP {totalEgyptian}</span>
-        </div>
-      ) : (
-        <div className="summary__total">
-          <span>
-            {isArabic
-              ? "الإجمالي للجنسيات الأخرى"
-              : "Other Nationality Total"}
-          </span>
-          <span>USD {totalOther}</span>
-        </div>
-      )}
-
+      <div className="summary__bottom">
       {missing.length > 0 && (
         <p className="summary__hint">
           {isArabic ? "من فضلك اختر: " : "Please select: "}
-          {translatedMissing.join("، ")}
+          {translatedMissing.join(isArabic ? "، " : ", ")}
         </p>
       )}
+
+      <div className="summary__total">
+        <span>
+          {isArabic
+            ? `الإجمالي (${nationalityName})`
+            : `${nationalityName} Total`}
+        </span>
+        <span>
+          {CURRENCY[nationality]} {total}
+        </span>
+      </div>
 
       <button
         type="button"
@@ -165,6 +147,7 @@ export default function BookingSummary({
         {isArabic ? "متابعة الحجز" : "Continue to Booking"}
         <ChevronRight strokeWidth={2.5} />
       </button>
+      </div>
     </aside>
   );
 }

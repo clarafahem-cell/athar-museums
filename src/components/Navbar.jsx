@@ -25,6 +25,7 @@ function Navbar({
 
   const closeMenu = () => setOpen(false);
   const isBooking = variant === "booking";
+  const isDetails = variant === "details";
 
   useEffect(() => {
     const onKey = (e) => {
@@ -149,28 +150,30 @@ function Navbar({
           <Search size={18} strokeWidth={2} />
         </button>
 
-        <button
-          type="button"
-          className="navbar__book"
-          onClick={() => {
-            window.location.href = `${BASE}?page=booking`;
-          }}
-        >
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
+        {!isDetails && (
+          <button
+            type="button"
+            className="navbar__book"
+            onClick={() => {
+              window.location.href = `${BASE}?page=booking`;
+            }}
           >
-            <rect x="3" y="4" width="18" height="18" rx="2" />
-            <path d="M16 2v4M8 2v4M3 10h18" />
-          </svg>
-          {t("bookNow")}
-        </button>
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <rect x="3" y="4" width="18" height="18" rx="2" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+            {t("bookNow")}
+          </button>
+        )}
       </div>
 
       <div className={`navbar__search ${searchOpen ? "open" : ""}`}>

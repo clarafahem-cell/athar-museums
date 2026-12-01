@@ -36,7 +36,14 @@ const translations = {
 };
 
 export function LanguageProvider({ children }) {
-  const [language, setLanguage] = useState("EN");
+  const [language, setLanguageState] = useState(
+    () => sessionStorage.getItem("athar-language") || "EN"
+  );
+
+  const setLanguage = (newLanguage) => {
+    setLanguageState(newLanguage);
+    sessionStorage.setItem("athar-language", newLanguage);
+  };
 
   useEffect(() => {
     document.documentElement.lang = language === "AR" ? "ar" : "en";

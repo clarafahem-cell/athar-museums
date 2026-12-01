@@ -1,5 +1,5 @@
 
-import { ArrowLeft, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
 import museums from "../data/museums";
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/MuseumDetailsPage.css";
@@ -24,17 +24,25 @@ function MuseumDetailsPage() {
 
   const museum = museums.find((m) => m.id === getMuseumId());
 
+  const BackIcon = isArabic ? ArrowRight : ArrowLeft;
+
   if (!museum) {
     return (
       <div className={`museum-details-page ${isArabic ? "rtl" : ""}`}>
-        <main className="museum-details-content md-content">
+        <main
+          className="museum-details-content md-content"
+          dir={isArabic ? "rtl" : "ltr"}
+        >
           <a href={`${BASE}?page=museums`} className="md-back">
-            <ArrowLeft size={16} strokeWidth={2.2} />
+            <BackIcon size={16} strokeWidth={2.2} />
             <span>
               {isArabic ? "العودة إلى المتاحف" : "Back to Museums"}
             </span>
           </a>
-          <p>{isArabic ? "المتحف غير موجود." : "Museum not found."}</p>
+
+          <p>
+            {isArabic ? "المتحف غير موجود." : "Museum not found."}
+          </p>
         </main>
       </div>
     );
@@ -56,15 +64,15 @@ function MuseumDetailsPage() {
 
   const rows = [
     {
-      label: isArabic ? "مواعيد الزيارة" : "Opening hours",
+      label: isArabic ? "مواعيد الزيارة" : "Opening Hours",
       value: hours,
     },
     {
-      label: isArabic ? "سعر التذكرة" : "Ticket price",
+      label: isArabic ? "سعر التذكرة" : "Ticket Price",
       value: price,
     },
     {
-      label: isArabic ? "نوع المتحف" : "Museum type",
+      label: isArabic ? "نوع المتحف" : "Museum Type",
       value: type,
     },
     {
@@ -80,7 +88,11 @@ function MuseumDetailsPage() {
         dir={isArabic ? "rtl" : "ltr"}
       >
         <a href={`${BASE}?page=museums`} className="md-back">
-          <ArrowLeft size={16} strokeWidth={2.2} className="md-arrow" />
+          <BackIcon
+            size={16}
+            strokeWidth={2.2}
+            className="md-arrow"
+          />
           <span>
             {isArabic ? "العودة إلى المتاحف" : "Back to Museums"}
           </span>
@@ -91,6 +103,7 @@ function MuseumDetailsPage() {
             <MapPin size={12} />
             {city}
           </span>
+
           <span className="md-type-label">{type}</span>
         </div>
 
@@ -112,13 +125,17 @@ function MuseumDetailsPage() {
             </div>
 
             <section className="md-about">
-              <h2>{isArabic ? "عن المتحف" : "About the Museum"}</h2>
+              <h2>
+                {isArabic ? "عن المتحف" : "About the Museum"}
+              </h2>
               <p>{description}</p>
             </section>
           </div>
 
           <aside className="md-info">
-            <h2>{isArabic ? "معلومات الزيارة" : "Visitor Info"}</h2>
+            <h2>
+              {isArabic ? "معلومات الزيارة" : "Visitor Info"}
+            </h2>
 
             <dl className="md-rows">
               {rows.map((r) => (
@@ -129,7 +146,10 @@ function MuseumDetailsPage() {
               ))}
             </dl>
 
-            <a href={`${BASE}?page=booking`} className="md-book">
+            <a
+              href={`${BASE}?page=booking&museumId=${museum.id}`}
+              className="md-book"
+            >
               {isArabic ? "احجز زيارتك" : "Book Your Visit"}
             </a>
           </aside>

@@ -19,6 +19,12 @@ export const login = async (email, password) => {
     password,
   });
 
+  const token = response.data.token;
+
+  if (token) {
+    localStorage.setItem("token", token);
+  }
+
   return response.data;
 };
 

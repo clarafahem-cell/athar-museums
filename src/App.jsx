@@ -6,7 +6,11 @@ import PaymentPage from "./pages/PaymentPage";
 import Navbar from "./components/Navbar";
 import MuseumsPage from "./pages/MuseumsPage";
 import MuseumDetailsPage from "./pages/MuseumDetailsPage";
+import ContactDetails from "./components/ContactDetails";
+import ReviewPayment from "./components/ReviewPayment";
 import { LanguageProvider } from "./context/LanguageContext";
+
+const BASE = import.meta.env.BASE_URL;
 
 function AppContent() {
   const [query, setQuery] = useState("");
@@ -23,20 +27,45 @@ function AppContent() {
     );
   }
 
-if (page === "museum-details") {
-  return (
-    <div>
-      <Navbar query={query} onQueryChange={setQuery} />
-      <MuseumDetailsPage />
-    </div>
-  );
-}
+  if (page === "museum-details") {
+    return (
+      <div>
+        <Navbar
+          query={query}
+          onQueryChange={setQuery}
+          variant="details"
+        />
+        <MuseumDetailsPage />
+      </div>
+    );
+  }
+
   if (page === "signup") {
     return <SignupPage />;
   }
 
   if (page === "booking") {
     return <BookingPage />;
+  }
+
+  if (page === "contact-details") {
+    return (
+      <ContactDetails
+        onBack={() => (window.location.href = `${BASE}?page=booking`)}
+        onNext={() => (window.location.href = `${BASE}?page=review-payment`)}
+      />
+    );
+  }
+
+  if (page === "review-payment") {
+    return (
+      <ReviewPayment
+        onBack={() => (window.location.href = `${BASE}?page=contact-details`)}
+        onEditContact={() => (window.location.href = `${BASE}?page=contact-details`)}
+        onEditBooking={() => (window.location.href = `${BASE}?page=booking`)}
+        onNext={() => (window.location.href = `${BASE}?page=payment`)}
+      />
+    );
   }
 
   if (page === "payment") {

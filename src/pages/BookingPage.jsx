@@ -1,5 +1,6 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { X } from "lucide-react";
 import Navbar from "../components/Navbar";
 import DatePicker from "../components/DatePicker";
 import TimeSlots from "../components/TimeSlots";
@@ -7,7 +8,17 @@ import LanguageSelect from "../components/LanguageSelect";
 import MuseumSelect from "../components/MuseumSelect";
 import TicketSelector from "../components/TicketSelector";
 import BookingSummary from "../components/BookingSummary";
-import { PRICES, TICKET_TYPES, VISITOR_TYPES } from "../data/bookingData";
+import museums from "../data/museums";
+import { getBookingAvailability } from "../services/bookingService";
+
+import {
+  PRICES,
+  CURRENCY,
+  TICKET_TYPES,
+  VISITOR_TYPES,
+  formatTimeRange,
+} from "../data/bookingData";
+
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/BookingPage.css";
 
@@ -15,12 +26,46 @@ const BASE = import.meta.env.BASE_URL;
 
 const EMPTY_COUNTS = { adult: 0, child: 0, student: 0 };
 
+const API_TOUR_TYPES = {
+  museum: "regular",
+  robot: "robot",
+  self: "self_guided",
+};
+
+const formatApiDate = (date) => {
+  if (!date) return "";
+
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+};
+
+const toDisplayTime = (time) => {
+  if (!time) return "";
+
+  const [hours, minutes] = time.split(":").map(Number);
+  const period = hours >= 12 ? "PM" : "AM";
+  const displayHour = hours % 12 || 12;
+
+  return `${String(displayHour).padStart(2, "0")}:${String(minutes).padStart(2, "0")} ${period}`;
+};
+
 export default function BookingPage() {
   const { language } = useLanguage();
   const isArabic = language === "AR";
 
+  const params = new URLSearchParams(window.location.search);
+  const museumId = Number(params.get("museumId"));
+
+  const preselectedMuseum = museums.find((m) => m.id === museumId);
+  const museumLocked = Boolean(preselectedMuseum);
+
+  const [showInstructions, setShowInstructions] = useState(true);
+
   const [typeId, setTypeId] = useState("museum");
-  const [museum, setMuseum] = useState("");
+  const [museum, setMuseum] = useState(preselectedMuseum?.name || "");
   const [date, setDate] = useState(null);
   const [time, setTime] = useState("");
   const [languageSelected, setLanguageSelected] = useState("");
@@ -29,30 +74,108 @@ export default function BookingPage() {
   const [countsByNationality, setCountsByNationality] = useState({
     egyptian: { ...EMPTY_COUNTS },
     other: { ...EMPTY_COUNTS },
+    expatriate: { ...EMPTY_COUNTS },
   });
+
+  // Availability API states
+  const [availability, setAvailability] = useState(null);
+  const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [availabilityError, setAvailabilityError] = useState("");
 
   const type = TICKET_TYPES.find((t) => t.id === typeId);
   const counts = countsByNationality[nationality];
+
+  const selectedMuseum = museums.find((m) => m.name === museum);
+
+  // Build displayed slots from the selected museum's schedule
+  const displayedSlots = (selectedMuseum?.visitTimes || []).map((slot) => {
+    const apiSlot = availability?.times?.find(
+      (item) => item.time === slot.time
+    );
+
+    // Wednesday = 3, Saturday = 6
+    const isSpecialDay =
+      !slot.days || !date || slot.days.includes(date.getDay());
+
+    // Only Robot Tour has a 5-person capacity
+    const isRobotFull =
+      typeId === "robot" &&
+      apiSlot &&
+      (
+        apiSlot.available === false ||
+        (
+          apiSlot.remaining !== undefined &&
+          Number(apiSlot.remaining) <= 0
+        )
+      );
+
+    return {
+      ...slot,
+      available: isSpecialDay && !isRobotFull,
+      remaining: apiSlot?.remaining,
+    };
+  });
+
+  // Fetch availability in the background
+  useEffect(() => {
+    if (!selectedMuseum || !date) {
+      setAvailability(null);
+      setAvailabilityError("");
+      setAvailabilityLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+
+    const fetchAvailability = async () => {
+      setAvailabilityError("");
+      setAvailabilityLoading(true);
+
+      try {
+        const result = await getBookingAvailability({
+          museumId: selectedMuseum.id,
+          date: formatApiDate(date),
+          tourType: API_TOUR_TYPES[typeId],
+        });
+
+        if (!cancelled) {
+          setAvailability(result);
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setAvailability(null);
+          setAvailabilityError(
+            error.response?.data?.message ||
+              (isArabic
+                ? "تعذر تحميل المواعيد المتاحة."
+                : "Could not load available time slots.")
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setAvailabilityLoading(false);
+        }
+      }
+    };
+
+    fetchAvailability();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedMuseum?.id, date, typeId]);
 
   const totalTickets = VISITOR_TYPES.reduce(
     (sum, v) => sum + counts[v.id],
     0
   );
 
-  const totalEgyptian = VISITOR_TYPES.reduce(
-    (sum, v) =>
-      sum + countsByNationality.egyptian[v.id] * PRICES.egyptian[v.id],
+  const ticketPrice = VISITOR_TYPES.reduce(
+    (sum, v) => sum + counts[v.id] * PRICES[typeId][nationality][v.id],
     0
   );
 
-  const totalOther = VISITOR_TYPES.reduce(
-    (sum, v) =>
-      sum + countsByNationality.other[v.id] * PRICES.other[v.id],
-    0
-  );
-
-  const visitorsText = VISITOR_TYPES
-    .filter((v) => counts[v.id] > 0)
+  const visitorsText = VISITOR_TYPES.filter((v) => counts[v.id] > 0)
     .map((v) => {
       const label = isArabic ? v.labelAr : v.label;
       return `${label} ${counts[v.id]}`;
@@ -73,10 +196,27 @@ export default function BookingPage() {
 
   const handleTypeChange = (id) => {
     setTypeId(id);
+    setTime("");
+    setAvailability(null);
+    setAvailabilityError("");
 
     if (!TICKET_TYPES.find((t) => t.id === id).needsLanguage) {
       setLanguageSelected("");
     }
+  };
+
+  const handleDateChange = (newDate) => {
+    setDate(newDate);
+    setTime("");
+    setAvailability(null);
+    setAvailabilityError("");
+  };
+
+  const handleMuseumChange = (newMuseum) => {
+    setMuseum(newMuseum);
+    setTime("");
+    setAvailability(null);
+    setAvailabilityError("");
   };
 
   const handleCountChange = (id, value) => {
@@ -92,161 +232,290 @@ export default function BookingPage() {
   const handleContinue = () => {
     if (!canContinue) return;
 
-    const ticketPrice =
-      nationality === "egyptian" ? totalEgyptian : totalOther;
-
     const serviceFee = Number((ticketPrice * 0.03).toFixed(2));
-
-    const finalTotal = Number(
-      (ticketPrice + serviceFee).toFixed(2)
-    );
+    const finalTotal = Number((ticketPrice + serviceFee).toFixed(2));
 
     const bookingData = {
       museum,
+      museumId: selectedMuseum?.id,
       type: type.label,
-      date,
+      typeId,
+      date: formatApiDate(date),
       time,
+      timeLabel: formatTimeRange(
+        toDisplayTime(time),
+        type.durationHours
+      ),
+      durationHours: type.durationHours,
       nationality,
       language: type.needsLanguage ? languageSelected : null,
       counts: { ...counts },
-      visitorsText: VISITOR_TYPES
-        .filter((v) => counts[v.id] > 0)
+      visitorsText: VISITOR_TYPES.filter((v) => counts[v.id] > 0)
         .map((v) => `${v.label} ${counts[v.id]}`)
         .join(", "),
       ticketPrice,
       serviceFee,
       total: finalTotal,
-      currency: nationality === "egyptian" ? "EGP" : "USD",
+      currency: CURRENCY[nationality],
     };
 
-    sessionStorage.setItem(
-      "atharBooking",
-      JSON.stringify(bookingData)
-    );
+    sessionStorage.setItem("atharBooking", JSON.stringify(bookingData));
 
-    window.location.href = `${BASE}?page=payment`;
+    window.location.href = `${BASE}?page=contact-details`;
   };
 
   return (
     <main className="booking">
-      <Navbar variant="booking" />
+      <div
+        className={`booking__page-content ${
+          showInstructions ? "booking__page-content--blurred" : ""
+        }`}
+      >
+        <Navbar variant="booking" />
 
-      <div className="booking__inner">
-        <h1 className="booking__page-title">
-          {isArabic ? "احجز تذكرتك" : "Book Your Ticket"}
-        </h1>
+        <div className="booking__inner">
+          <div className="booking__stage">
+            <h1 className="booking__page-title">
+              {isArabic ? "احجز تذكرتك" : "Book Your Ticket"}
+            </h1>
 
-        <div className="booking__body">
-          <section className="booking__card">
-            <h2 className="booking__label">
-              {isArabic ? "اختر نوع التذكرة" : "Select Ticket Type"}
-            </h2>
-
-            <div
-              className="booking__types"
-              role="radiogroup"
-              aria-label={isArabic ? "نوع التذكرة" : "Ticket type"}
-            >
-              {TICKET_TYPES.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={typeId === t.id}
-                  className={`booking__type ${
-                    typeId === t.id ? "is-selected" : ""
-                  }`}
-                  onClick={() => handleTypeChange(t.id)}
-                >
-                  <span className="booking__radio" />
-                  {isArabic ? t.labelAr : t.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="booking__grid">
-              <div className="booking__col">
+            <div className="booking__body">
+              <section className="booking__card">
                 <h2 className="booking__label">
-                  {isArabic ? "اختر المتحف" : "Select Museum"}
+                  {isArabic ? "اختر نوع التذكرة" : "Select Ticket Type"}
                 </h2>
 
-                <div className="booking__field">
-                  <MuseumSelect
-                    value={museum}
-                    onChange={setMuseum}
-                  />
-                </div>
-
-                <h2
-                  className="booking__label"
-                  style={{ marginTop: "20px" }}
+                <div
+                  className="booking__types"
+                  role="radiogroup"
+                  aria-label={isArabic ? "نوع التذكرة" : "Ticket type"}
                 >
-                  {isArabic ? "اختر تاريخ الزيارة" : "Select Visit Date"}
-                </h2>
-
-                <div className="booking__field">
-                  <DatePicker value={date} onChange={setDate} />
+                  {TICKET_TYPES.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={typeId === t.id}
+                      className={`booking__type ${
+                        typeId === t.id ? "is-selected" : ""
+                      }`}
+                      onClick={() => handleTypeChange(t.id)}
+                    >
+                      <span className="booking__radio" />
+                      {isArabic ? t.labelAr : t.label}
+                    </button>
+                  ))}
                 </div>
 
-                <div className="booking__time">
-                  <h2 className="booking__label">
-                    {isArabic ? "اختر الوقت" : "Select Time"}
-                  </h2>
-                  <TimeSlots value={time} onChange={setTime} />
-                </div>
-              </div>
+                <div className="booking__redesign-fields">
+                  <div
+                    className={`booking__museum-lang ${
+                      type.needsLanguage ? "has-language" : ""
+                    }`}
+                  >
+                    <div className="booking__museum">
+                      <h2 className="booking__label">
+                        {isArabic ? "اختر المتحف" : "Select Museum"}
+                      </h2>
 
-              <div className="booking__col">
-                {type.needsLanguage && (
-                  <div className="booking__lang">
-                    <h2 className="booking__label">
-                      {isArabic ? "اختر اللغة" : "Select Language"}
-                    </h2>
+                      <div className="booking__field">
+                        <MuseumSelect
+                          value={museum}
+                          onChange={handleMuseumChange}
+                          locked={museumLocked}
+                        />
+                      </div>
+                    </div>
 
-                    <div className="booking__field">
-                      <LanguageSelect
-                        value={languageSelected}
-                        onChange={setLanguageSelected}
+                    {type.needsLanguage && (
+                      <div className="booking__lang">
+                        <h2 className="booking__label">
+                          {isArabic ? "اختر اللغة" : "Select Language"}
+                        </h2>
+
+                        <div className="booking__field">
+                          <LanguageSelect
+                            value={languageSelected}
+                            onChange={setLanguageSelected}
+                          />
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="booking__date-time">
+                    <div className="booking__date">
+                      <h2 className="booking__label">
+                        {isArabic ? "اختر تاريخ الزيارة" : "Select Visit Date"}
+                      </h2>
+
+                      <DatePicker
+                        value={date}
+                        onChange={handleDateChange}
+                      />
+                    </div>
+
+                    <div className="booking__time">
+                      <h2 className="booking__label">
+                        {isArabic ? "اختر وقت الزيارة" : "Select Visit Time"}
+                      </h2>
+
+                      <TimeSlots
+                        value={time}
+                        onChange={setTime}
+                        typeId={typeId}
+                        slots={displayedSlots}
+                        loading={false}
+                        error=""
                       />
                     </div>
                   </div>
-                )}
 
-                <div className="booking__ticket">
-                  <h2 className="booking__label">
-                    {isArabic ? "اختر التذاكر" : "Select Ticket"}
-                  </h2>
-
-                  <div className="booking__field booking__field--tickets">
-                    <TicketSelector
-                      nationality={nationality}
-                      onNationalityChange={setNationality}
-                      counts={counts}
-                      onCountChange={handleCountChange}
-                    />
+                  <div className="booking__ticket">
+                    <div className="booking__field booking__field--tickets">
+                      <TicketSelector
+                        typeId={typeId}
+                        nationality={nationality}
+                        onNationalityChange={setNationality}
+                        counts={counts}
+                        onCountChange={handleCountChange}
+                        onViewDiscounts={() => setShowInstructions(true)}
+                      />
+                    </div>
                   </div>
                 </div>
-              </div>
-            </div>
-          </section>
+              </section>
 
-          <BookingSummary
-            museum={museum}
-            date={date}
-            time={time}
-            ticketLabel={type.label}
-            language={languageSelected}
-            showLanguage={type.needsLanguage}
-            visitorsText={visitorsText}
-            totalEgyptian={totalEgyptian}
-            totalOther={totalOther}
-            nationality={nationality}
-            missing={missing}
-            disabled={!canContinue}
-            onContinue={handleContinue}
-          />
+              <BookingSummary
+                museum={museum}
+                date={date}
+                time={time ? toDisplayTime(time) : ""}
+                typeId={typeId}
+                language={languageSelected}
+                showLanguage={type.needsLanguage}
+                visitorsText={visitorsText}
+                total={ticketPrice}
+                nationality={nationality}
+                missing={missing}
+                disabled={!canContinue}
+                onContinue={handleContinue}
+              />
+            </div>
+          </div>
         </div>
       </div>
+
+      {showInstructions && (
+        <div className="booking-instructions-overlay">
+          <section
+            className="booking-instructions"
+            dir={isArabic ? "rtl" : "ltr"}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="instructions-title"
+          >
+            <button
+              type="button"
+              className="booking-instructions__close"
+              onClick={() => setShowInstructions(false)}
+              aria-label={isArabic ? "إغلاق" : "Close"}
+            >
+              <X size={17} />
+            </button>
+
+            <h2 id="instructions-title">
+              {isArabic ? "معلومات مهمة" : "Important Information"}
+            </h2>
+
+            <p className="booking-instructions__subtitle">
+              {isArabic
+                ? "إرشادات المتحف المصري الكبير والزيارة"
+                : "Grand Egyptian Museum & Visit Guidelines"}
+            </p>
+
+            <div className="booking-instructions__item booking-instructions__hours">
+              <strong>
+                {isArabic
+                  ? "مواعيد فتح المتحف المصري الكبير:"
+                  : "Museum Opening Hours (Grand Egyptian Museum):"}
+              </strong>
+
+              <div className="booking-instructions__hours-row">
+                <span>
+                  {isArabic
+                    ? "الأحد، الاثنين، الثلاثاء، الخميس، الجمعة"
+                    : "Sun, Mon, Tue, Thu, Fri"}
+                </span>
+                <strong>
+                  {isArabic
+                    ? "المجمع: 8:30 صباحًا - 7:00 مساءً | القاعات: 9:00 صباحًا - 6:00 مساءً"
+                    : "Complex 8:30 AM - 7:00 PM - Galleries 9:00 AM - 6:00 PM"}
+                </strong>
+              </div>
+
+              <div className="booking-instructions__hours-row">
+                <span>
+                  {isArabic ? "الأربعاء والسبت" : "Wednesday & Saturday"}
+                </span>
+                <strong>
+                  {isArabic
+                    ? "المجمع: 8:30 صباحًا - 10:00 مساءً | القاعات: 9:00 صباحًا - 9:00 مساءً"
+                    : "Complex 8:30 AM - 10:00 PM - Galleries 9:00 AM - 9:00 PM"}
+                </strong>
+              </div>
+
+              <em>
+                {isArabic
+                  ? "آخر موعد للدخول قبل موعد إغلاق القاعات بساعة."
+                  : "Last entry is 1 hour before galleries closing time."}
+              </em>
+            </div>
+
+            <div className="booking-instructions__item">
+              <strong>
+                {isArabic
+                  ? "تحويل التذاكر واسترداد الأموال: جميع التذاكر المحجوزة غير قابلة للتحويل أو الاسترداد، إلا إذا تم تقديم الطلب قبل موعد الجولة المحدد بـ 48 ساعة على الأقل."
+                  : "Transferability and Refunds: All booked tickets are non-transferable and non-refundable, unless a request is submitted at least 48 hours prior to the scheduled tour time."}
+              </strong>
+            </div>
+
+            <div className="booking-instructions__item">
+              <strong>
+                {isArabic ? "التصوير والفيديو:" : "Photography & Video:"}
+              </strong>
+              {isArabic
+                ? " يُسمح باستخدام الكاميرات الشخصية والهواتف المحمولة، باستثناء المناطق المخصصة لقاعات توت عنخ آمون. ويتطلب الاستخدام التجاري إذنًا كتابيًا."
+                : " Personal cameras & mobiles are permitted except in designated Tutankhamun Galleries areas. Commercial use requires written permission."}
+            </div>
+
+            <div className="booking-instructions__item">
+              <strong>
+                {isArabic ? "الأغراض المحظورة:" : "Prohibited Items:"}
+              </strong>
+              {isArabic
+                ? " يُمنع التصوير بالفلاش، واستخدام الحوامل الثلاثية، وعصي السيلفي، والطائرات بدون طيار، والبث المباشر."
+                : " Flash photography, tripods, selfie sticks, drones, and live streaming are not allowed."}
+            </div>
+
+            <div className="booking-instructions__item">
+              <strong>
+                {isArabic ? "حجوزات المجموعات والمدارس:" : "Group & School Bookings:"}
+              </strong>
+              {isArabic
+                ? " تتواصل وكالات السياحة عبر booking@gem.eg، وتتواصل المدارس عبر learning@gem.eg."
+                : " Agencies contact booking@gem.eg - Schools contact learning@gem.eg"}
+            </div>
+
+            <button
+              type="button"
+              className="booking-instructions__continue"
+              onClick={() => setShowInstructions(false)}
+            >
+              {isArabic ? "متابعة الحجز" : "Continue to Booking ›"}
+            </button>
+          </section>
+        </div>
+      )}
     </main>
   );
 }

@@ -24,6 +24,13 @@ const museums = [
       "متحف عالمي يضم مجموعة متميزة من الآثار المصرية القديمة ومجموعة كنوز الملك توت عنخ آمون الكاملة.",
     image: grandMuseum,
     images: [grandMuseum, grandMuseumMask, grandMuseumHall],
+    visitTimes: [
+      { time: "08:00" },
+      { time: "11:00" },
+      { time: "13:00" },
+      { time: "15:00" },
+      { time: "17:00", days: [3, 6] },
+    ],
   },
   {
     id: 2,
@@ -39,6 +46,13 @@ const museums = [
     descriptionAr:
       "واحد من أشهر المتاحف في مصر، ويضم آلاف القطع الأثرية المصرية القديمة من عصور تاريخية مختلفة.",
     image: egyptianMuseum,
+    visitTimes: [
+      { time: "09:00" },
+      { time: "11:00" },
+      { time: "13:00" },
+      { time: "15:00" },
+      { time: "16:00" },
+    ],
   },
   {
     id: 3,
@@ -54,6 +68,13 @@ const museums = [
     descriptionAr:
       "متحف يعرض تاريخ الحضارة المصرية من عصور ما قبل التاريخ وحتى العصر الحديث، ويضم قاعة المومياوات الملكية.",
     image: civilizationMuseum,
+    visitTimes: [
+      { time: "09:00" },
+      { time: "11:00" },
+      { time: "13:00" },
+      { time: "15:00" },
+      { time: "16:00" },
+    ],
   },
   {
     id: 4,
@@ -69,6 +90,13 @@ const museums = [
     descriptionAr:
       "متحف متميز يعرض تماثيل مصرية قديمة وقطعًا أثرية ملكية واكتشافات أثرية من مدينة الأقصر.",
     image: luxorMuseum,
+    visitTimes: [
+      { time: "09:00" },
+      { time: "10:00" },
+      { time: "11:00" },
+      { time: "12:00" },
+      { time: "13:00" },
+    ],
   },
   {
     id: 5,
@@ -84,6 +112,13 @@ const museums = [
     descriptionAr:
       "مجموعة مميزة من الفنون الإسلامية، تشمل المخطوطات والخزف والمنسوجات والأعمال المعدنية والقطع التاريخية.",
     image: islamicArtMuseum,
+    visitTimes: [
+      { time: "09:00" },
+      { time: "11:00" },
+      { time: "13:00" },
+      { time: "15:00" },
+      { time: "16:00" },
+    ],
   },
   {
     id: 6,
@@ -99,6 +134,13 @@ const museums = [
     descriptionAr:
       "متحف مخصص لتاريخ النوبة وثقافتها وتقاليدها وتراثها الأثري.",
     image: nubianMuseum,
+    visitTimes: [
+      { time: "09:00" },
+      { time: "11:00" },
+      { time: "13:00" },
+      { time: "15:00" },
+      { time: "16:00" },
+    ],
   },
 ];
 

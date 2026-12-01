@@ -17,11 +17,10 @@ function PaymentPage() {
     sessionStorage.getItem("atharBooking") || "{}"
   );
 
-  const currentUser = JSON.parse(
-    sessionStorage.getItem("user") ||
-    localStorage.getItem("user") ||
-    "{}"
-  );
+  const contactEmail =
+    bookingData.contact?.email ||
+    bookingData.email ||
+    "";
 
   const handleResend = () => {
     alert(
@@ -44,7 +43,12 @@ function PaymentPage() {
           <TripSummaryCard bookingData={bookingData} />
 
           <PaymentSuccessCard
-            email={currentUser.email || (isArabic ? "البريد الإلكتروني غير متاح" : "Email not available")}
+            email={
+              contactEmail ||
+              (isArabic
+                ? "البريد الإلكتروني غير متاح"
+                : "Email not available")
+            }
             reference="ATH-2025-10248"
             onResend={handleResend}
             onHome={handleHome}

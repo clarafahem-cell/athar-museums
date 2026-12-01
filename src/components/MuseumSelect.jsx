@@ -5,7 +5,11 @@ import museums from "../data/museums";
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/LanguageSelect.css";
 
-export default function MuseumSelect({ value, onChange }) {
+export default function MuseumSelect({
+  value,
+  onChange,
+  locked = false,
+}) {
   const { language } = useLanguage();
   const isArabic = language === "AR";
 
@@ -46,8 +50,10 @@ export default function MuseumSelect({ value, onChange }) {
       <button
         type="button"
         className={`lang-select__field ${value ? "has-value" : ""}`}
-        aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        aria-expanded={locked ? false : open}
+        onClick={() => {
+          if (!locked) setOpen((o) => !o);
+        }}
       >
         <Landmark className="lang-select__icon" strokeWidth={1.8} />
 
@@ -67,7 +73,7 @@ export default function MuseumSelect({ value, onChange }) {
         />
       </button>
 
-      {open && (
+      {!locked && open && (
         <ul className="lang-select__list" role="listbox">
           {museums.map((museum) => (
             <li
