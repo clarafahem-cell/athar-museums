@@ -1,4 +1,6 @@
+
 import { useState } from "react";
+import { createBooking } from "../services/bookingService";
 import {
   CreditCard,
   Banknote,
@@ -53,7 +55,6 @@ const PAYMENT_METHODS = [
   },
 ];
 
-// بيانات تجريبية لو فتحتي الصفحة مباشرة من غير حجز
 const DEMO = {
   contact: {
     fullName: "Ahmed Mohamed Hassan",
@@ -70,6 +71,19 @@ const DEMO = {
   amount: "550.00",
 };
 
+const API_TOUR_TYPES = {
+  museum: "regular",
+  robot: "robot",
+  self: "self_guided",
+};
+
+const API_LANGUAGES = {
+  English: "en",
+  Arabic: "ar",
+  Spanish: "es",
+  Italian: "it",
+};
+
 function readStored() {
   try {
     return JSON.parse(sessionStorage.getItem(STORAGE_KEY)) || null;
@@ -78,17 +92,18 @@ function readStored() {
   }
 }
 
-function patchStored(patch) {
-  const current = readStored();
-  if (!current) return;
-  try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...current, ...patch }));
-  } catch {
-    /* ignore */
+function toApiPhone(phoneCode, phone) {
+  const code = String(phoneCode || "").replace(/\D/g, "");
+  let number = String(phone || "").replace(/\D/g, "");
+
+  // Remove the leading zero from local phone numbers
+  if (number.startsWith("0")) {
+    number = number.slice(1);
   }
+
+  return `+${code}${number}`;
 }
 
-// بيحوّل الحجز المتخزّن لشكل الشاشة
 function toView(stored, isArabic) {
   if (!stored) {
     return {
@@ -100,7 +115,7 @@ function toView(stored, isArabic) {
     };
   }
 
-  const d = stored.date ? new Date(stored.date) : null;
+  const d = stored.date ? new Date(`${stored.date}T00:00:00`) : null;
   const c = stored.contact || {};
   const rawVisitors = stored.visitorsText || "-";
 
@@ -108,7 +123,9 @@ function toView(stored, isArabic) {
     contact: {
       fullName: c.fullName || "-",
       email: c.email || "-",
-      mobile: c.phone ? `${c.phoneCode || ""} ${c.phone}`.trim() : "-",
+      mobile: c.phone
+        ? `${c.phoneCode || ""} ${c.phone}`.trim()
+        : "-",
       nationality: c.nationality || "-",
     },
     museum: translateMuseum(stored.museum, isArabic),
@@ -129,6 +146,7 @@ function toView(stored, isArabic) {
 
 function translateMuseum(value, isArabic) {
   if (!isArabic || !value) return value || "-";
+
   const names = {
     "Grand Egyptian Museum": "المتحف المصري الكبير",
     "The Egyptian Museum": "المتحف المصري",
@@ -137,21 +155,25 @@ function translateMuseum(value, isArabic) {
     "Museum of Islamic Art": "متحف الفن الإسلامي",
     "Nubian Museum": "متحف النوبة",
   };
+
   return names[value] || value;
 }
 
 function translateTicketType(value, isArabic) {
   if (!isArabic || !value) return value || "-";
+
   const types = {
     "Museum Ticket": "تذكرة متحف",
     "Robot Tour": "جولة بالروبوت",
     "Self Guided Tour": "جولة ذاتية",
   };
+
   return types[value] || value;
 }
 
 function translateVisitors(value, isArabic) {
   if (!isArabic || !value || value === "-") return value || "-";
+
   return value
     .replace(/\bAdults?\b/gi, "بالغين")
     .replace(/\bChildren\b/gi, "أطفال")
@@ -160,43 +182,150 @@ function translateVisitors(value, isArabic) {
     .replace(/,\s*/g, "، ");
 }
 
-/* ------------------------------------------------------------------ */
-/*  Props (كلها اختيارية):                                             */
-/*   onBack        → الرجوع لصفحة بيانات التواصل                       */
-/*   onEditContact → زرار Edit Details                                  */
-/*   onEditBooking → زرار Edit في الـ Summary                          */
-/*   onNext        → بعد Confirm Booking                               */
-/* ------------------------------------------------------------------ */
-export default function ReviewPayment({ onBack, onEditContact, onEditBooking, onNext }) {
+export default function ReviewPayment({
+  onBack,
+  onEditContact,
+  onEditBooking,
+  onNext,
+}) {
   const { language } = useLanguage();
   const isArabic = language === "AR";
-  const [view] = useState(() => toView(readStored(), isArabic));
-  const [method, setMethod] = useState(() => readStored()?.paymentMethod || "card");
-  const [agreed, setAgreed] = useState(false);
 
-  const handleConfirm = () => {
-    if (!agreed) return;
-    // بيحفظ طريقة الدفع في الحجز
-    patchStored({ paymentMethod: method, paymentLocation: "museum" });
-    // TODO: هنا تنادي على الباك اند لو عايزة تسجّلي الحجز
-    onNext?.();
+  const [view] = useState(() => toView(readStored(), isArabic));
+  const [method, setMethod] = useState(
+    () => readStored()?.paymentMethod || "card"
+  );
+  const [agreed, setAgreed] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+
+  const handleConfirm = async () => {
+    if (!agreed || submitting) return;
+
+    const stored = readStored();
+
+    if (!stored) {
+      setSubmitError(
+        isArabic
+          ? "بيانات الحجز غير موجودة. من فضلك ابدئي الحجز من جديد."
+          : "Booking data not found. Please restart your booking."
+      );
+      return;
+    }
+
+    const contact = stored.contact || {};
+
+    // Validate the required booking and contact data
+    if (
+      !stored.museumId ||
+      !stored.date ||
+      !stored.time ||
+      !stored.typeId ||
+      !contact.fullName ||
+      !contact.email ||
+      !contact.phone ||
+      !contact.nationality
+    ) {
+      setSubmitError(
+        isArabic
+          ? "بعض بيانات الحجز أو التواصل ناقصة. راجعي البيانات وحاولي مرة أخرى."
+          : "Some booking or contact details are missing. Please review your details."
+      );
+      return;
+    }
+
+    const requestData = {
+      museumId: Number(stored.museumId),
+      visitDate: stored.date,
+      time: stored.time,
+      tourType: API_TOUR_TYPES[stored.typeId],
+
+      // Current frontend pricing category.
+      // Backend values can be aligned later.
+      nationality: stored.nationality,
+
+      visitors: {
+        adult: Number(stored.counts?.adult || 0),
+        child: Number(stored.counts?.child || 0),
+        student: Number(stored.counts?.student || 0),
+      },
+
+      paymentMethod: method,
+
+      contact: {
+        name: contact.fullName.trim(),
+        email: contact.email.trim(),
+        phone: toApiPhone(contact.phoneCode, contact.phone),
+        nationality: contact.nationality,
+      },
+    };
+
+    if (stored.language) {
+      requestData.tourLanguage =
+        API_LANGUAGES[stored.language] || stored.language;
+    }
+
+    setSubmitting(true);
+    setSubmitError("");
+
+    try {
+      const response = await createBooking(requestData);
+
+      const updatedBooking = {
+        ...stored,
+        paymentMethod: method,
+        paymentLocation: "museum",
+        apiResponse: response,
+      };
+
+      sessionStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(updatedBooking)
+      );
+
+      onNext?.();
+    } catch (error) {
+      console.error("Create booking error:", error.response?.data || error);
+
+      setSubmitError(
+        error.response?.data?.message ||
+          (isArabic
+            ? "تعذر تسجيل الحجز. من فضلك حاولي مرة أخرى."
+            : "Could not create your booking. Please try again.")
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <div className={`rp-page ${isArabic ? "rtl" : ""}`} dir={isArabic ? "rtl" : "ltr"}>
+    <div
+      className={`rp-page ${isArabic ? "rtl" : ""}`}
+      dir={isArabic ? "rtl" : "ltr"}
+    >
       <Navbar variant="booking" />
 
       <div className="rp-content">
         <h1 className="rp-title">
-          {isArabic ? "مراجعة الحجز وتفضيلات الدفع" : "Review & Payment Preference"}
+          {isArabic
+            ? "مراجعة الحجز وتفضيلات الدفع"
+            : "Review & Payment Preference"}
         </h1>
 
         <main className="rp-layout">
-          {/* ---------------- Left card ---------------- */}
           <section className="rp-card rp-main">
             <div className="rp-head">
-              <h2>{isArabic ? "بيانات التواصل للزائر" : "Visitor Contact Details"}</h2>
-              <button type="button" className="rp-link" onClick={onEditContact || onBack}>
+              <h2>
+                {isArabic
+                  ? "بيانات التواصل للزائر"
+                  : "Visitor Contact Details"}
+              </h2>
+
+              <button
+                type="button"
+                className="rp-link"
+                onClick={onEditContact || onBack}
+              >
                 {isArabic ? "تعديل البيانات" : "Edit Details"}
               </button>
             </div>
@@ -206,14 +335,17 @@ export default function ReviewPayment({ onBack, onEditContact, onEditBooking, on
                 <dt>{isArabic ? "الاسم بالكامل:" : "Full Name:"}</dt>
                 <dd>{view.contact.fullName}</dd>
               </div>
+
               <div>
                 <dt>{isArabic ? "البريد الإلكتروني:" : "Email:"}</dt>
                 <dd>{view.contact.email}</dd>
               </div>
+
               <div>
                 <dt>{isArabic ? "رقم الهاتف:" : "Mobile:"}</dt>
                 <dd>{view.contact.mobile}</dd>
               </div>
+
               <div>
                 <dt>{isArabic ? "الجنسية:" : "Nationality:"}</dt>
                 <dd>{view.contact.nationality}</dd>
@@ -221,8 +353,11 @@ export default function ReviewPayment({ onBack, onEditContact, onEditBooking, on
             </dl>
 
             <h2 className="rp-question">
-              {isArabic ? "كيف تفضّل الدفع في المتحف؟" : "How Would You Like to Pay at the Museum?"}
+              {isArabic
+                ? "كيف تفضّل الدفع في المتحف؟"
+                : "How Would You Like to Pay at the Museum?"}
             </h2>
+
             <p className="rp-muted">
               {isArabic
                 ? "اختر طريقة الدفع المفضلة لديك عند وصولك إلى شباك التذاكر بالمتحف."
@@ -234,27 +369,47 @@ export default function ReviewPayment({ onBack, onEditContact, onEditBooking, on
               role="radiogroup"
               aria-label={isArabic ? "طريقة الدفع" : "Payment method"}
             >
-              {PAYMENT_METHODS.map(({ id, title, titleAr, text, textAr, Icon }) => (
-                <label key={id} className={`rp-method ${method === id ? "is-selected" : ""}`}>
-                  <input
-                    type="radio"
-                    name="payment-method"
-                    value={id}
-                    checked={method === id}
-                    onChange={() => setMethod(id)}
-                  />
-                  <span className="rp-radio" aria-hidden="true" />
-                  <span className="rp-method-body">
-                    <strong>{isArabic ? titleAr : title}</strong>
-                    <small>{isArabic ? textAr : text}</small>
-                  </span>
-                  <Icon size={20} strokeWidth={1.6} className="rp-method-icon" aria-hidden="true" />
-                </label>
-              ))}
+              {PAYMENT_METHODS.map(
+                ({ id, title, titleAr, text, textAr, Icon }) => (
+                  <label
+                    key={id}
+                    className={`rp-method ${
+                      method === id ? "is-selected" : ""
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="payment-method"
+                      value={id}
+                      checked={method === id}
+                      onChange={() => setMethod(id)}
+                    />
+
+                    <span className="rp-radio" aria-hidden="true" />
+
+                    <span className="rp-method-body">
+                      <strong>{isArabic ? titleAr : title}</strong>
+                      <small>{isArabic ? textAr : text}</small>
+                    </span>
+
+                    <Icon
+                      size={20}
+                      strokeWidth={1.6}
+                      className="rp-method-icon"
+                      aria-hidden="true"
+                    />
+                  </label>
+                )
+              )}
             </div>
 
             <div className="rp-banner">
-              <ShieldCheck size={20} strokeWidth={1.6} aria-hidden="true" />
+              <ShieldCheck
+                size={20}
+                strokeWidth={1.6}
+                aria-hidden="true"
+              />
+
               <p>
                 <strong>
                   {isArabic
@@ -273,9 +428,11 @@ export default function ReviewPayment({ onBack, onEditContact, onEditBooking, on
                 checked={agreed}
                 onChange={(e) => setAgreed(e.target.checked)}
               />
+
               <span className="rp-check" aria-hidden="true">
                 <Check size={14} strokeWidth={3} />
               </span>
+
               <span>
                 {isArabic
                   ? "أؤكد أن جميع بيانات الزوار مطابقة لبطاقات هويتهم الرسمية، وأوافق على إرشادات الزيارة والحجز الخاصة بالمتحف."
@@ -283,37 +440,90 @@ export default function ReviewPayment({ onBack, onEditContact, onEditBooking, on
               </span>
             </label>
 
+            {submitError && (
+              <p className="rp-error" role="alert">
+                {submitError}
+              </p>
+            )}
+
             <div className="rp-actions">
-              <button type="button" className="rp-btn ghost" onClick={onBack}>
-                {isArabic ? "العودة إلى بيانات التواصل ←" : "← Back to Contact Details"}
+              <button
+                type="button"
+                className="rp-btn ghost"
+                onClick={onBack}
+                disabled={submitting}
+              >
+                {isArabic
+                  ? "العودة إلى بيانات التواصل ←"
+                  : "← Back to Contact Details"}
               </button>
+
               <button
                 type="button"
                 className="rp-btn primary"
                 onClick={handleConfirm}
-                disabled={!agreed}
+                disabled={!agreed || submitting}
               >
-                {isArabic ? "تأكيد الحجز ›" : "Confirm Booking ›"}
+                {submitting
+                  ? isArabic
+                    ? "جارٍ تسجيل الحجز..."
+                    : "Creating Booking..."
+                  : isArabic
+                    ? "تأكيد الحجز ›"
+                    : "Confirm Booking ›"}
               </button>
             </div>
           </section>
 
-          {/* ---------------- Booking summary ---------------- */}
           <aside className="rp-card rp-summary">
             <div className="rp-head">
               <h2>{isArabic ? "ملخص الحجز" : "Booking Summary"}</h2>
-              <button type="button" className="rp-link" onClick={onEditBooking}>
+
+              <button
+                type="button"
+                className="rp-link"
+                onClick={onEditBooking}
+              >
                 {isArabic ? "تعديل" : "Edit"}
               </button>
             </div>
 
             <dl>
-              <SummaryRow Icon={Landmark} label={isArabic ? "المتحف" : "Museum"} value={view.museum} />
-              <SummaryRow Icon={Calendar} label={isArabic ? "التاريخ" : "Date"} value={view.date} />
-              <SummaryRow Icon={Clock} label={isArabic ? "الوقت" : "Time"} value={view.time} />
-              <SummaryRow Icon={Ticket} label={isArabic ? "نوع التذكرة" : "Ticket Type"} value={view.ticketType} />
-              <SummaryRow Icon={Users} label={isArabic ? "الزوار" : "Visitors"} value={view.visitors} />
-              <SummaryRow label={isArabic ? "سعر التذكرة" : "Ticket Price"} value={`${view.currency} ${view.amount}`} />
+              <SummaryRow
+                Icon={Landmark}
+                label={isArabic ? "المتحف" : "Museum"}
+                value={view.museum}
+              />
+
+              <SummaryRow
+                Icon={Calendar}
+                label={isArabic ? "التاريخ" : "Date"}
+                value={view.date}
+              />
+
+              <SummaryRow
+                Icon={Clock}
+                label={isArabic ? "الوقت" : "Time"}
+                value={view.time}
+              />
+
+              <SummaryRow
+                Icon={Ticket}
+                label={isArabic ? "نوع التذكرة" : "Ticket Type"}
+                value={view.ticketType}
+              />
+
+              <SummaryRow
+                Icon={Users}
+                label={isArabic ? "الزوار" : "Visitors"}
+                value={view.visitors}
+              />
+
+              <SummaryRow
+                label={isArabic ? "سعر التذكرة" : "Ticket Price"}
+                value={`${view.currency} ${view.amount}`}
+              />
+
               <SummaryRow
                 label={isArabic ? "مكان الدفع" : "Payment Location"}
                 value={isArabic ? "في المتحف" : "At Museum"}
@@ -322,7 +532,12 @@ export default function ReviewPayment({ onBack, onEditContact, onEditBooking, on
             </dl>
 
             <div className="rp-total">
-              <span>{isArabic ? "المبلغ المستحق في المتحف" : "Due at Museum"}</span>
+              <span>
+                {isArabic
+                  ? "المبلغ المستحق في المتحف"
+                  : "Due at Museum"}
+              </span>
+
               <strong>
                 {view.currency} {view.amount}
               </strong>
@@ -338,9 +553,12 @@ function SummaryRow({ Icon, label, value, gold }) {
   return (
     <div className="rp-row">
       <dt>
-        {Icon && <Icon size={18} strokeWidth={1.6} aria-hidden="true" />}
+        {Icon && (
+          <Icon size={18} strokeWidth={1.6} aria-hidden="true" />
+        )}
         {label}
       </dt>
+
       <dd className={gold ? "rp-gold" : ""}>{value}</dd>
     </div>
   );
