@@ -97,8 +97,7 @@ export default function LoginPage() {
       }
 
       window.location.assign(
-        `${import.meta.env.BASE_URL}?page=museums`
-      );
+        `${import.meta.env.BASE_URL}?page=home` );
 
     } catch (err) {
       const message = err.response?.data?.message;

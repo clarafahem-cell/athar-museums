@@ -6,6 +6,7 @@ import {
   Globe,
   ChevronDown,
   ArrowLeft,
+  LogOut,
 } from "lucide-react";
 import "../styles/Navbar.css";
 import logo from "../assets/images/logo.png";
@@ -26,6 +27,15 @@ function Navbar({
   const closeMenu = () => setOpen(false);
   const isBooking = variant === "booking";
   const isDetails = variant === "details";
+
+  const handleLogout = () => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    sessionStorage.removeItem("token");
+    sessionStorage.removeItem("user");
+
+    window.location.assign(BASE);
+  };
 
   useEffect(() => {
     const onKey = (e) => {
@@ -116,12 +126,21 @@ function Navbar({
           </svg>
         </button>
 
-        <a href="#home" onClick={closeMenu}>{t("home")}</a>
+        <a href="#home" onClick={closeMenu}>
+          {t("home")}
+        </a>
+
         <a href="#museums" className="active" onClick={closeMenu}>
           {t("museums")}
         </a>
-        <a href="#about" onClick={closeMenu}>{t("about")}</a>
-        <a href="#contact" onClick={closeMenu}>{t("contact")}</a>
+
+        <a href="#about" onClick={closeMenu}>
+          {t("about")}
+        </a>
+
+        <a href="#contact" onClick={closeMenu}>
+          {t("contact")}
+        </a>
 
         <div className="navbar__language">
           <Globe size={18} />
@@ -137,6 +156,15 @@ function Navbar({
             <option value="AR">العربية</option>
           </select>
         </div>
+
+        <button
+          type="button"
+          className="navbar__logout"
+          onClick={handleLogout}
+        >
+          <LogOut size={18} />
+          <span>Log Out</span>
+        </button>
       </nav>
 
       <div className="navbar__actions">

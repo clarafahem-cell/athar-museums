@@ -6,7 +6,6 @@ import GoogleIcon from "../components/GoogleIcon";
 import { useLanguage } from "../context/LanguageContext";
 import { register } from "../services/authService";
 import logo from "../assets/images/login/logo.png";
-import hero from "../assets/images/login/hero.png";
 import "../styles/LoginPage.css";
 import "../styles/SignupPage.css";
 
@@ -106,7 +105,7 @@ export default function SignupPage() {
         form.password
       );
 
-      window.location.assign(`${import.meta.env.BASE_URL}?page=museums`);
+      window.location.assign(`${import.meta.env.BASE_URL}?page=home`);
     } catch (err) {
       const message = err.response?.data?.message || "";
 

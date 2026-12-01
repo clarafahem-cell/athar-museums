@@ -1,0 +1,512 @@
+
+.home-page {
+  min-height: 100vh;
+  width: 100%;
+  overflow: hidden;
+  background: #f7f4ec;
+  color: #233c59;
+}
+
+/* HERO SECTION */
+
+.home-hero {
+  position: relative;
+  min-height:calc(100vh - 70px);
+  width: 100%;
+  display: flex;
+  align-items: flex-start;
+  overflow: hidden;
+  background: #f7f4ec;
+}
+
+/* HERO IMAGE */
+
+.home-hero-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center center;
+  background-repeat: no-repeat;
+  z-index: 0;
+}
+
+/* CREAM GRADIENT */
+
+.home-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      #f7f4ec 0%,
+      rgba(247, 244, 236, 0.98) 25%,
+      rgba(247, 244, 236, 0.88) 38%,
+      rgba(247, 244, 236, 0.48) 49%,
+      rgba(247, 244, 236, 0.08) 64%,
+      transparent 75%
+    ),
+    linear-gradient(
+      0deg,
+      #f7f4ec 0%,
+      rgba(247, 244, 236, 0.88) 12%,
+      rgba(247, 244, 236, 0.35) 25%,
+      transparent 42%
+    );
+}
+
+/* TEXT CONTENT */
+
+.home-hero-content {
+  position: relative;
+  z-index: 2;
+  width: 48%;
+  padding: 100px 0 80px 4.8%;
+}
+
+.home-eyebrow {
+  color: #b59643;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 5px;
+  margin: 0 0 26px;
+}
+
+.home-hero-content h1 {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-size: 55px;
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -2px;
+}
+
+.home-title-main {
+  color: #233c59;
+}
+
+.home-title-highlight {
+  color: #b79a4b;
+  max-width: 700px;
+}
+
+.home-description {
+  color: #7c838c;
+  font-size: 19px;
+  line-height: 1.55;
+  max-width: 550px;
+  margin: 20px 0 0;
+}
+
+/* BUTTONS */
+
+.home-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 17px;
+  margin-top: 12px;
+}
+
+.home-primary-button,
+.home-secondary-button {
+  min-height: 56px;
+  padding: 0 30px;
+  border-radius: 35px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.25s ease;
+}
+
+.home-primary-button {
+  background: #b69a4b;
+  color: white;
+  border: 1px solid #b69a4b;
+  box-shadow: 0 5px 12px rgba(133, 107, 45, 0.18);
+}
+
+.home-primary-button:hover:not(:disabled) {
+  background: #a88a3d;
+  transform: translateY(-2px);
+}
+
+.home-secondary-button {
+  background: rgba(255, 255, 255, 0.55);
+  color: #b69a4b;
+  border: 1.5px solid #b69a4b;
+}
+
+.home-secondary-button:hover:not(:disabled) {
+  background: #b69a4b;
+  color: white;
+}
+
+/* TEMPORARILY DISABLED BUTTONS */
+
+.home-primary-button:disabled,
+.home-secondary-button:disabled {
+  cursor: not-allowed;
+  opacity: 1;
+  transform: none;
+}
+
+/* TABLET */
+
+@media (max-width: 1024px) {
+  .home-hero {
+    min-height: calc(100vh - 80px);
+  }
+
+  .home-hero-content {
+    width: 55%;
+    padding-top: 90px;
+  }
+
+  .home-hero-content h1 {
+    font-size: 54px;
+  }
+
+  .home-description {
+    font-size: 17px;
+  }
+
+  .home-hero-image {
+    background-position: right center;
+  }
+}
+
+/* MOBILE */
+
+@media (max-width: 700px) {
+  .home-hero {
+    min-height: calc(100vh - 75px);
+    align-items: flex-start;
+  }
+
+   .home-hero-image {
+  left: 0;
+  width: 100%;
+  background-position: center;
+  opacity: 0.45;
+}
+
+  .home-hero::before {
+    background:
+      linear-gradient(
+        90deg,
+        rgba(247, 244, 236, 0.96),
+        rgba(247, 244, 236, 0.65)
+      ),
+      linear-gradient(
+        0deg,
+        #f7f4ec,
+        transparent 55%
+      );
+  }
+
+  .home-hero-content {
+    width: 100%;
+    padding: 75px 24px 100px;
+  }
+
+  .home-eyebrow {
+    font-size: 10px;
+    letter-spacing: 3px;
+    margin-bottom: 20px;
+  }
+
+  .home-hero-content h1 {
+    font-size: clamp(42px, 11vw, 55px);
+    letter-spacing: -1px;
+  }
+
+  .home-description {
+    font-size: 16px;
+    max-width: 100%;
+    line-height: 1.6;
+    margin-top: 22px;
+  }
+
+  .home-actions {
+    gap: 12px;
+    margin-top: 22px;
+  }
+
+  .home-primary-button,
+  .home-secondary-button {
+    min-height: 49px;
+    padding: 0 20px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 380px) {
+  .home-actions {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .home-primary-button,
+  .home-secondary-button {
+    width: 100%;
+  }
+}
+.home-primary-button:disabled,
+.home-secondary-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.75;
+  transform: none;
+}
+/* SECTION 2: WHY ATHAR + FEATURED MUSEUMS */
+
+.home-features {
+  width: 100%;
+  padding: 50px 4.8% 50px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-sizing: border-box;
+  background: #f7f4ec;
+}
+
+.home-heading {
+  margin: 0;
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #233c59;
+  text-align: center;
+}
+
+.home-heading span {
+  color: #b79a4b;
+}
+
+.home-heading--second {
+  margin-top: 44px;
+}
+
+.home-subheading {
+  margin: 10px 0 26px;
+  font-size: 20px;
+  color: #7c838c;
+  text-align: center;
+}
+
+.home-cards {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 40px;
+}
+
+.home-card {
+  background: #fff;
+  border: 1px solid #e8e3d6;
+  border-radius: 24px;
+  box-sizing: border-box;
+}
+
+.home-card h3 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 600;
+  color: #233c59;
+}
+
+/* feature cards */
+.home-card--feature {
+  min-height: 240px;
+  padding: 32px;
+}
+
+.home-card__icon {
+  width: 60px;
+  height: 60px;
+  margin-bottom: 16px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #e8e3d6;
+  border-radius: 14px;
+  background: #f7f4ec;
+  color: #b79a4b;
+}
+
+.home-card--feature p {
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.5;
+  color: #7c838c;
+}
+
+/* museum cards */
+.home-card--museum {
+  padding: 18px 18px 28px;
+}
+
+.home-card__image {
+  position: relative;
+  height: 200px;
+  margin-bottom: 16px;
+  border-radius: 16px;
+  background-size: cover;
+  background-position: center;
+}
+
+.home-card__tag {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 5px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #233c59;
+  font-size: 14px;
+}
+
+.home-card__tag svg {
+  color: #b79a4b;
+}
+
+.home-card__heart {
+  position: absolute;
+  top: 10px;
+  right: 12px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.home-card--museum h3 {
+  font-size: 24px;
+}
+
+.home-card--museum p {
+  margin: 0 0 16px;
+  font-size: 16px;
+  color: #7c838c;
+}
+
+.home-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #b79a4b;
+  font-size: 16px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.home-viewall {
+  margin-top: 28px;
+  height: 56px;
+  padding: 0 32px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  border: 1.5px solid #b79a4b;
+  border-radius: 999px;
+  color: #b79a4b;
+  font-size: 18px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: 0.25s ease;
+}
+
+.home-viewall:hover {
+  background: #b79a4b;
+  color: #fff;
+}
+
+@media (max-width: 1024px) {
+  .home-cards {
+    gap: 20px;
+  }
+
+  .home-card--feature {
+    padding: 22px;
+  }
+
+  .home-card h3,
+  .home-card--museum h3 {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 700px) {
+  .home-features {
+    padding: 40px 16px;
+  }
+
+  .home-heading {
+    font-size: 28px;
+  }
+
+  .home-subheading {
+    font-size: 15px;
+  }
+
+  .home-cards {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .home-card--feature {
+    min-height: 0;
+  }
+
+  .home-card--feature p,
+  .home-card--museum p,
+  .home-card__link {
+    font-size: 14px;
+  }
+
+  .home-card__image {
+    height: 180px;
+  }
+
+  .home-viewall {
+    height: 48px;
+    font-size: 15px;
+  }
+}
+/* Smaller sizes (desktop only) */
+@media (min-width: 701px) {
+  .home-features { padding: 36px 4.8% 40px; }
+
+  .home-heading { font-size: 36px; }
+  .home-heading--second { margin-top: 32px; }
+  .home-subheading { margin: 8px 0 20px; font-size: 16px; }
+
+  .home-cards { gap: 28px; }
+  .home-card { border-radius: 20px; }
+  .home-card h3 { font-size: 20px; }
+
+  .home-card--feature { min-height: 190px; padding: 24px; }
+  .home-card__icon { width: 48px; height: 48px; margin-bottom: 12px; border-radius: 12px; }
+  .home-card--feature p { font-size: 15px; }
+
+  .home-card--museum { padding: 14px 14px 22px; }
+  .home-card__image { height: 170px; margin-bottom: 12px; border-radius: 14px; }
+  .home-card__tag { padding: 4px 12px; font-size: 12px; }
+  .home-card--museum h3 { font-size: 20px; }
+  .home-card--museum p { font-size: 14px; margin-bottom: 12px; }
+  .home-card__link { font-size: 14px; }
+
+  .home-viewall { margin-top: 24px; height: 46px; padding: 0 26px; font-size: 15px; }
+}

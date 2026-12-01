@@ -1,5 +1,6 @@
 import { useState } from "react";
 import LoginPage from "./pages/LoginPage";
+import HomePage from "./pages/HomePage";
 import SignupPage from "./pages/SignupPage";
 import BookingPage from "./pages/BookingPage";
 import PaymentPage from "./pages/PaymentPage";
@@ -17,6 +18,10 @@ function AppContent() {
 
   const params = new URLSearchParams(window.location.search);
   const page = params.get("page");
+  
+  if (page === "home") {
+  return <HomePage />;
+}
 
   if (page === "museums") {
     return (
