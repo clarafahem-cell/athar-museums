@@ -19,6 +19,7 @@ import { useLanguage } from "../context/LanguageContext";
 import "../styles/ReviewPayment.css";
 
 const STORAGE_KEY = "atharBooking";
+const COMPLETED_STORAGE_KEY = "atharCompletedBooking";
 
 const PAYMENT_METHODS = [
   {
@@ -96,7 +97,6 @@ function toApiPhone(phoneCode, phone) {
   const code = String(phoneCode || "").replace(/\D/g, "");
   let number = String(phone || "").replace(/\D/g, "");
 
-  // Remove the leading zero from local phone numbers
   if (number.startsWith("0")) {
     number = number.slice(1);
   }
@@ -215,7 +215,6 @@ export default function ReviewPayment({
 
     const contact = stored.contact || {};
 
-    // Validate the required booking and contact data
     if (
       !stored.museumId ||
       !stored.date ||
@@ -239,19 +238,13 @@ export default function ReviewPayment({
       visitDate: stored.date,
       time: stored.time,
       tourType: API_TOUR_TYPES[stored.typeId],
-
-      // Current frontend pricing category.
-      // Backend values can be aligned later.
       nationality: stored.nationality,
-
       visitors: {
         adult: Number(stored.counts?.adult || 0),
         child: Number(stored.counts?.child || 0),
         student: Number(stored.counts?.student || 0),
       },
-
       paymentMethod: method,
-
       contact: {
         name: contact.fullName.trim(),
         email: contact.email.trim(),
@@ -271,7 +264,9 @@ export default function ReviewPayment({
     try {
       const response = await createBooking(requestData);
 
-      const updatedBooking = {
+      // Keep a separate copy for the success page.
+      // The in-progress booking is cleared only after the API succeeds.
+      const completedBooking = {
         ...stored,
         paymentMethod: method,
         paymentLocation: "museum",
@@ -279,14 +274,17 @@ export default function ReviewPayment({
       };
 
       sessionStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(updatedBooking)
+        COMPLETED_STORAGE_KEY,
+        JSON.stringify(completedBooking)
       );
+
+      sessionStorage.removeItem(STORAGE_KEY);
 
       onNext?.();
     } catch (error) {
       console.error("Create booking error:", error.response?.data || error);
 
+      // Do not clear atharBooking when the API request fails.
       setSubmitError(
         error.response?.data?.message ||
           (isArabic

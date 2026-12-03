@@ -7,20 +7,40 @@ import TripSummaryCard from "../components/TripSummaryCard";
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/PaymentPage.css";
 
+const COMPLETED_STORAGE_KEY = "atharCompletedBooking";
+const BOOKING_STORAGE_KEY = "atharBooking";
+
+function readCompletedBooking() {
+  try {
+    return JSON.parse(
+      sessionStorage.getItem(COMPLETED_STORAGE_KEY) || "{}"
+    );
+  } catch {
+    return {};
+  }
+}
+
 function PaymentPage() {
   const [query, setQuery] = useState("");
 
   const { language } = useLanguage();
   const isArabic = language === "AR";
 
-  const bookingData = JSON.parse(
-    sessionStorage.getItem("atharBooking") || "{}"
-  );
+  const [bookingData] = useState(() => readCompletedBooking());
 
   const contactEmail =
     bookingData.contact?.email ||
     bookingData.email ||
     "";
+
+  const apiResponse = bookingData.apiResponse || {};
+
+  const reference =
+    apiResponse.bookingReference ||
+    apiResponse.reference ||
+    apiResponse.booking?.bookingReference ||
+    apiResponse.booking?.reference ||
+    "ATH-2025-10248";
 
   const handleResend = () => {
     alert(
@@ -31,6 +51,10 @@ function PaymentPage() {
   };
 
   const handleHome = () => {
+    // Clear booking data only. Login and account data remain untouched.
+    sessionStorage.removeItem(BOOKING_STORAGE_KEY);
+    sessionStorage.removeItem(COMPLETED_STORAGE_KEY);
+
     window.location.href = `${import.meta.env.BASE_URL}?page=museums`;
   };
 
@@ -49,7 +73,7 @@ function PaymentPage() {
                 ? "البريد الإلكتروني غير متاح"
                 : "Email not available")
             }
-            reference="ATH-2025-10248"
+            reference={reference}
             onResend={handleResend}
             onHome={handleHome}
           />
