@@ -23,6 +23,7 @@ import { useLanguage } from "../context/LanguageContext";
 import "../styles/BookingPage.css";
 
 const BASE = import.meta.env.BASE_URL;
+const STORAGE_KEY = "atharBooking";
 
 const EMPTY_COUNTS = { adult: 0, child: 0, student: 0 };
 
@@ -58,6 +59,66 @@ const toDisplayTime = (time) => {
   return `${String(displayHour).padStart(2, "0")}:${String(minutes).padStart(2, "0")} ${period}`;
 };
 
+const readSavedBooking = () => {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
+    return saved && typeof saved === "object" ? saved : null;
+  } catch {
+    return null;
+  }
+};
+
+const parseSavedDate = (value) => {
+  if (!value) return null;
+
+  const [year, month, day] = value.split("-").map(Number);
+
+  if (!year || !month || !day) return null;
+
+  const date = new Date(year, month - 1, day);
+
+  return Number.isNaN(date.getTime()) ? null : date;
+};
+
+const getSavedCounts = (savedBooking) => {
+  const savedCounts = savedBooking?.countsByNationality;
+
+  if (savedCounts) {
+    return {
+      egyptian: {
+        ...EMPTY_COUNTS,
+        ...(savedCounts.egyptian || {}),
+      },
+      other: {
+        ...EMPTY_COUNTS,
+        ...(savedCounts.other || {}),
+      },
+      expatriate: {
+        ...EMPTY_COUNTS,
+        ...(savedCounts.expatriate || {}),
+      },
+    };
+  }
+
+  // Support bookings saved by the previous version
+  const result = {
+    egyptian: { ...EMPTY_COUNTS },
+    other: { ...EMPTY_COUNTS },
+    expatriate: { ...EMPTY_COUNTS },
+  };
+
+  const nationality = savedBooking?.nationality;
+
+  if (result[nationality] && savedBooking?.counts) {
+    result[nationality] = {
+      ...EMPTY_COUNTS,
+      ...savedBooking.counts,
+    };
+  }
+
+  return result;
+};
+
 export default function BookingPage() {
   const { language } = useLanguage();
   const isArabic = language === "AR";
@@ -68,21 +129,48 @@ export default function BookingPage() {
   const preselectedMuseum = museums.find((m) => m.id === museumId);
   const museumLocked = Boolean(preselectedMuseum);
 
-  const [showInstructions, setShowInstructions] = useState(true);
+  // Read the previous booking once when the page opens
+  const [savedBooking] = useState(() => readSavedBooking());
+
+  const [showInstructions, setShowInstructions] = useState(
+    () => !savedBooking
+  );
   const [showLimitWarning, setShowLimitWarning] = useState(false);
 
-  const [typeId, setTypeId] = useState("museum");
-  const [museum, setMuseum] = useState(preselectedMuseum?.name || "");
-  const [date, setDate] = useState(null);
-  const [time, setTime] = useState("");
-  const [languageSelected, setLanguageSelected] = useState("");
-  const [nationality, setNationality] = useState("egyptian");
+  const [typeId, setTypeId] = useState(() =>
+    TICKET_TYPES.some((t) => t.id === savedBooking?.typeId)
+      ? savedBooking.typeId
+      : "museum"
+  );
 
-  const [countsByNationality, setCountsByNationality] = useState({
-    egyptian: { ...EMPTY_COUNTS },
-    other: { ...EMPTY_COUNTS },
-    expatriate: { ...EMPTY_COUNTS },
-  });
+  const [museum, setMuseum] = useState(
+    () => preselectedMuseum?.name || savedBooking?.museum || ""
+  );
+
+  const [date, setDate] = useState(
+    () => parseSavedDate(savedBooking?.date)
+  );
+
+  const [time, setTime] = useState(
+    () => savedBooking?.time || ""
+  );
+
+  const [languageSelected, setLanguageSelected] = useState(
+    () => savedBooking?.language || ""
+  );
+
+  const [nationality, setNationality] = useState(
+    () =>
+      ["egyptian", "other", "expatriate"].includes(
+        savedBooking?.nationality
+      )
+        ? savedBooking.nationality
+        : "egyptian"
+  );
+
+  const [countsByNationality, setCountsByNationality] = useState(
+    () => getSavedCounts(savedBooking)
+  );
 
   const [availability, setAvailability] = useState(null);
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
@@ -117,11 +205,10 @@ export default function BookingPage() {
       (item) => item.time === slot.time
     );
 
-    // Wednesday = 3, Saturday = 6
     const isSpecialDay =
       !slot.days || !date || slot.days.includes(date.getDay());
 
-    // Robot Tour time-slot availability from the API
+    // Keep the existing Robot Tour API capacity behavior
     const isRobotFull =
       typeId === "robot" &&
       apiSlot &&
@@ -297,6 +384,7 @@ export default function BookingPage() {
     const finalTotal = Number((ticketPrice + serviceFee).toFixed(2));
 
     const bookingData = {
+      ...savedBooking,
       museum,
       museumId: selectedMuseum?.id,
       type: type.label,
@@ -310,7 +398,15 @@ export default function BookingPage() {
       durationHours: type.durationHours,
       nationality,
       language: type.needsLanguage ? languageSelected : null,
+
+      // Save both the selected nationality counts and all nationality counts
       counts: { ...counts },
+      countsByNationality: {
+        egyptian: { ...countsByNationality.egyptian },
+        other: { ...countsByNationality.other },
+        expatriate: { ...countsByNationality.expatriate },
+      },
+
       visitorsText: VISITOR_TYPES.filter(
         (visitor) => counts[visitor.id] > 0
       )
@@ -322,7 +418,10 @@ export default function BookingPage() {
       currency: CURRENCY[nationality],
     };
 
-    sessionStorage.setItem("atharBooking", JSON.stringify(bookingData));
+    sessionStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify(bookingData)
+    );
 
     window.location.href = `${BASE}?page=contact-details`;
   };
@@ -428,8 +527,8 @@ export default function BookingPage() {
                         onChange={setTime}
                         typeId={typeId}
                         slots={displayedSlots}
-                        loading={false}
-                        error=""
+                        loading={availabilityLoading}
+                        error={availabilityError}
                       />
                     </div>
                   </div>
