@@ -59,6 +59,7 @@ const DIAL_CODES = [
   { country: "ES", dial: "+34" },
 ];
 
+
 const NATIONALITIES = [
   "Egypt (مصر)",
   "Saudi Arabia (السعودية)",
@@ -70,8 +71,22 @@ const NATIONALITIES = [
   "Germany",
   "France",
   "Italy",
+  "Brazil",
+  "Canada",
+  "China",
+  "Japan",
+  "Russia",
+  "Syria",
+  "Iraq",
+  "Sudan",
+  "Morocco",
+  "Algeria",
+  "Tunisia",
+  "Libya",
+  "Spain",
   "Other",
 ];
+
 
 // بيانات تجريبية لو مفيش حجز متخزّن (لو فتحتي الصفحة مباشرة)
 const DEMO_BOOKING = {
@@ -220,6 +235,20 @@ function translateNationality(value, isArabic) {
     Germany: "ألمانيا",
     France: "فرنسا",
     Italy: "إيطاليا",
+
+    Brazil: "البرازيل",
+    Canada: "كندا",
+    China: "الصين",
+    Japan: "اليابان",
+    Russia: "روسيا",
+    Syria: "سوريا",
+    Iraq: "العراق",
+    Sudan: "السودان",
+    Morocco: "المغرب",
+    Algeria: "الجزائر",
+    Tunisia: "تونس",
+    Libya: "ليبيا",
+    Spain: "إسبانيا",
     Other: "أخرى",
   };
   return translations[value] || value;

@@ -1,3 +1,4 @@
+
 import { Info, Minus, Plus } from "lucide-react";
 import {
   NATIONALITIES,
@@ -7,8 +8,6 @@ import {
 } from "../data/bookingData";
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/TicketSelector.css";
-
-const MAX_PER_TYPE = 10;
 
 export default function TicketSelector({
   typeId = "museum",
@@ -73,7 +72,9 @@ export default function TicketSelector({
             <div className="ticket-card" key={v.id}>
               <div className="ticket-card__info-col">
                 <div className="ticket-card__header">
-                  <span className="ticket-card__title">{visitorLabel}</span>
+                  <span className="ticket-card__title">
+                    {visitorLabel}
+                  </span>
 
                   <span
                     className="ticket-card__info"
@@ -81,7 +82,9 @@ export default function TicketSelector({
                     aria-label={visitorHint}
                   >
                     <Info strokeWidth={1.8} />
-                    <span className="ticket-card__tip">{visitorHint}</span>
+                    <span className="ticket-card__tip">
+                      {visitorHint}
+                    </span>
                   </span>
                 </div>
 
@@ -100,13 +103,17 @@ export default function TicketSelector({
                       : `Remove one ${v.label}`
                   }
                   disabled={count === 0}
-                  onClick={() => onCountChange(v.id, count - 1)}
+                  onClick={() =>
+                    onCountChange(v.id, Math.max(0, count - 1))
+                  }
                 >
                   <Minus strokeWidth={2.5} />
                 </button>
 
                 <span
-                  className={`ticket-card__count ${count > 0 ? "is-active" : ""}`}
+                  className={`ticket-card__count ${
+                    count > 0 ? "is-active" : ""
+                  }`}
                 >
                   {count}
                 </span>
@@ -119,7 +126,6 @@ export default function TicketSelector({
                       ? `إضافة تذكرة ${visitorLabel}`
                       : `Add one ${v.label}`
                   }
-                  disabled={count === MAX_PER_TYPE}
                   onClick={() => onCountChange(v.id, count + 1)}
                 >
                   <Plus strokeWidth={2.5} />

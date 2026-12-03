@@ -46,25 +46,26 @@ export const NATIONALITIES = [
 
 // الأسعار حسب نوع التذكرة ثم الجنسية.
 // PRICES[typeId][nationality] = { adult, child, student }
+
 const MUSEUM_PRICES = {
   egyptian: { adult: 220, child: 110, student: 110 },
-  other: { adult: 50, child: 30, student: 25 },
-  expatriate: { adult: 500, child: 250, student: 250 }, // TODO: مؤقتة
+  other: { adult: 34, child: 18, student: 18 },
+  expatriate: { adult: 1000, child: 500, student: 500 },
 };
 
 export const PRICES = {
   museum: MUSEUM_PRICES,
 
   robot: {
-    egyptian: { adult: 1000, child: 850, student: 750 }, // جنيه
-    other: { adult: 50, child: 30, student: 25 }, // دولار (adult مؤقت: 40 أو 50)
-    expatriate: MUSEUM_PRICES.expatriate, // TODO: مؤقتة
+    egyptian: { adult: 400, child: 200, student: 200 },
+    other: { adult: 50, child: 25, student: 25 },
+    expatriate: { adult: 1350, child: 700, student: 700 },
   },
 
   self: {
-    egyptian: { adult: 800, child: 600, student: 500 }, // جنيه
-    other: { adult: 30, child: 25, student: 20 }, // دولار
-    expatriate: MUSEUM_PRICES.expatriate, // TODO: مؤقتة
+    egyptian: { adult: 350, child: 175, student: 175 },
+    other: { adult: 40, child: 20, student: 20 },
+    expatriate: { adult: 1200, child: 600, student: 600 },
   },
 };
 

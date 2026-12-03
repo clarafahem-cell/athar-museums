@@ -32,6 +32,12 @@ const API_TOUR_TYPES = {
   self: "self_guided",
 };
 
+const BOOKING_LIMITS = {
+  museum: 30,
+  self: 30,
+  robot: 10,
+};
+
 const formatApiDate = (date) => {
   if (!date) return "";
 
@@ -63,6 +69,7 @@ export default function BookingPage() {
   const museumLocked = Boolean(preselectedMuseum);
 
   const [showInstructions, setShowInstructions] = useState(true);
+  const [showLimitWarning, setShowLimitWarning] = useState(false);
 
   const [typeId, setTypeId] = useState("museum");
   const [museum, setMuseum] = useState(preselectedMuseum?.name || "");
@@ -77,7 +84,6 @@ export default function BookingPage() {
     expatriate: { ...EMPTY_COUNTS },
   });
 
-  // Availability API states
   const [availability, setAvailability] = useState(null);
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
   const [availabilityError, setAvailabilityError] = useState("");
@@ -86,6 +92,24 @@ export default function BookingPage() {
   const counts = countsByNationality[nationality];
 
   const selectedMuseum = museums.find((m) => m.name === museum);
+
+  // Total people across all nationalities and visitor categories
+  const totalPeopleAcrossNationalities = Object.values(
+    countsByNationality
+  ).reduce(
+    (total, nationalityCounts) =>
+      total +
+      VISITOR_TYPES.reduce(
+        (sum, visitor) => sum + nationalityCounts[visitor.id],
+        0
+      ),
+    0
+  );
+
+  const bookingLimit = BOOKING_LIMITS[typeId] ?? 30;
+
+  const isOverBookingLimit =
+    totalPeopleAcrossNationalities > bookingLimit;
 
   // Build displayed slots from the selected museum's schedule
   const displayedSlots = (selectedMuseum?.visitTimes || []).map((slot) => {
@@ -97,7 +121,7 @@ export default function BookingPage() {
     const isSpecialDay =
       !slot.days || !date || slot.days.includes(date.getDay());
 
-    // Only Robot Tour has a 5-person capacity
+    // Robot Tour time-slot availability from the API
     const isRobotFull =
       typeId === "robot" &&
       apiSlot &&
@@ -166,19 +190,22 @@ export default function BookingPage() {
   }, [selectedMuseum?.id, date, typeId]);
 
   const totalTickets = VISITOR_TYPES.reduce(
-    (sum, v) => sum + counts[v.id],
+    (sum, visitor) => sum + counts[visitor.id],
     0
   );
 
   const ticketPrice = VISITOR_TYPES.reduce(
-    (sum, v) => sum + counts[v.id] * PRICES[typeId][nationality][v.id],
+    (sum, visitor) =>
+      sum + counts[visitor.id] * PRICES[typeId][nationality][visitor.id],
     0
   );
 
-  const visitorsText = VISITOR_TYPES.filter((v) => counts[v.id] > 0)
-    .map((v) => {
-      const label = isArabic ? v.labelAr : v.label;
-      return `${label} ${counts[v.id]}`;
+  const visitorsText = VISITOR_TYPES.filter(
+    (visitor) => counts[visitor.id] > 0
+  )
+    .map((visitor) => {
+      const label = isArabic ? visitor.labelAr : visitor.label;
+      return `${label} ${counts[visitor.id]}`;
     })
     .join(isArabic ? "، " : ", ");
 
@@ -190,6 +217,10 @@ export default function BookingPage() {
       !languageSelected &&
       (isArabic ? "اللغة" : "Language"),
     totalTickets === 0 && (isArabic ? "التذاكر" : "Tickets"),
+    isOverBookingLimit &&
+      (isArabic
+        ? `الحد الأقصى ${bookingLimit} شخص`
+        : `Maximum ${bookingLimit} people`),
   ].filter(Boolean);
 
   const canContinue = missing.length === 0;
@@ -200,7 +231,14 @@ export default function BookingPage() {
     setAvailability(null);
     setAvailabilityError("");
 
-    if (!TICKET_TYPES.find((t) => t.id === id).needsLanguage) {
+    const selectedType = TICKET_TYPES.find((t) => t.id === id);
+    const newLimit = BOOKING_LIMITS[id] ?? 30;
+
+    if (totalPeopleAcrossNationalities > newLimit) {
+      setShowLimitWarning(true);
+    }
+
+    if (!selectedType.needsLanguage) {
       setLanguageSelected("");
     }
   };
@@ -220,6 +258,29 @@ export default function BookingPage() {
   };
 
   const handleCountChange = (id, value) => {
+    const currentCount = countsByNationality[nationality][id];
+
+    // Removing a person is always allowed
+    if (value < currentCount) {
+      setCountsByNationality((prev) => ({
+        ...prev,
+        [nationality]: {
+          ...prev[nationality],
+          [id]: Math.max(0, value),
+        },
+      }));
+      return;
+    }
+
+    // Adding beyond the booking limit is not allowed
+    if (
+      value > currentCount &&
+      totalPeopleAcrossNationalities >= bookingLimit
+    ) {
+      setShowLimitWarning(true);
+      return;
+    }
+
     setCountsByNationality((prev) => ({
       ...prev,
       [nationality]: {
@@ -250,8 +311,10 @@ export default function BookingPage() {
       nationality,
       language: type.needsLanguage ? languageSelected : null,
       counts: { ...counts },
-      visitorsText: VISITOR_TYPES.filter((v) => counts[v.id] > 0)
-        .map((v) => `${v.label} ${counts[v.id]}`)
+      visitorsText: VISITOR_TYPES.filter(
+        (visitor) => counts[visitor.id] > 0
+      )
+        .map((visitor) => `${visitor.label} ${counts[visitor.id]}`)
         .join(", "),
       ticketPrice,
       serviceFee,
@@ -404,6 +467,121 @@ export default function BookingPage() {
           </div>
         </div>
       </div>
+
+      {/* Booking limit warning */}
+      {showLimitWarning && (
+        <div
+          onClick={() => setShowLimitWarning(false)}
+          style={{
+            position: "fixed",
+            inset: 0,
+            zIndex: 100000,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            padding: "20px",
+            background: "rgba(20, 30, 40, 0.55)",
+          }}
+        >
+          <section
+            onClick={(event) => event.stopPropagation()}
+            dir={isArabic ? "rtl" : "ltr"}
+            role="alertdialog"
+            aria-modal="true"
+            aria-labelledby="limit-warning-title"
+            style={{
+              position: "relative",
+              width: "100%",
+              maxWidth: "420px",
+              padding: "34px 28px 28px",
+              borderRadius: "16px",
+              background: "#fff",
+              color: "#233c59",
+              textAlign: "center",
+              boxShadow: "0 12px 40px rgba(0,0,0,0.22)",
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setShowLimitWarning(false)}
+              aria-label={isArabic ? "إغلاق" : "Close"}
+              style={{
+                position: "absolute",
+                top: "12px",
+                right: isArabic ? "auto" : "12px",
+                left: isArabic ? "12px" : "auto",
+                border: 0,
+                background: "transparent",
+                color: "#233c59",
+                cursor: "pointer",
+                padding: "5px",
+              }}
+            >
+              <X size={20} />
+            </button>
+
+            <div
+              style={{
+                width: "54px",
+                height: "54px",
+                margin: "0 auto 16px",
+                borderRadius: "50%",
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                background: "#f7f0df",
+                color: "#b18a45",
+                fontSize: "28px",
+                fontWeight: 700,
+              }}
+            >
+              !
+            </div>
+
+            <h2
+              id="limit-warning-title"
+              style={{
+                margin: "0 0 12px",
+                fontSize: "22px",
+                fontWeight: 700,
+              }}
+            >
+              {isArabic ? "وصلت للحد الأقصى للحجز" : "Booking Limit Reached"}
+            </h2>
+
+            <p
+              style={{
+                margin: "0 0 22px",
+                color: "#657080",
+                fontSize: "15px",
+                lineHeight: 1.7,
+              }}
+            >
+              {isArabic
+                ? `الحد الأقصى لهذا النوع من التذاكر هو ${bookingLimit} شخصًا في الحجز الواحد. لا يمكنك إضافة أشخاص آخرين.`
+                : `The maximum number of people allowed for this ticket type is ${bookingLimit} per booking. You cannot add more visitors.`}
+            </p>
+
+            <button
+              type="button"
+              onClick={() => setShowLimitWarning(false)}
+              style={{
+                minWidth: "130px",
+                padding: "11px 24px",
+                border: 0,
+                borderRadius: "8px",
+                background: "#233c59",
+                color: "#fff",
+                fontSize: "15px",
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              {isArabic ? "حسنًا" : "OK"}
+            </button>
+          </section>
+        </div>
+      )}
 
       {showInstructions && (
         <div className="booking-instructions-overlay">
