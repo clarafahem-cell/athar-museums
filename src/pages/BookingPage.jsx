@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from "react";
 import { X } from "lucide-react";
 import Navbar from "../components/Navbar";
@@ -38,6 +37,21 @@ const BOOKING_LIMITS = {
   self: 30,
   robot: 10,
 };
+
+const createEmptyCountsByNationality = () => ({
+  egyptian: { ...EMPTY_COUNTS },
+  other: { ...EMPTY_COUNTS },
+  expatriate: { ...EMPTY_COUNTS },
+});
+
+const createEmptyBookingState = (museum = "") => ({
+  museum,
+  date: null,
+  time: "",
+  languageSelected: "",
+  nationality: "egyptian",
+  countsByNationality: createEmptyCountsByNationality(),
+});
 
 const formatApiDate = (date) => {
   if (!date) return "";
@@ -101,12 +115,7 @@ const getSavedCounts = (savedBooking) => {
   }
 
   // Support bookings saved by the previous version
-  const result = {
-    egyptian: { ...EMPTY_COUNTS },
-    other: { ...EMPTY_COUNTS },
-    expatriate: { ...EMPTY_COUNTS },
-  };
-
+  const result = createEmptyCountsByNationality();
   const nationality = savedBooking?.nationality;
 
   if (result[nationality] && savedBooking?.counts) {
@@ -114,6 +123,40 @@ const getSavedCounts = (savedBooking) => {
       ...EMPTY_COUNTS,
       ...savedBooking.counts,
     };
+  }
+
+  return result;
+};
+
+// كل نوع تذكرة له بياناته الكاملة المستقلة
+const getInitialBookingsByType = (
+  savedBooking,
+  initialTypeId,
+  preselectedMuseum
+) => {
+  const result = {
+    museum: createEmptyBookingState(),
+    robot: createEmptyBookingState(),
+    self: createEmptyBookingState(),
+  };
+
+  // لو فيه حجز محفوظ، نرجع بياناته لنوع التذكرة الخاص به فقط
+  if (result[savedBooking?.typeId]) {
+    result[savedBooking.typeId] = {
+      museum: savedBooking.museum || "",
+      date: parseSavedDate(savedBooking.date),
+      time: savedBooking.time || "",
+      languageSelected: savedBooking.language || "",
+      nationality: ["egyptian", "other", "expatriate"].includes(
+        savedBooking.nationality
+      )
+        ? savedBooking.nationality
+        : "egyptian",
+      countsByNationality: getSavedCounts(savedBooking),
+    };
+  } else if (initialTypeId === "museum" && preselectedMuseum) {
+    // لو الصفحة اتفتحت من صفحة تفاصيل متحف
+    result.museum.museum = preselectedMuseum;
   }
 
   return result;
@@ -132,56 +175,61 @@ export default function BookingPage() {
   // Read the previous booking once when the page opens
   const [savedBooking] = useState(() => readSavedBooking());
 
+  const initialTypeId = TICKET_TYPES.some(
+    (t) => t.id === savedBooking?.typeId
+  )
+    ? savedBooking.typeId
+    : "museum";
+
   const [showInstructions, setShowInstructions] = useState(
     () => !savedBooking
   );
   const [showLimitWarning, setShowLimitWarning] = useState(false);
 
-  const [typeId, setTypeId] = useState(() =>
-    TICKET_TYPES.some((t) => t.id === savedBooking?.typeId)
-      ? savedBooking.typeId
-      : "museum"
+  const [typeId, setTypeId] = useState(initialTypeId);
+
+  // كل نوع تذكرة يحتفظ بالمتحف والتاريخ والوقت واللغة والجنسية والأعداد
+  const [bookingsByType, setBookingsByType] = useState(() =>
+    getInitialBookingsByType(
+      savedBooking,
+      initialTypeId,
+      preselectedMuseum?.name || ""
+    )
   );
 
-  const [museum, setMuseum] = useState(
-    () => preselectedMuseum?.name || savedBooking?.museum || ""
-  );
+  const currentBooking = bookingsByType[typeId];
 
-  const [date, setDate] = useState(
-    () => parseSavedDate(savedBooking?.date)
-  );
+  const {
+    museum,
+    date,
+    time,
+    languageSelected,
+    nationality,
+    countsByNationality,
+  } = currentBooking;
 
-  const [time, setTime] = useState(
-    () => savedBooking?.time || ""
-  );
-
-  const [languageSelected, setLanguageSelected] = useState(
-    () => savedBooking?.language || ""
-  );
-
-  const [nationality, setNationality] = useState(
-    () =>
-      ["egyptian", "other", "expatriate"].includes(
-        savedBooking?.nationality
-      )
-        ? savedBooking.nationality
-        : "egyptian"
-  );
-
-  const [countsByNationality, setCountsByNationality] = useState(
-    () => getSavedCounts(savedBooking)
-  );
+  const counts = countsByNationality[nationality];
 
   const [availability, setAvailability] = useState(null);
   const [availabilityLoading, setAvailabilityLoading] = useState(false);
   const [availabilityError, setAvailabilityError] = useState("");
 
   const type = TICKET_TYPES.find((t) => t.id === typeId);
-  const counts = countsByNationality[nationality];
 
   const selectedMuseum = museums.find((m) => m.name === museum);
 
-  // Total people across all nationalities and visitor categories
+  // تحديث بيانات النوع الحالي فقط
+  const updateCurrentBooking = (updates) => {
+    setBookingsByType((prev) => ({
+      ...prev,
+      [typeId]: {
+        ...prev[typeId],
+        ...updates,
+      },
+    }));
+  };
+
+  // حساب الأشخاص في نوع التذكرة الحالي فقط
   const totalPeopleAcrossNationalities = Object.values(
     countsByNationality
   ).reduce(
@@ -208,7 +256,6 @@ export default function BookingPage() {
     const isSpecialDay =
       !slot.days || !date || slot.days.includes(date.getDay());
 
-    // Keep the existing Robot Tour API capacity behavior
     const isRobotFull =
       typeId === "robot" &&
       apiSlot &&
@@ -312,36 +359,51 @@ export default function BookingPage() {
 
   const canContinue = missing.length === 0;
 
+  // تغيير نوع التذكرة لا يمسح بيانات النوع السابق أو النوع الجديد
   const handleTypeChange = (id) => {
     setTypeId(id);
-    setTime("");
+    setShowLimitWarning(false);
     setAvailability(null);
     setAvailabilityError("");
-
-    const selectedType = TICKET_TYPES.find((t) => t.id === id);
-    const newLimit = BOOKING_LIMITS[id] ?? 30;
-
-    if (totalPeopleAcrossNationalities > newLimit) {
-      setShowLimitWarning(true);
-    }
-
-    if (!selectedType.needsLanguage) {
-      setLanguageSelected("");
-    }
+    setAvailabilityLoading(false);
   };
 
   const handleDateChange = (newDate) => {
-    setDate(newDate);
-    setTime("");
+    updateCurrentBooking({
+      date: newDate,
+      time: "",
+    });
+
     setAvailability(null);
     setAvailabilityError("");
   };
 
   const handleMuseumChange = (newMuseum) => {
-    setMuseum(newMuseum);
-    setTime("");
+    updateCurrentBooking({
+      museum: newMuseum,
+      time: "",
+    });
+
     setAvailability(null);
     setAvailabilityError("");
+  };
+
+  const handleTimeChange = (newTime) => {
+    updateCurrentBooking({
+      time: newTime,
+    });
+  };
+
+  const handleLanguageChange = (newLanguage) => {
+    updateCurrentBooking({
+      languageSelected: newLanguage,
+    });
+  };
+
+  const handleNationalityChange = (newNationality) => {
+    updateCurrentBooking({
+      nationality: newNationality,
+    });
   };
 
   const handleCountChange = (id, value) => {
@@ -349,17 +411,23 @@ export default function BookingPage() {
 
     // Removing a person is always allowed
     if (value < currentCount) {
-      setCountsByNationality((prev) => ({
+      setBookingsByType((prev) => ({
         ...prev,
-        [nationality]: {
-          ...prev[nationality],
-          [id]: Math.max(0, value),
+        [typeId]: {
+          ...prev[typeId],
+          countsByNationality: {
+            ...prev[typeId].countsByNationality,
+            [nationality]: {
+              ...prev[typeId].countsByNationality[nationality],
+              [id]: Math.max(0, value),
+            },
+          },
         },
       }));
       return;
     }
 
-    // Adding beyond the booking limit is not allowed
+    // Check the limit for the current ticket type only
     if (
       value > currentCount &&
       totalPeopleAcrossNationalities >= bookingLimit
@@ -368,11 +436,17 @@ export default function BookingPage() {
       return;
     }
 
-    setCountsByNationality((prev) => ({
+    setBookingsByType((prev) => ({
       ...prev,
-      [nationality]: {
-        ...prev[nationality],
-        [id]: value,
+      [typeId]: {
+        ...prev[typeId],
+        countsByNationality: {
+          ...prev[typeId].countsByNationality,
+          [nationality]: {
+            ...prev[typeId].countsByNationality[nationality],
+            [id]: value,
+          },
+        },
       },
     }));
   };
@@ -399,7 +473,7 @@ export default function BookingPage() {
       nationality,
       language: type.needsLanguage ? languageSelected : null,
 
-      // Save both the selected nationality counts and all nationality counts
+      // Save the selected ticket type's counts only
       counts: { ...counts },
       countsByNationality: {
         egyptian: { ...countsByNationality.egyptian },
@@ -484,7 +558,10 @@ export default function BookingPage() {
                         <MuseumSelect
                           value={museum}
                           onChange={handleMuseumChange}
-                          locked={museumLocked}
+                          locked={
+                            museumLocked &&
+                            typeId === initialTypeId
+                          }
                         />
                       </div>
                     </div>
@@ -498,7 +575,7 @@ export default function BookingPage() {
                         <div className="booking__field">
                           <LanguageSelect
                             value={languageSelected}
-                            onChange={setLanguageSelected}
+                            onChange={handleLanguageChange}
                           />
                         </div>
                       </div>
@@ -524,7 +601,7 @@ export default function BookingPage() {
 
                       <TimeSlots
                         value={time}
-                        onChange={setTime}
+                        onChange={handleTimeChange}
                         typeId={typeId}
                         slots={displayedSlots}
                         loading={availabilityLoading}
@@ -538,7 +615,7 @@ export default function BookingPage() {
                       <TicketSelector
                         typeId={typeId}
                         nationality={nationality}
-                        onNationalityChange={setNationality}
+                        onNationalityChange={handleNationalityChange}
                         counts={counts}
                         onCountChange={handleCountChange}
                         onViewDiscounts={() => setShowInstructions(true)}
@@ -776,7 +853,9 @@ export default function BookingPage() {
 
             <div className="booking-instructions__item">
               <strong>
-                {isArabic ? "حجوزات المجموعات والمدارس:" : "Group & School Bookings:"}
+                {isArabic
+                  ? "حجوزات المجموعات والمدارس:"
+                  : "Group & School Bookings:"}
               </strong>
               {isArabic
                 ? " تتواصل وكالات السياحة عبر booking@gem.eg، وتتواصل المدارس عبر learning@gem.eg."

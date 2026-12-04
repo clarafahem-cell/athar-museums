@@ -12,6 +12,9 @@ import ContactDetails from "./components/ContactDetails";
 import ReviewPayment from "./components/ReviewPayment";
 import { LanguageProvider } from "./context/LanguageContext";
 
+import { LoaderProvider } from "./components/loader/LoaderProvider";
+import "./styles/loader.css";
+
 const BASE = import.meta.env.BASE_URL;
 
 function PageTransition({ children }) {
@@ -90,7 +93,6 @@ function AppContent() {
     );
   }
 
-  // Login and Signup remain unchanged, without animations.
   if (page === "signup") {
     return <SignupPage />;
   }
@@ -141,7 +143,9 @@ function AppContent() {
 function App() {
   return (
     <LanguageProvider>
-      <AppContent />
+      <LoaderProvider>
+        <AppContent />
+      </LoaderProvider>
     </LanguageProvider>
   );
 }

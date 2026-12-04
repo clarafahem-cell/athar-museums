@@ -5,6 +5,7 @@ import InputField from "../components/InputField";
 import GoogleIcon from "../components/GoogleIcon";
 import { login } from "../services/authService";
 import { useLanguage } from "../context/LanguageContext";
+import { useLoader } from "../components/loader/LoaderProvider";
 import logo from "../assets/images/login/logo.png";
 import hero from "../assets/images/login/hero.png";
 import "../styles/LoginPage.css";
@@ -13,6 +14,7 @@ const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export default function LoginPage() {
   const { language } = useLanguage();
+  const { showLoader } = useLoader();
   const isArabic = language === "AR";
 
   const [form, setForm] = useState({
@@ -96,12 +98,15 @@ export default function LoginPage() {
         storage.setItem("user", JSON.stringify(data.user));
       }
 
+      // إظهار شاشة التحميل بعد نجاح تسجيل الدخول
+      await showLoader();
+
+      // فتح الصفحة الرئيسية بعد انتهاء الأنيميشن
       window.location.assign(
-        `${import.meta.env.BASE_URL}?page=home` );
+        `${import.meta.env.BASE_URL}?page=home`
+      );
 
     } catch (err) {
-      const message = err.response?.data?.message;
-
       if (err.response) {
         setError("invalidCredentials");
         setNotFound(err.response.status === 404);
