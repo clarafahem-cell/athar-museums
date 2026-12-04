@@ -14,6 +14,9 @@ export const register = async (name, email, password) => {
 
 // Login
 export const login = async (email, password) => {
+  // Clear previous session before logging in
+  logout();
+
   const response = await axiosClient.post("/api/auth/login", {
     email,
     password,
@@ -31,6 +34,14 @@ export const login = async (email, password) => {
 // Get Profile
 export const getProfile = async () => {
   const response = await axiosClient.get("/api/auth/profile");
-
   return response.data;
+};
+
+// Logout
+export const logout = () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("athar_users");
+  localStorage.removeItem("atharBooking");
+  localStorage.removeItem("atharCompletedBooking");
+  sessionStorage.removeItem("atharBooking");
 };

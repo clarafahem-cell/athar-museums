@@ -12,6 +12,20 @@ import "../styles/LoginPage.css";
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
+const clearBookingData = () => {
+  sessionStorage.removeItem("atharBooking");
+  sessionStorage.removeItem("atharCompletedBooking");
+  localStorage.removeItem("atharBooking");
+  localStorage.removeItem("atharCompletedBooking");
+};
+
+const clearPreviousSession = () => {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  sessionStorage.removeItem("token");
+  sessionStorage.removeItem("user");
+};
+
 export default function LoginPage() {
   const { language } = useLanguage();
   const { showLoader } = useLoader();
@@ -90,6 +104,12 @@ export default function LoginPage() {
         return;
       }
 
+      // Clear all booking data from any previous account/session.
+      clearBookingData();
+
+      // Remove any previous account session before saving the new one.
+      clearPreviousSession();
+
       const storage = form.remember ? localStorage : sessionStorage;
 
       storage.setItem("token", data.token);
@@ -98,14 +118,13 @@ export default function LoginPage() {
         storage.setItem("user", JSON.stringify(data.user));
       }
 
-      // إظهار شاشة التحميل بعد نجاح تسجيل الدخول
+      // Show loading screen after successful login.
       await showLoader();
 
-      // فتح الصفحة الرئيسية بعد انتهاء الأنيميشن
+      // Open the home page after the animation finishes.
       window.location.assign(
         `${import.meta.env.BASE_URL}?page=home`
       );
-
     } catch (err) {
       if (err.response) {
         setError("invalidCredentials");

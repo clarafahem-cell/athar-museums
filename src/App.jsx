@@ -17,6 +17,13 @@ import "./styles/loader.css";
 
 const BASE = import.meta.env.BASE_URL;
 
+function clearBookingData() {
+  sessionStorage.removeItem("atharBooking");
+  sessionStorage.removeItem("atharCompletedBooking");
+  localStorage.removeItem("atharBooking");
+  localStorage.removeItem("atharCompletedBooking");
+}
+
 function PageTransition({ children }) {
   return (
     <>
@@ -60,6 +67,8 @@ function AppContent() {
   const page = params.get("page");
 
   if (page === "home") {
+    clearBookingData();
+
     return (
       <PageTransition>
         <HomePage />
@@ -68,6 +77,8 @@ function AppContent() {
   }
 
   if (page === "museums") {
+    clearBookingData();
+
     return (
       <PageTransition>
         <div>
@@ -79,6 +90,8 @@ function AppContent() {
   }
 
   if (page === "museum-details") {
+    clearBookingData();
+
     return (
       <PageTransition>
         <div>
@@ -94,6 +107,7 @@ function AppContent() {
   }
 
   if (page === "signup") {
+    clearBookingData();
     return <SignupPage />;
   }
 
@@ -137,6 +151,7 @@ function AppContent() {
     );
   }
 
+  clearBookingData();
   return <LoginPage />;
 }
 

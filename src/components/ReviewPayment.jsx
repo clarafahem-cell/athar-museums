@@ -264,8 +264,6 @@ export default function ReviewPayment({
     try {
       const response = await createBooking(requestData);
 
-      // Keep a separate copy for the success page.
-      // The in-progress booking is cleared only after the API succeeds.
       const completedBooking = {
         ...stored,
         paymentMethod: method,
@@ -273,18 +271,24 @@ export default function ReviewPayment({
         apiResponse: response,
       };
 
+      // Save completed booking for the success page.
       sessionStorage.setItem(
         COMPLETED_STORAGE_KEY,
         JSON.stringify(completedBooking)
       );
 
+      // Clear the in-progress booking from both storages.
       sessionStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(STORAGE_KEY);
+
+      // The completed booking is kept in sessionStorage only.
+      localStorage.removeItem(COMPLETED_STORAGE_KEY);
 
       onNext?.();
     } catch (error) {
       console.error("Create booking error:", error.response?.data || error);
 
-      // Do not clear atharBooking when the API request fails.
+      // Keep the booking data if the API request fails.
       setSubmitError(
         error.response?.data?.message ||
           (isArabic

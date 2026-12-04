@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Navbar from "../components/Navbar";
 import PaymentSuccessCard from "../components/PaymentSuccessCard";
 import TotalPaidCard from "../components/TotalPaidCard";
@@ -18,6 +18,13 @@ function readCompletedBooking() {
   } catch {
     return {};
   }
+}
+
+function clearBookingData() {
+  sessionStorage.removeItem(BOOKING_STORAGE_KEY);
+  sessionStorage.removeItem(COMPLETED_STORAGE_KEY);
+  localStorage.removeItem(BOOKING_STORAGE_KEY);
+  localStorage.removeItem(COMPLETED_STORAGE_KEY);
 }
 
 function PaymentPage() {
@@ -51,12 +58,16 @@ function PaymentPage() {
   };
 
   const handleHome = () => {
-    // Clear booking data only. Login and account data remain untouched.
-    sessionStorage.removeItem(BOOKING_STORAGE_KEY);
-    sessionStorage.removeItem(COMPLETED_STORAGE_KEY);
+    clearBookingData();
 
     window.location.href = `${import.meta.env.BASE_URL}?page=museums`;
   };
+
+  useEffect(() => {
+    return () => {
+      clearBookingData();
+    };
+  }, []);
 
   return (
     <div className="payment-page">
