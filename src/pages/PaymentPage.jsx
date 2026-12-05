@@ -1,9 +1,12 @@
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import axiosClient from "../api/axiosClient";
+
 import Navbar from "../components/Navbar";
 import PaymentSuccessCard from "../components/PaymentSuccessCard";
 import TotalPaidCard from "../components/TotalPaidCard";
 import TripSummaryCard from "../components/TripSummaryCard";
+
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/PaymentPage.css";
 
@@ -29,6 +32,7 @@ function clearBookingData() {
 
 function PaymentPage() {
   const [query, setQuery] = useState("");
+  const [resending, setResending] = useState(false);
 
   const { language } = useLanguage();
   const isArabic = language === "AR";
@@ -41,20 +45,55 @@ function PaymentPage() {
     "";
 
   const apiResponse = bookingData.apiResponse || {};
+  const booking = apiResponse.booking || {};
+
+  const bookingId =
+    booking.id ||
+    apiResponse.bookingId ||
+    apiResponse.id ||
+    null;
 
   const reference =
+    booking.bookingReference ||
+    booking.reference ||
     apiResponse.bookingReference ||
     apiResponse.reference ||
-    apiResponse.booking?.bookingReference ||
-    apiResponse.booking?.reference ||
-    "ATH-2025-10248";
+    "";
 
-  const handleResend = () => {
-    alert(
-      isArabic
-        ? "سيتم إعادة إرسال رسالة تأكيد الحجز إلى بريدك الإلكتروني."
-        : "Your confirmation email will be resent."
-    );
+  const handleResend = async () => {
+    if (resending) return;
+
+    if (!bookingId) {
+      alert(
+        isArabic
+          ? "رقم الحجز غير متاح، لا يمكن إعادة إرسال التأكيد."
+          : "Booking ID is unavailable. The confirmation cannot be resent."
+      );
+      return;
+    }
+
+    setResending(true);
+
+    try {
+      await axiosClient.post("/api/tickets/send-qr", {
+        bookingId: Number(bookingId),
+      });
+
+      alert(
+        isArabic
+          ? "تم إرسال رمز تأكيد الحجز إلى بريدك الإلكتروني."
+          : "Your booking confirmation QR has been sent to your email."
+      );
+    } catch (error) {
+      alert(
+        error.response?.data?.message ||
+          (isArabic
+            ? "تعذر إعادة إرسال التأكيد. حاولي مرة أخرى."
+            : "Could not resend the confirmation. Please try again.")
+      );
+    } finally {
+      setResending(false);
+    }
   };
 
   const handleHome = () => {
@@ -62,12 +101,6 @@ function PaymentPage() {
 
     window.location.href = `${import.meta.env.BASE_URL}?page=museums`;
   };
-
-  useEffect(() => {
-    return () => {
-      clearBookingData();
-    };
-  }, []);
 
   return (
     <div className="payment-page">
@@ -84,13 +117,15 @@ function PaymentPage() {
                 ? "البريد الإلكتروني غير متاح"
                 : "Email not available")
             }
-            reference={reference}
+            reference={reference || "-"}
             onResend={handleResend}
             onHome={handleHome}
+            resending={resending}
           />
 
           <TotalPaidCard
             ticketPrice={bookingData.ticketPrice || 0}
+     
             serviceFee={bookingData.serviceFee || 0}
             total={bookingData.total || 0}
             currency={bookingData.currency || "EGP"}

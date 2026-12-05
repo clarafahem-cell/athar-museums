@@ -11,6 +11,7 @@ import {
 import "../styles/Navbar.css";
 import logo from "../assets/images/logo.png";
 import { useLanguage } from "../context/LanguageContext";
+import { useLoader } from "./loader/LoaderProvider";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -29,6 +30,7 @@ function Navbar({
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const { language, setLanguage, t } = useLanguage();
+  const { showLoader } = useLoader();
   const inputRef = useRef(null);
 
   const closeMenu = () => setOpen(false);
@@ -49,9 +51,23 @@ function Navbar({
     window.location.assign(BASE);
   };
 
-  const handleLeaveBooking = () => {
-    clearBookingData();
+  const handleNavigation = (event, destination, clearBooking = false) => {
+    event.preventDefault();
     closeMenu();
+
+    showLoader({
+      onCovered: () => {
+        if (clearBooking) {
+          clearBookingData();
+        }
+
+        window.location.href = destination;
+      },
+    });
+  };
+
+  const handleLeaveBooking = (event) => {
+    handleNavigation(event, `${BASE}?page=museums`, true);
   };
 
   useEffect(() => {
@@ -87,7 +103,7 @@ function Navbar({
         <a
           className="navbar__back"
           href={`${BASE}?page=museums`}
-          onClick={clearBookingData}
+          onClick={handleLeaveBooking}
         >
           <ArrowLeft size={18} strokeWidth={2.2} />
           <span>{t("backToHome")}</span>
@@ -150,7 +166,12 @@ function Navbar({
         <a
           href={`${BASE}?page=home`}
           className={currentPage === "home" ? "active" : ""}
-          onClick={handleLeaveBooking}
+          onClick={(event) => {
+            event.preventDefault();
+            clearBookingData();
+            closeMenu();
+            window.location.href = `${BASE}?page=home`;
+          }}
         >
           {t("home")}
         </a>
@@ -212,8 +233,12 @@ function Navbar({
             type="button"
             className="navbar__book"
             onClick={() => {
-              clearBookingData();
-              window.location.href = `${BASE}?page=booking`;
+              showLoader({
+                onCovered: () => {
+                  clearBookingData();
+                  window.location.href = `${BASE}?page=booking`;
+                },
+              });
             }}
           >
             <svg

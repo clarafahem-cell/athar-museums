@@ -1,6 +1,7 @@
 
+import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
-import museums from "../data/museums";
+import axiosClient from "../api/axiosClient";
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/MuseumDetailsPage.css";
 import "../styles/MuseumDetailsContent.css";
@@ -12,8 +13,13 @@ function getMuseumId() {
   return Number(params.get("id")) || 1;
 }
 
-function splitTitle(name) {
-  const words = name.trim().split(" ");
+function splitTitle(name = "") {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+
+  if (words.length <= 1) {
+    return { first: "", last: words[0] || "" };
+  }
+
   const last = words.pop();
   return { first: words.join(" "), last };
 }
@@ -22,44 +28,119 @@ function MuseumDetailsPage() {
   const { language } = useLanguage();
   const isArabic = language === "AR";
 
-  const museum = museums.find((m) => m.id === getMuseumId());
+  const museumId = getMuseumId();
+
+  const [museum, setMuseum] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
   const BackIcon = isArabic ? ArrowRight : ArrowLeft;
 
-  if (!museum) {
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchMuseumDetails = async () => {
+      try {
+        setLoading(true);
+        setError(false);
+        setMuseum(null);
+
+        const response = await axiosClient.get(
+          `/api/museums/${museumId}`,
+          { signal: controller.signal }
+        );
+
+        const data = response.data;
+        const museumData = data?.museum || data;
+
+        if (!museumData || !museumData.id) {
+          throw new Error("Invalid museum response");
+        }
+
+        setMuseum(museumData);
+      } catch (err) {
+        if (
+          err.name !== "CanceledError" &&
+          err.name !== "AbortError"
+        ) {
+          setMuseum(null);
+          setError(true);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchMuseumDetails();
+
+    return () => controller.abort();
+  }, [museumId]);
+
+  const backLink = (
+    <a href={`${BASE}?page=museums`} className="md-back">
+      <BackIcon size={16} strokeWidth={2.2} className="md-arrow" />
+      <span>
+        {isArabic ? "العودة إلى المتاحف" : "Back to Museums"}
+      </span>
+    </a>
+  );
+
+  if (loading || error || !museum) {
     return (
       <div className={`museum-details-page ${isArabic ? "rtl" : ""}`}>
         <main
           className="museum-details-content md-content"
           dir={isArabic ? "rtl" : "ltr"}
         >
-          <a href={`${BASE}?page=museums`} className="md-back">
-            <BackIcon size={16} strokeWidth={2.2} />
-            <span>
-              {isArabic ? "العودة إلى المتاحف" : "Back to Museums"}
-            </span>
-          </a>
+          {backLink}
 
-          <p>
-            {isArabic ? "المتحف غير موجود." : "Museum not found."}
+          <p
+            style={{
+              width: "100%",
+              padding: "48px 16px",
+              textAlign: "center",
+              color: "var(--color-muted)",
+            }}
+          >
+            {loading
+              ? isArabic
+                ? "جاري تحميل تفاصيل المتحف..."
+                : "Loading museum details..."
+              : error
+                ? isArabic
+                  ? "حدث خطأ أثناء تحميل بيانات المتحف. حاول مرة أخرى."
+                  : "Failed to load museum details. Please try again."
+                : isArabic
+                  ? "المتحف غير موجود."
+                  : "Museum not found."}
           </p>
         </main>
       </div>
     );
   }
 
-  const name = isArabic ? museum.nameAr : museum.name;
-  const city = isArabic ? museum.cityAr : museum.city;
-  const type = isArabic ? museum.typeAr : museum.type;
+  const name = museum.name || "";
+  const city = museum.city || "";
+  const type = museum.category || museum.type || "";
+  const description = museum.description || "";
+  const hours = museum.openingHours || (isArabic ? "غير متاح" : "Not available");
 
-  const description = isArabic
-    ? museum.longDescriptionAr ?? museum.descriptionAr
-    : museum.longDescription ?? museum.description;
+  const startingPrice =
+    museum.startingPrice !== null &&
+    museum.startingPrice !== undefined
+      ? `${museum.startingPrice} ${museum.currency || ""}`.trim()
+      : isArabic
+        ? "غير متاح"
+        : "Not available";
 
-  const hours = isArabic ? "08:00 صباحًا" : "08:00 AM";
-  const price = isArabic ? "السعر" : "Price";
+  const images = Array.isArray(museum.images)
+    ? museum.images.filter(Boolean).slice(0, 3)
+    : museum.image
+      ? [museum.image]
+      : [];
 
-  const images = (museum.images ?? [museum.image]).slice(0, 3);
   const { first, last } = splitTitle(name);
 
   const rows = [
@@ -68,16 +149,16 @@ function MuseumDetailsPage() {
       value: hours,
     },
     {
-      label: isArabic ? "سعر التذكرة" : "Ticket Price",
-      value: price,
+      label: isArabic ? "يبدأ سعر التذكرة من" : "Starting Price",
+      value: startingPrice,
     },
     {
       label: isArabic ? "نوع المتحف" : "Museum Type",
-      value: type,
+      value: type || (isArabic ? "غير متاح" : "Not available"),
     },
     {
       label: isArabic ? "المدينة" : "City",
-      value: city,
+      value: city || (isArabic ? "غير متاح" : "Not available"),
     },
   ];
 
@@ -87,16 +168,7 @@ function MuseumDetailsPage() {
         className="museum-details-content md-content"
         dir={isArabic ? "rtl" : "ltr"}
       >
-        <a href={`${BASE}?page=museums`} className="md-back">
-          <BackIcon
-            size={16}
-            strokeWidth={2.2}
-            className="md-arrow"
-          />
-          <span>
-            {isArabic ? "العودة إلى المتاحف" : "Back to Museums"}
-          </span>
-        </a>
+        {backLink}
 
         <div className="md-meta">
           <span className="md-city-pill">
@@ -116,7 +188,7 @@ function MuseumDetailsPage() {
             <div className={`md-gallery md-gallery--${images.length}`}>
               {images.map((src, i) => (
                 <img
-                  key={src}
+                  key={`${src}-${i}`}
                   src={src}
                   alt={`${name} ${i + 1}`}
                   className={`md-img md-img--${i}`}

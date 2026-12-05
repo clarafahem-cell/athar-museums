@@ -4,6 +4,8 @@ import { useLanguage } from "../context/LanguageContext";
 import "../styles/TimeSlots.css";
 
 const toDisplayTime = (time) => {
+  if (!time) return "";
+
   const [hours, minutes] = time.split(":").map(Number);
   const period = hours >= 12 ? "PM" : "AM";
   const displayHour = hours % 12 || 12;
@@ -24,12 +26,28 @@ export default function TimeSlots({
 
   const type = TICKET_TYPES.find((t) => t.id === typeId);
 
+  if (loading) {
+    return (
+      <div className="time-slots" aria-live="polite">
+        {isArabic ? "جاري تحميل المواعيد..." : "Loading available times..."}
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="time-slots" role="alert">
+        {error}
+      </div>
+    );
+  }
+
   if (!slots.length) {
     return (
       <div className="time-slots">
         {isArabic
-          ? "اختاري المتحف لعرض المواعيد"
-          : "Select a museum to view times"}
+          ? "اختاري المتحف والتاريخ لعرض المواعيد المتاحة"
+          : "Select a museum and date to view available times"}
       </div>
     );
   }
@@ -39,17 +57,12 @@ export default function TimeSlots({
       className="time-slots"
       role="radiogroup"
       aria-label={isArabic ? "اختر الوقت" : "Select time"}
-      aria-busy={loading}
     >
       {slots.map((slot) => {
         const selected = value === slot.time;
         const isFivePm = slot.time === "17:00";
 
-        const unavailable =
-          slot.available === false ||
-          (typeId === "robot" &&
-            slot.remaining !== undefined &&
-            Number(slot.remaining) <= 0);
+        const unavailable = slot.available === false;
 
         return (
           <button
@@ -66,11 +79,14 @@ export default function TimeSlots({
             onClick={() => onChange(slot.time)}
           >
             <span>
-              {formatTimeRange(
-                toDisplayTime(slot.time),
-                type?.durationHours
-              )}
-            </span>
+  {typeId === "robot"
+    ? slot.rangeLabel ||
+      formatTimeRange(
+        toDisplayTime(slot.time),
+        2
+      )
+    : toDisplayTime(slot.time)}
+</span>
 
             {isFivePm && (
               <span className="time-slots__days">
@@ -80,12 +96,6 @@ export default function TimeSlots({
           </button>
         );
       })}
-
-      {error && (
-        <div className="time-slots__status" role="alert">
-          {error}
-        </div>
-      )}
     </div>
   );
 }

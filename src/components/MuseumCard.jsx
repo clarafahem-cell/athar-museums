@@ -1,3 +1,4 @@
+
 import "../styles/MuseumCard.css";
 import { useLanguage } from "../context/LanguageContext";
 
@@ -7,26 +8,34 @@ function MuseumCard({ museum }) {
   const { language } = useLanguage();
   const isArabic = language === "AR";
 
-  // صفحة التفاصيل متعملة لمتحف Grand Egyptian Museum بس لحد دلوقتي
-  const hasDetailsPage = museum.name === "Grand Egyptian Museum";
+  // صفحة التفاصيل متاحة حاليًا للمتحف المصري الكبير فقط
+  const hasDetailsPage = Number(museum.id) === 1;
+
   const detailsHref = hasDetailsPage
-    ? `${BASE}?page=museum-details`
-    : "#details";
+    ? `${BASE}?page=museum-details&id=${museum.id}`
+    : null;
+
+  const museumImage = museum.image || museum.images?.[0] || "";
 
   return (
     <article className="museum-card">
       <div className="museum-card__image">
-        <img
-          src={museum.image}
-          alt={isArabic ? museum.nameAr : museum.name}
-          className="museum-card__photo"
-        />
+        {museumImage ? (
+          <img
+            src={museumImage}
+            alt={museum.name || ""}
+            className="museum-card__photo"
+          />
+        ) : (
+          <div className="museum-card__photo museum-card__photo--empty" />
+        )}
 
         <span className="museum-card__city">
-          {isArabic ? museum.cityAr : museum.city}
+          {museum.city || ""}
         </span>
 
         <button
+          type="button"
           className="museum-card__heart"
           aria-label={isArabic ? "أضف إلى المفضلة" : "Add to favorites"}
         >
@@ -35,16 +44,25 @@ function MuseumCard({ museum }) {
       </div>
 
       <h3 className="museum-card__title">
-        {isArabic ? museum.nameAr : museum.name}
+        {museum.name || ""}
       </h3>
 
       <p className="museum-card__desc">
-        {isArabic ? museum.descriptionAr : museum.description}
+        {museum.description || museum.category || ""}
       </p>
 
-      <a href={detailsHref} className="museum-card__link">
-        {isArabic ? "عرض التفاصيل ←" : "View Details →"}
-      </a>
+      {hasDetailsPage ? (
+        <a href={detailsHref} className="museum-card__link">
+          {isArabic ? "عرض التفاصيل ←" : "View Details →"}
+        </a>
+      ) : (
+        <span
+          className="museum-card__link"
+          aria-disabled="true"
+        >
+          {isArabic ? "التفاصيل قريبًا" : "Details coming soon"}
+        </span>
+      )}
     </article>
   );
 }

@@ -1,64 +1,113 @@
+
 /* ==================================================================
    LOADER
 ================================================================== */
+
 .loader {
   position: fixed;
   inset: 0;
   z-index: 9999;
   display: grid;
   place-items: center;
-  /* Light mode */
   background: #f7f4eb;
   animation: loaderFadeIn var(--t-overlay-in) ease both;
-  transition: background 0s; /* لا transition هنا علشان ما يومضش */
+  transition: background 0s;
 }
 
-/* Dark mode — نفس خلفية الصفحة */
+/* Dark mode */
 [data-theme="dark"] .loader {
   background: #181610;
 }
 
-.loader--instant { animation: none; }
+.loader--instant {
+  animation: none;
+}
+
 .loader[data-phase="out"] {
   animation: loaderFadeOut var(--t-out-dur) ease forwards;
   pointer-events: none;
 }
 
+/* Logo container */
 .loader__logo {
   position: relative;
-  width: min(calc(380 * var(--px)), 80vw);
+  width: min(380px, 80vw);
   aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
+
 .loader__logo img {
-  position: absolute; inset: 0;
-  width: 100%; height: 100%;
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 
+/* Faded logo */
 .loader__ghost {
   opacity: 0;
-  filter: grayscale(.5);
+  filter: grayscale(0.5);
   animation: ghostIn var(--t-ghost-dur) ease var(--t-ghost-delay) forwards;
 }
 
 [data-theme="dark"] .loader__ghost {
-  filter: grayscale(.3) brightness(0.6);
+  filter: grayscale(0.3) brightness(0.6);
 }
 
+/* Colored logo fill */
 .loader__fill {
   clip-path: polygon(0 100%, 100% 100%, 100% 75%, 0 105%);
-  animation: logoFill var(--t-fill-dur) cubic-bezier(.55, .1, .25, 1) var(--t-fill-delay) forwards;
+  animation: logoFill var(--t-fill-dur) cubic-bezier(.55, .1, .25, 1)
+    var(--t-fill-delay) forwards;
 }
 
-@keyframes loaderFadeIn  { from { opacity: 0; } to { opacity: 1; } }
-@keyframes loaderFadeOut { from { opacity: 1; } to { opacity: 0; } }
-@keyframes ghostIn       { from { opacity: 0; } to { opacity: .18; } }
+/* Animations */
+@keyframes loaderFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes loaderFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes ghostIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 0.18;
+  }
+}
+
 @keyframes logoFill {
-  from { clip-path: polygon(0 100%, 100% 100%, 100% 75%, 0 105%); }
-  to   { clip-path: polygon(0 100%, 100% 100%, 100% -2%, 0 28%); }
+  from {
+    clip-path: polygon(0 100%, 100% 100%, 100% 75%, 0 105%);
+  }
+  to {
+    clip-path: polygon(0 100%, 100% 100%, 100% -2%, 0 28%);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loader__fill  { clip-path: none; }
-  .loader__ghost { opacity: 0; }
+  .loader__fill {
+    clip-path: none;
+  }
+
+  .loader__ghost {
+    opacity: 0;
+  }
 }

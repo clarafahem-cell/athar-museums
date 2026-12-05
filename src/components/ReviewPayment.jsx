@@ -21,57 +21,6 @@ import "../styles/ReviewPayment.css";
 const STORAGE_KEY = "atharBooking";
 const COMPLETED_STORAGE_KEY = "atharCompletedBooking";
 
-const PAYMENT_METHODS = [
-  {
-    id: "card",
-    title: "Visa / Card",
-    titleAr: "فيزا / بطاقة بنكية",
-    text: "Pay via POS terminal at the museum (Visa, Mastercard, Meeza).",
-    textAr: "ادفع باستخدام ماكينة الدفع الإلكتروني في المتحف (فيزا، ماستركارد، ميزة).",
-    Icon: CreditCard,
-  },
-  {
-    id: "cash",
-    title: "Cash",
-    titleAr: "نقدًا",
-    text: "Pay in cash directly at the museum entrance desk.",
-    textAr: "ادفع نقدًا مباشرةً عند مكتب التذاكر بمدخل المتحف.",
-    Icon: Banknote,
-  },
-  {
-    id: "applepay",
-    title: "Apple Pay",
-    titleAr: "Apple Pay",
-    text: "Tap to pay with Apple Pay at the museum POS counter.",
-    textAr: "استخدم Apple Pay للدفع عند ماكينة الدفع الإلكتروني في المتحف.",
-    Icon: Smartphone,
-  },
-  {
-    id: "wallet",
-    title: "Mobile Wallet",
-    titleAr: "محفظة إلكترونية",
-    text: "Pay using your e-wallet on arrival at the museum.",
-    textAr: "ادفع باستخدام محفظتك الإلكترونية عند وصولك إلى المتحف.",
-    Icon: Wallet,
-  },
-];
-
-const DEMO = {
-  contact: {
-    fullName: "Ahmed Mohamed Hassan",
-    email: "ahmed.hassan@example.com",
-    mobile: "+20 100 123 4567",
-    nationality: "Egypt (مصر)",
-  },
-  museum: "Grand Egyptian Museum",
-  date: "27 Nov 2026",
-  time: "11:00 AM - 01:00 PM",
-  ticketType: "Museum Ticket",
-  visitors: "2 Adults, 1 Child",
-  currency: "EGP",
-  amount: "550.00",
-};
-
 const API_TOUR_TYPES = {
   museum: "regular",
   robot: "robot",
@@ -83,6 +32,46 @@ const API_LANGUAGES = {
   Arabic: "ar",
   Spanish: "es",
   Italian: "it",
+};
+
+const PAYMENT_ICONS = {
+  card: CreditCard,
+  cash: Banknote,
+  wallet: Wallet,
+  instapay: Landmark,
+  apple_pay: Smartphone,
+};
+
+const PAYMENT_NAMES_AR = {
+  cash: "نقدًا في المتحف",
+  card: "بطاقة ائتمان أو خصم",
+  wallet: "محفظة إلكترونية",
+  instapay: "إنستا باي",
+  apple_pay: "Apple Pay",
+};
+
+// وصف كل طريقة دفع
+const PAYMENT_DESCRIPTIONS = {
+  card: {
+    EN: "Pay via POS terminal at the museum (Visa, Mastercard, Meeza).",
+    AR: "ادفع باستخدام ماكينة الدفع داخل المتحف (Visa أو Mastercard أو Meeza).",
+  },
+  cash: {
+    EN: "Pay in cash directly at the museum entrance desk.",
+    AR: "ادفع نقدًا مباشرةً عند مكتب الدخول بالمتحف.",
+  },
+  apple_pay: {
+    EN: "Tap to pay with Apple Pay at the museum POS counter.",
+    AR: "استخدم Apple Pay للدفع عند ماكينة الدفع داخل المتحف.",
+  },
+  wallet: {
+    EN: "Pay using your e-wallet on arrival at the museum.",
+    AR: "ادفع باستخدام محفظتك الإلكترونية عند وصولك إلى المتحف.",
+  },
+  instapay: {
+    EN: "Pay using InstaPay at the museum.",
+    AR: "ادفع باستخدام إنستا باي في المتحف.",
+  },
 };
 
 function readStored() {
@@ -104,53 +93,15 @@ function toApiPhone(phoneCode, phone) {
   return `+${code}${number}`;
 }
 
-function toView(stored, isArabic) {
-  if (!stored) {
-    return {
-      ...DEMO,
-      date: isArabic ? "٢٧ نوفمبر ٢٠٢٦" : DEMO.date,
-      time: isArabic ? "١١:٠٠ صباحًا - ٠١:٠٠ ظهرًا" : DEMO.time,
-      ticketType: isArabic ? "تذكرة متحف" : DEMO.ticketType,
-      visitors: isArabic ? "بالغان، طفل واحد" : DEMO.visitors,
-    };
-  }
-
-  const d = stored.date ? new Date(`${stored.date}T00:00:00`) : null;
-  const c = stored.contact || {};
-  const rawVisitors = stored.visitorsText || "-";
-
-  return {
-    contact: {
-      fullName: c.fullName || "-",
-      email: c.email || "-",
-      mobile: c.phone
-        ? `${c.phoneCode || ""} ${c.phone}`.trim()
-        : "-",
-      nationality: c.nationality || "-",
-    },
-    museum: translateMuseum(stored.museum, isArabic),
-    date: d
-      ? d.toLocaleDateString(isArabic ? "ar-EG" : "en-GB", {
-          day: "numeric",
-          month: "short",
-          year: "numeric",
-        })
-      : "-",
-    time: stored.timeLabel || "-",
-    ticketType: translateTicketType(stored.type, isArabic),
-    visitors: translateVisitors(rawVisitors, isArabic),
-    currency: stored.currency || "EGP",
-    amount: Number(stored.ticketPrice || 0).toFixed(2),
-  };
-}
-
 function translateMuseum(value, isArabic) {
   if (!isArabic || !value) return value || "-";
 
   const names = {
     "Grand Egyptian Museum": "المتحف المصري الكبير",
+    "The Grand Egyptian Museum": "المتحف المصري الكبير",
     "The Egyptian Museum": "المتحف المصري",
-    "National Museum of Egyptian Civilization": "المتحف القومي للحضارة المصرية",
+    "National Museum of Egyptian Civilization":
+      "المتحف القومي للحضارة المصرية",
     "Luxor Museum": "متحف الأقصر",
     "Museum of Islamic Art": "متحف الفن الإسلامي",
     "Nubian Museum": "متحف النوبة",
@@ -166,6 +117,9 @@ function translateTicketType(value, isArabic) {
     "Museum Ticket": "تذكرة متحف",
     "Robot Tour": "جولة بالروبوت",
     "Self Guided Tour": "جولة ذاتية",
+    regular: "تذكرة متحف",
+    robot: "جولة بالروبوت",
+    self_guided: "جولة ذاتية",
   };
 
   return types[value] || value;
@@ -182,6 +136,88 @@ function translateVisitors(value, isArabic) {
     .replace(/,\s*/g, "، ");
 }
 
+function toView(stored, isArabic) {
+  if (!stored) {
+    return {
+      contact: {
+        fullName: "-",
+        email: "-",
+        mobile: "-",
+        nationality: "-",
+      },
+      museum: "-",
+      date: "-",
+      time: "-",
+      ticketType: "-",
+      visitors: "-",
+      currency: "",
+      amount: "-",
+    };
+  }
+
+  const d = stored.date
+    ? new Date(`${stored.date}T00:00:00`)
+    : null;
+
+  const c = stored.contact || {};
+
+  return {
+    contact: {
+      fullName: c.fullName || "-",
+      email: c.email || "-",
+      mobile: c.phone
+        ? `${c.phoneCode || ""} ${c.phone}`.trim()
+        : "-",
+      nationality: c.nationality || "-",
+    },
+
+    museum: translateMuseum(stored.museum, isArabic),
+
+    date:
+      d && !Number.isNaN(d.getTime())
+        ? d.toLocaleDateString(
+            isArabic ? "ar-EG" : "en-GB",
+            {
+              day: "numeric",
+              month: "short",
+              year: "numeric",
+            }
+          )
+        : "-",
+
+    time: stored.timeLabel || "-",
+    ticketType: translateTicketType(stored.type, isArabic),
+    visitors: translateVisitors(
+      stored.visitorsText || "-",
+      isArabic
+    ),
+    currency: stored.currency || "",
+    amount:
+      stored.total !== undefined &&
+      stored.total !== null
+        ? Number(stored.total).toFixed(2)
+        : "-",
+  };
+}
+
+function getPaymentName(payment, isArabic) {
+  if (isArabic) {
+    return PAYMENT_NAMES_AR[payment.code] || payment.name;
+  }
+
+  return payment.name || payment.code;
+}
+
+function getPaymentDescription(payment, isArabic) {
+  const language = isArabic ? "AR" : "EN";
+
+  return (
+    PAYMENT_DESCRIPTIONS[payment.code]?.[language] ||
+    payment.description ||
+    ""
+  );
+}
+
 export default function ReviewPayment({
   onBack,
   onEditContact,
@@ -191,10 +227,33 @@ export default function ReviewPayment({
   const { language } = useLanguage();
   const isArabic = language === "AR";
 
-  const [view] = useState(() => toView(readStored(), isArabic));
-  const [method, setMethod] = useState(
-    () => readStored()?.paymentMethod || "card"
+  const [storedBooking] = useState(() => readStored());
+
+  const paymentMethods = Array.isArray(
+    storedBooking?.paymentMethods
+  )
+    ? storedBooking.paymentMethods.filter(
+        (item) => item?.code
+      )
+    : [];
+
+  const [view] = useState(() =>
+    toView(storedBooking, isArabic)
   );
+
+  const [method, setMethod] = useState(() => {
+    const savedMethod = storedBooking?.paymentMethod;
+
+    if (
+      savedMethod &&
+      paymentMethods.some((item) => item.code === savedMethod)
+    ) {
+      return savedMethod;
+    }
+
+    return paymentMethods[0]?.code || "";
+  });
+
   const [agreed, setAgreed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
@@ -213,6 +272,25 @@ export default function ReviewPayment({
       return;
     }
 
+    const availableMethods = Array.isArray(
+      stored.paymentMethods
+    )
+      ? stored.paymentMethods
+      : [];
+
+    const selectedMethodExists = availableMethods.some(
+      (item) => item.code === method
+    );
+
+    if (!method || !selectedMethodExists) {
+      setSubmitError(
+        isArabic
+          ? "طريقة الدفع غير متاحة حاليًا. ارجعي لصفحة الحجز وحاولي مرة أخرى."
+          : "The selected payment method is unavailable. Please return to booking and try again."
+      );
+      return;
+    }
+
     const contact = stored.contact || {};
 
     if (
@@ -220,6 +298,7 @@ export default function ReviewPayment({
       !stored.date ||
       !stored.time ||
       !stored.typeId ||
+      !API_TOUR_TYPES[stored.typeId] ||
       !contact.fullName ||
       !contact.email ||
       !contact.phone ||
@@ -238,17 +317,24 @@ export default function ReviewPayment({
       visitDate: stored.date,
       time: stored.time,
       tourType: API_TOUR_TYPES[stored.typeId],
-      nationality: stored.nationality,
+      nationality: stored.apiNationality || stored.nationality,
+
       visitors: {
         adult: Number(stored.counts?.adult || 0),
         child: Number(stored.counts?.child || 0),
         student: Number(stored.counts?.student || 0),
       },
+
+      // إرسال code القادم من الـ API كما هو
       paymentMethod: method,
+
       contact: {
         name: contact.fullName.trim(),
         email: contact.email.trim(),
-        phone: toApiPhone(contact.phoneCode, contact.phone),
+        phone: toApiPhone(
+          contact.phoneCode,
+          contact.phone
+        ),
         nationality: contact.nationality,
       },
     };
@@ -271,24 +357,22 @@ export default function ReviewPayment({
         apiResponse: response,
       };
 
-      // Save completed booking for the success page.
       sessionStorage.setItem(
         COMPLETED_STORAGE_KEY,
         JSON.stringify(completedBooking)
       );
 
-      // Clear the in-progress booking from both storages.
       sessionStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(STORAGE_KEY);
-
-      // The completed booking is kept in sessionStorage only.
       localStorage.removeItem(COMPLETED_STORAGE_KEY);
 
       onNext?.();
     } catch (error) {
-      console.error("Create booking error:", error.response?.data || error);
+      console.error(
+        "Create booking error:",
+        error.response?.data || error
+      );
 
-      // Keep the booking data if the API request fails.
       setSubmitError(
         error.response?.data?.message ||
           (isArabic
@@ -371,27 +455,40 @@ export default function ReviewPayment({
               role="radiogroup"
               aria-label={isArabic ? "طريقة الدفع" : "Payment method"}
             >
-              {PAYMENT_METHODS.map(
-                ({ id, title, titleAr, text, textAr, Icon }) => (
+              {paymentMethods.map((payment) => {
+                const Icon =
+                  PAYMENT_ICONS[payment.code] || CreditCard;
+
+                return (
                   <label
-                    key={id}
+                    key={payment.code}
                     className={`rp-method ${
-                      method === id ? "is-selected" : ""
+                      method === payment.code
+                        ? "is-selected"
+                        : ""
                     }`}
                   >
                     <input
                       type="radio"
                       name="payment-method"
-                      value={id}
-                      checked={method === id}
-                      onChange={() => setMethod(id)}
+                      value={payment.code}
+                      checked={method === payment.code}
+                      onChange={() => setMethod(payment.code)}
                     />
 
-                    <span className="rp-radio" aria-hidden="true" />
+                    <span
+                      className="rp-radio"
+                      aria-hidden="true"
+                    />
 
                     <span className="rp-method-body">
-                      <strong>{isArabic ? titleAr : title}</strong>
-                      <small>{isArabic ? textAr : text}</small>
+                      <strong>
+                        {getPaymentName(payment, isArabic)}
+                      </strong>
+
+                      <small className="rp-method-description">
+                        {getPaymentDescription(payment, isArabic)}
+                      </small>
                     </span>
 
                     <Icon
@@ -401,9 +498,17 @@ export default function ReviewPayment({
                       aria-hidden="true"
                     />
                   </label>
-                )
-              )}
+                );
+              })}
             </div>
+
+            {paymentMethods.length === 0 && (
+              <p className="rp-error" role="alert">
+                {isArabic
+                  ? "لا توجد طرق دفع متاحة من السيرفر. ارجعي لصفحة الحجز وحاولي مرة أخرى."
+                  : "No payment methods are currently available. Please return to booking and try again."}
+              </p>
+            )}
 
             <div className="rp-banner">
               <ShieldCheck
@@ -464,7 +569,12 @@ export default function ReviewPayment({
                 type="button"
                 className="rp-btn primary"
                 onClick={handleConfirm}
-                disabled={!agreed || submitting}
+                disabled={
+                  !agreed ||
+                  submitting ||
+                  paymentMethods.length === 0 ||
+                  !method
+                }
               >
                 {submitting
                   ? isArabic
@@ -523,7 +633,11 @@ export default function ReviewPayment({
 
               <SummaryRow
                 label={isArabic ? "سعر التذكرة" : "Ticket Price"}
-                value={`${view.currency} ${view.amount}`}
+                value={
+                  view.amount === "-"
+                    ? "-"
+                    : `${view.currency} ${view.amount}`
+                }
               />
 
               <SummaryRow
@@ -541,7 +655,9 @@ export default function ReviewPayment({
               </span>
 
               <strong>
-                {view.currency} {view.amount}
+                {view.amount === "-"
+                  ? "-"
+                  : `${view.currency} ${view.amount}`}
               </strong>
             </div>
           </aside>

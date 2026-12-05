@@ -13,12 +13,8 @@ import {
   formatDate,
   formatTimeRange,
   TICKET_TYPES,
-  LANGUAGES,
-  NATIONALITIES,
-  CURRENCY,
 } from "../data/bookingData";
 
-import museums from "../data/museums";
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/BookingSummary.css";
 
@@ -30,8 +26,11 @@ const MISSING_AR = {
   Time: "الوقت",
   Language: "اللغة",
   Tickets: "التذاكر",
-  "Maximum 30 people": "الحد الأقصى 30 شخصًا",
-  "Maximum 10 people": "الحد الأقصى 10 أشخاص",
+  "Booking data": "بيانات الحجز",
+  "Ticket prices": "أسعار التذاكر",
+  "Booking capacity": "سعة الحجز",
+  "Nationality data": "بيانات الجنسيات",
+  "Available nationality": "الجنسية المتاحة",
 };
 
 export default function BookingSummary({
@@ -40,10 +39,13 @@ export default function BookingSummary({
   time,
   typeId,
   language,
+  languageLabel,
   showLanguage,
   visitorsText,
   total,
+  currency,
   nationality,
+  nationalityLabel,
   missing = [],
   disabled,
   onContinue,
@@ -51,30 +53,21 @@ export default function BookingSummary({
   const { language: siteLanguage } = useLanguage();
   const isArabic = siteLanguage === "AR";
 
-  const selectedMuseum = museums.find((m) => m.name === museum);
-  const selectedTicket = TICKET_TYPES.find((t) => t.id === typeId);
-  const selectedTourLanguage = LANGUAGES.find((l) => l.id === language);
-  const selectedNationality = NATIONALITIES.find(
-    (n) => n.id === nationality
+  const selectedTicket = TICKET_TYPES.find(
+    (ticket) => ticket.id === typeId
   );
 
   const ticketName = isArabic
     ? selectedTicket?.labelAr
     : selectedTicket?.label;
 
-  const nationalityName = isArabic
-    ? selectedNationality?.labelAr
-    : selectedNationality?.label;
+  const nationalityName = nationalityLabel || nationality || "";
 
   const rows = [
     {
       icon: Landmark,
       label: isArabic ? "المتحف" : "Museum",
-      value: museum
-        ? isArabic
-          ? selectedMuseum?.nameAr || museum
-          : museum
-        : "",
+      value: museum || "",
     },
     {
       icon: CalendarDays,
@@ -99,9 +92,7 @@ export default function BookingSummary({
             icon: Languages,
             label: isArabic ? "اللغة" : "Language",
             value: language
-              ? isArabic
-                ? selectedTourLanguage?.labelAr || language
-                : language
+              ? languageLabel || language
               : "",
           },
         ]
@@ -126,12 +117,19 @@ export default function BookingSummary({
       <ul className="summary__rows">
         {rows.map(({ icon: Icon, label, value }) => (
           <li className="summary__row" key={label}>
-            <Icon className="summary__icon" strokeWidth={1.6} />
+            <Icon
+              className="summary__icon"
+              strokeWidth={1.6}
+            />
 
-            <span className="summary__label">{label}</span>
+            <span className="summary__label">
+              {label}
+            </span>
 
             <span
-              className={`summary__value ${value ? "" : "is-empty"}`}
+              className={`summary__value ${
+                value ? "" : "is-empty"
+              }`}
             >
               {value || EMPTY}
             </span>
@@ -142,8 +140,12 @@ export default function BookingSummary({
       <div className="summary__bottom">
         {missing.length > 0 && (
           <p className="summary__hint">
-            {isArabic ? "من فضلك راجع: " : "Please check: "}
-            {translatedMissing.join(isArabic ? "، " : ", ")}
+            {isArabic
+              ? "من فضلك راجع: "
+              : "Please check: "}
+            {translatedMissing.join(
+              isArabic ? "، " : ", "
+            )}
           </p>
         )}
 
@@ -155,7 +157,7 @@ export default function BookingSummary({
           </span>
 
           <span>
-            {CURRENCY[nationality]} {total}
+            {currency || ""} {total}
           </span>
         </div>
 
@@ -165,7 +167,9 @@ export default function BookingSummary({
           disabled={disabled}
           onClick={onContinue}
         >
-          {isArabic ? "متابعة الحجز" : "Continue to Booking"}
+          {isArabic
+            ? "متابعة الحجز"
+            : "Continue to Booking"}
           <ChevronRight strokeWidth={2.5} />
         </button>
       </div>

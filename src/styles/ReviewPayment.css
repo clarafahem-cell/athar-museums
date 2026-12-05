@@ -686,3 +686,88 @@
 .rp-page.rtl .rp-contact dd {
   unicode-bidi: plaintext;
 }
+/* LAPTOP: prevent vertical page scroll after adding payment descriptions */
+@media (min-width: 1001px) {
+  .rp-content {
+    padding-top: 6px;
+    padding-bottom: 8px;
+  }
+
+  .rp-title {
+    margin-bottom: 8px;
+  }
+
+  .rp-layout {
+    gap: 16px;
+  }
+
+  .rp-card {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .rp-contact {
+    margin-top: 8px;
+    padding-top: 8px;
+    padding-bottom: 8px;
+    row-gap: 4px;
+  }
+
+  .rp-question {
+    margin-top: 10px;
+  }
+
+  .rp-methods {
+    margin-top: 8px;
+    gap: 8px;
+  }
+
+  .rp-method {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    gap: 9px;
+  }
+
+  .rp-method-body {
+    gap: 2px;
+  }
+
+  .rp-method-body small {
+    font-size: 12px;
+    line-height: 1.3;
+  }
+
+  .rp-banner {
+    margin-top: 9px;
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  .rp-agree {
+    margin-top: 8px;
+  }
+
+  .rp-actions {
+    margin-top: 10px;
+  }
+
+  .rp-btn {
+    height: 40px;
+  }
+
+  .rp-summary {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .rp-row {
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  .rp-total {
+    margin-top: 8px;
+    padding-top: 9px;
+    padding-bottom: 9px;
+  }
+}

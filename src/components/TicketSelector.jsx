@@ -1,13 +1,12 @@
 
 import { Info, Minus, Plus } from "lucide-react";
-import {
-  NATIONALITIES,
-  PRICES,
-  CURRENCY,
-  VISITOR_TYPES,
-} from "../data/bookingData";
+import { VISITOR_TYPES } from "../data/bookingData";
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/TicketSelector.css";
+
+const getApiNationalityCode = (nationality) => {
+  return nationality === "other" ? "foreigner" : nationality;
+};
 
 export default function TicketSelector({
   typeId = "museum",
@@ -16,12 +15,17 @@ export default function TicketSelector({
   counts,
   onCountChange,
   onViewDiscounts,
+  priceTable = {},
+  currencies = {},
+  nationalities = [],
 }) {
   const { language } = useLanguage();
   const isArabic = language === "AR";
 
-  const prices = PRICES[typeId][nationality];
-  const currency = CURRENCY[nationality];
+  const apiNationality = getApiNationalityCode(nationality);
+  const prices = priceTable?.[apiNationality] || {};
+  const currency =
+    currencies?.[apiNationality] || prices.currency || "";
 
   return (
     <div className="ticket-select">
@@ -35,20 +39,30 @@ export default function TicketSelector({
           role="radiogroup"
           aria-label={isArabic ? "الجنسية" : "Nationality"}
         >
-          {NATIONALITIES.map((n) => (
-            <button
-              key={n.id}
-              type="button"
-              role="radio"
-              aria-checked={nationality === n.id}
-              className={`ticket-select__pill ${
-                nationality === n.id ? "is-selected" : ""
-              }`}
-              onClick={() => onNationalityChange(n.id)}
-            >
-              {isArabic ? n.labelAr : n.label}
-            </button>
-          ))}
+          {nationalities.map((item) => {
+            const apiCode = item.code || item.id;
+            const nationalityId =
+              apiCode === "foreigner" ? "other" : apiCode;
+
+            const label = isArabic
+              ? item.nameAr || item.name
+              : item.name || item.label;
+
+            return (
+              <button
+                key={apiCode}
+                type="button"
+                role="radio"
+                aria-checked={nationality === nationalityId}
+                className={`ticket-select__pill ${
+                  nationality === nationalityId ? "is-selected" : ""
+                }`}
+                onClick={() => onNationalityChange(nationalityId)}
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
 
         <button
@@ -63,13 +77,19 @@ export default function TicketSelector({
       </div>
 
       <div className="ticket-select__cards">
-        {VISITOR_TYPES.map((v) => {
-          const count = counts[v.id];
-          const visitorLabel = isArabic ? v.labelAr : v.label;
-          const visitorHint = isArabic ? v.hintAr : v.hint;
+        {VISITOR_TYPES.map((visitor) => {
+          const count = counts[visitor.id] || 0;
+          const visitorLabel = isArabic
+            ? visitor.labelAr
+            : visitor.label;
+          const visitorHint = isArabic
+            ? visitor.hintAr
+            : visitor.hint;
+
+          const price = prices[visitor.id];
 
           return (
-            <div className="ticket-card" key={v.id}>
+            <div className="ticket-card" key={visitor.id}>
               <div className="ticket-card__info-col">
                 <div className="ticket-card__header">
                   <span className="ticket-card__title">
@@ -89,7 +109,9 @@ export default function TicketSelector({
                 </div>
 
                 <div className="ticket-card__price">
-                  {currency} {prices[v.id]}
+                  {price !== undefined && price !== null
+                    ? `${currency} ${price}`
+                    : "—"}
                 </div>
               </div>
 
@@ -100,11 +122,14 @@ export default function TicketSelector({
                   aria-label={
                     isArabic
                       ? `إزالة تذكرة ${visitorLabel}`
-                      : `Remove one ${v.label}`
+                      : `Remove one ${visitor.label}`
                   }
                   disabled={count === 0}
                   onClick={() =>
-                    onCountChange(v.id, Math.max(0, count - 1))
+                    onCountChange(
+                      visitor.id,
+                      Math.max(0, count - 1)
+                    )
                   }
                 >
                   <Minus strokeWidth={2.5} />
@@ -124,9 +149,11 @@ export default function TicketSelector({
                   aria-label={
                     isArabic
                       ? `إضافة تذكرة ${visitorLabel}`
-                      : `Add one ${v.label}`
+                      : `Add one ${visitor.label}`
                   }
-                  onClick={() => onCountChange(v.id, count + 1)}
+                  onClick={() =>
+                    onCountChange(visitor.id, count + 1)
+                  }
                 >
                   <Plus strokeWidth={2.5} />
                 </button>

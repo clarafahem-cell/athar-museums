@@ -1,5 +1,7 @@
+
 import { useState, useEffect } from "react";
 import { X } from "lucide-react";
+
 import Navbar from "../components/Navbar";
 import DatePicker from "../components/DatePicker";
 import TimeSlots from "../components/TimeSlots";
@@ -7,12 +9,11 @@ import LanguageSelect from "../components/LanguageSelect";
 import MuseumSelect from "../components/MuseumSelect";
 import TicketSelector from "../components/TicketSelector";
 import BookingSummary from "../components/BookingSummary";
-import museums from "../data/museums";
+
+import axiosClient from "../api/axiosClient";
 import { getBookingAvailability } from "../services/bookingService";
 
 import {
-  PRICES,
-  CURRENCY,
   TICKET_TYPES,
   VISITOR_TYPES,
   formatTimeRange,
@@ -24,18 +25,16 @@ import "../styles/BookingPage.css";
 const BASE = import.meta.env.BASE_URL;
 const STORAGE_KEY = "atharBooking";
 
-const EMPTY_COUNTS = { adult: 0, child: 0, student: 0 };
+const EMPTY_COUNTS = {
+  adult: 0,
+  child: 0,
+  student: 0,
+};
 
 const API_TOUR_TYPES = {
   museum: "regular",
   robot: "robot",
   self: "self_guided",
-};
-
-const BOOKING_LIMITS = {
-  museum: 30,
-  self: 30,
-  robot: 10,
 };
 
 const createEmptyCountsByNationality = () => ({
@@ -46,6 +45,7 @@ const createEmptyCountsByNationality = () => ({
 
 const createEmptyBookingState = (museum = "") => ({
   museum,
+  museumId: null,
   date: null,
   time: "",
   languageSelected: "",
@@ -66,16 +66,30 @@ const formatApiDate = (date) => {
 const toDisplayTime = (time) => {
   if (!time) return "";
 
+  if (/am|pm/i.test(time) || time.includes("-")) {
+    return time;
+  }
+
   const [hours, minutes] = time.split(":").map(Number);
+
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes)) {
+    return time;
+  }
+
   const period = hours >= 12 ? "PM" : "AM";
   const displayHour = hours % 12 || 12;
 
-  return `${String(displayHour).padStart(2, "0")}:${String(minutes).padStart(2, "0")} ${period}`;
+  return `${String(displayHour).padStart(2, "0")}:${String(
+    minutes
+  ).padStart(2, "0")} ${period}`;
 };
 
 const readSavedBooking = () => {
   try {
-    const saved = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null");
+    const saved = JSON.parse(
+      sessionStorage.getItem(STORAGE_KEY) || "null"
+    );
+
     return saved && typeof saved === "object" ? saved : null;
   } catch {
     return null;
@@ -94,72 +108,73 @@ const parseSavedDate = (value) => {
   return Number.isNaN(date.getTime()) ? null : date;
 };
 
-const getSavedCounts = (savedBooking) => {
-  const savedCounts = savedBooking?.countsByNationality;
-
-  if (savedCounts) {
-    return {
-      egyptian: {
-        ...EMPTY_COUNTS,
-        ...(savedCounts.egyptian || {}),
-      },
-      other: {
-        ...EMPTY_COUNTS,
-        ...(savedCounts.other || {}),
-      },
-      expatriate: {
-        ...EMPTY_COUNTS,
-        ...(savedCounts.expatriate || {}),
-      },
-    };
-  }
-
-  // Support bookings saved by the previous version
+const getSavedCounts = (savedBooking, nationality) => {
   const result = createEmptyCountsByNationality();
-  const nationality = savedBooking?.nationality;
 
-  if (result[nationality] && savedBooking?.counts) {
-    result[nationality] = {
-      ...EMPTY_COUNTS,
-      ...savedBooking.counts,
-    };
-  }
+  const savedCounts =
+    savedBooking?.countsByNationality?.[nationality] ||
+    savedBooking?.counts ||
+    {};
+
+  result[nationality] = {
+    ...EMPTY_COUNTS,
+    ...savedCounts,
+  };
 
   return result;
 };
 
-// كل نوع تذكرة له بياناته الكاملة المستقلة
-const getInitialBookingsByType = (
-  savedBooking,
-  initialTypeId,
-  preselectedMuseum
-) => {
+const getInitialBookingsByType = (savedBooking) => {
   const result = {
     museum: createEmptyBookingState(),
     robot: createEmptyBookingState(),
     self: createEmptyBookingState(),
   };
 
-  // لو فيه حجز محفوظ، نرجع بياناته لنوع التذكرة الخاص به فقط
-  if (result[savedBooking?.typeId]) {
-    result[savedBooking.typeId] = {
-      museum: savedBooking.museum || "",
-      date: parseSavedDate(savedBooking.date),
-      time: savedBooking.time || "",
-      languageSelected: savedBooking.language || "",
-      nationality: ["egyptian", "other", "expatriate"].includes(
-        savedBooking.nationality
-      )
-        ? savedBooking.nationality
-        : "egyptian",
-      countsByNationality: getSavedCounts(savedBooking),
-    };
-  } else if (initialTypeId === "museum" && preselectedMuseum) {
-    // لو الصفحة اتفتحت من صفحة تفاصيل متحف
-    result.museum.museum = preselectedMuseum;
+  const savedTypeId = savedBooking?.typeId;
+
+  if (!result[savedTypeId]) {
+    return result;
   }
 
+  const savedNationality = [
+    "egyptian",
+    "other",
+    "expatriate",
+  ].includes(savedBooking.nationality)
+    ? savedBooking.nationality
+    : "egyptian";
+
+  result[savedTypeId] = {
+    museum: savedBooking.museum || "",
+    museumId: savedBooking.museumId || null,
+    date: parseSavedDate(savedBooking.date),
+    time: savedBooking.time || "",
+    languageSelected: savedBooking.language || "",
+    nationality: savedNationality,
+    countsByNationality: getSavedCounts(
+      savedBooking,
+      savedNationality
+    ),
+  };
+
   return result;
+};
+
+const getApiNationality = (nationality) => {
+  return nationality === "other" ? "foreigner" : nationality;
+};
+
+const normalizeMuseums = (responseData) => {
+  if (Array.isArray(responseData)) {
+    return responseData;
+  }
+
+  if (Array.isArray(responseData?.museums)) {
+    return responseData.museums;
+  }
+
+  return [];
 };
 
 export default function BookingPage() {
@@ -167,16 +182,13 @@ export default function BookingPage() {
   const isArabic = language === "AR";
 
   const params = new URLSearchParams(window.location.search);
-  const museumId = Number(params.get("museumId"));
+  const requestedMuseumId =
+    Number(params.get("museumId")) || null;
 
-  const preselectedMuseum = museums.find((m) => m.id === museumId);
-  const museumLocked = Boolean(preselectedMuseum);
-
-  // Read the previous booking once when the page opens
   const [savedBooking] = useState(() => readSavedBooking());
 
   const initialTypeId = TICKET_TYPES.some(
-    (t) => t.id === savedBooking?.typeId
+    (ticket) => ticket.id === savedBooking?.typeId
   )
     ? savedBooking.typeId
     : "museum";
@@ -188,19 +200,15 @@ export default function BookingPage() {
 
   const [typeId, setTypeId] = useState(initialTypeId);
 
-  // كل نوع تذكرة يحتفظ بالمتحف والتاريخ والوقت واللغة والجنسية والأعداد
   const [bookingsByType, setBookingsByType] = useState(() =>
-    getInitialBookingsByType(
-      savedBooking,
-      initialTypeId,
-      preselectedMuseum?.name || ""
-    )
+    getInitialBookingsByType(savedBooking)
   );
 
   const currentBooking = bookingsByType[typeId];
 
   const {
     museum,
+    museumId: currentMuseumId,
     date,
     time,
     languageSelected,
@@ -208,75 +216,148 @@ export default function BookingPage() {
     countsByNationality,
   } = currentBooking;
 
-  const counts = countsByNationality[nationality];
+  const counts =
+    countsByNationality[nationality] || { ...EMPTY_COUNTS };
+
+  const totalPeopleSelectedNationality = VISITOR_TYPES.reduce(
+    (total, visitor) =>
+      total + Number(counts[visitor.id] || 0),
+    0
+  );
+
+  const [museums, setMuseums] = useState([]);
+  const [museumsLoading, setMuseumsLoading] = useState(true);
+  const [museumsError, setMuseumsError] = useState("");
 
   const [availability, setAvailability] = useState(null);
-  const [availabilityLoading, setAvailabilityLoading] = useState(false);
+  const [availabilityLoading, setAvailabilityLoading] =
+    useState(false);
   const [availabilityError, setAvailabilityError] = useState("");
 
-  const type = TICKET_TYPES.find((t) => t.id === typeId);
+  const type =
+    TICKET_TYPES.find((ticket) => ticket.id === typeId) ||
+    TICKET_TYPES[0];
 
-  const selectedMuseum = museums.find((m) => m.name === museum);
+  const selectedMuseum =
+    museums.find(
+      (item) => Number(item.id) === Number(currentMuseumId)
+    ) ||
+    museums.find((item) => item.name === museum) ||
+    null;
 
-  // تحديث بيانات النوع الحالي فقط
+  const museumLocked =
+    Boolean(requestedMuseumId) &&
+    typeId === initialTypeId;
+
+  // تحميل قائمة المتاحف من الـ Backend
+  useEffect(() => {
+    let cancelled = false;
+
+    const fetchMuseums = async () => {
+      setMuseumsLoading(true);
+      setMuseumsError("");
+
+      try {
+        const response = await axiosClient.get("/api/museums");
+        const list = normalizeMuseums(response.data);
+
+        if (cancelled) return;
+
+        setMuseums(list);
+
+        if (requestedMuseumId) {
+          const requestedMuseum = list.find(
+            (item) => Number(item.id) === requestedMuseumId
+          );
+
+          if (requestedMuseum) {
+            setBookingsByType((previous) => {
+              const previousBooking = previous[initialTypeId];
+
+              const museumChanged =
+                Number(previousBooking.museumId) !==
+                Number(requestedMuseum.id);
+
+              return {
+                ...previous,
+                [initialTypeId]: {
+                  ...previousBooking,
+                  museum: requestedMuseum.name,
+                  museumId: requestedMuseum.id,
+                  date: museumChanged
+                    ? null
+                    : previousBooking.date,
+                  time: museumChanged
+                    ? ""
+                    : previousBooking.time,
+                },
+              };
+            });
+          }
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setMuseums([]);
+          setMuseumsError(
+            error.response?.data?.message ||
+              (isArabic
+                ? "تعذر تحميل قائمة المتاحف."
+                : "Could not load museums.")
+          );
+        }
+      } finally {
+        if (!cancelled) {
+          setMuseumsLoading(false);
+        }
+      }
+    };
+
+    fetchMuseums();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [requestedMuseumId, initialTypeId, isArabic]);
+
   const updateCurrentBooking = (updates) => {
-    setBookingsByType((prev) => ({
-      ...prev,
+    setBookingsByType((previous) => ({
+      ...previous,
       [typeId]: {
-        ...prev[typeId],
+        ...previous[typeId],
         ...updates,
       },
     }));
   };
 
-  // حساب الأشخاص في نوع التذكرة الحالي فقط
-  const totalPeopleAcrossNationalities = Object.values(
-    countsByNationality
-  ).reduce(
-    (total, nationalityCounts) =>
-      total +
-      VISITOR_TYPES.reduce(
-        (sum, visitor) => sum + nationalityCounts[visitor.id],
-        0
-      ),
-    0
+  // الحد الأقصى للحجز من استجابة الـ API
+  const apiBookingLimit = Number(
+    availability?.maxPeople ?? availability?.maxGroupSize
   );
 
-  const bookingLimit = BOOKING_LIMITS[typeId] ?? 30;
+  const hasBookingLimit =
+    Number.isFinite(apiBookingLimit) && apiBookingLimit > 0;
+
+  const bookingLimit = hasBookingLimit
+    ? apiBookingLimit
+    : null;
 
   const isOverBookingLimit =
-    totalPeopleAcrossNationalities > bookingLimit;
+    hasBookingLimit &&
+    totalPeopleSelectedNationality > bookingLimit;
 
-  // Build displayed slots from the selected museum's schedule
-  const displayedSlots = (selectedMuseum?.visitTimes || []).map((slot) => {
-    const apiSlot = availability?.times?.find(
-      (item) => item.time === slot.time
-    );
-
-    const isSpecialDay =
-      !slot.days || !date || slot.days.includes(date.getDay());
-
-    const isRobotFull =
-      typeId === "robot" &&
-      apiSlot &&
-      (
-        apiSlot.available === false ||
-        (
-          apiSlot.remaining !== undefined &&
-          Number(apiSlot.remaining) <= 0
-        )
-      );
-
-    return {
+  // المواعيد مصدرها الوحيد هو الـ Backend
+  const displayedSlots = (availability?.times || []).map(
+    (slot) => ({
       ...slot,
-      available: isSpecialDay && !isRobotFull,
-      remaining: apiSlot?.remaining,
-    };
-  });
+      value: slot.time,
+      label: slot.label || slot.rangeLabel || slot.time,
+      available: slot.available === true,
+    })
+  );
 
-  // Fetch availability in the background
+  // تحميل المواعيد والأسعار والسعة وطرق الدفع واللغات
   useEffect(() => {
-    if (!selectedMuseum || !date) {
+    if (!selectedMuseum?.id || !date) {
       setAvailability(null);
       setAvailabilityError("");
       setAvailabilityLoading(false);
@@ -286,6 +367,7 @@ export default function BookingPage() {
     let cancelled = false;
 
     const fetchAvailability = async () => {
+      setAvailability(null);
       setAvailabilityError("");
       setAvailabilityLoading(true);
 
@@ -305,8 +387,8 @@ export default function BookingPage() {
           setAvailabilityError(
             error.response?.data?.message ||
               (isArabic
-                ? "تعذر تحميل المواعيد المتاحة."
-                : "Could not load available time slots.")
+                ? "تعذر تحميل بيانات المواعيد والأسعار."
+                : "Could not load availability and pricing.")
           );
         }
       } finally {
@@ -321,51 +403,178 @@ export default function BookingPage() {
     return () => {
       cancelled = true;
     };
-  }, [selectedMuseum?.id, date, typeId]);
+  }, [selectedMuseum?.id, date, typeId, isArabic]);
 
-  const totalTickets = VISITOR_TYPES.reduce(
-    (sum, visitor) => sum + counts[visitor.id],
-    0
+  const totalTickets = totalPeopleSelectedNationality;
+
+  // الأسعار والعملات من الـ API
+  const apiNationality = getApiNationality(nationality);
+  const priceTable = availability?.priceTable || {};
+  const currencies = availability?.currencies || {};
+
+  const selectedPriceTable =
+    priceTable[apiNationality] || {};
+
+  const currency =
+    currencies[apiNationality] ||
+    selectedPriceTable.currency ||
+    "";
+
+  const selectedVisitorTypes = VISITOR_TYPES.filter(
+    (visitor) => Number(counts[visitor.id] || 0) > 0
   );
 
-  const ticketPrice = VISITOR_TYPES.reduce(
-    (sum, visitor) =>
-      sum + counts[visitor.id] * PRICES[typeId][nationality][visitor.id],
-    0
-  );
+  const hasPrices =
+    Boolean(availability) &&
+    selectedVisitorTypes.every((visitor) => {
+      const price = selectedPriceTable[visitor.id];
+
+      return (
+        price !== undefined &&
+        price !== null &&
+        Number.isFinite(Number(price))
+      );
+    });
+
+  const ticketPrice = hasPrices
+    ? selectedVisitorTypes.reduce(
+        (sum, visitor) =>
+          sum +
+          Number(counts[visitor.id] || 0) *
+            Number(selectedPriceTable[visitor.id]),
+        0
+      )
+    : 0;
 
   const visitorsText = VISITOR_TYPES.filter(
-    (visitor) => counts[visitor.id] > 0
+    (visitor) => Number(counts[visitor.id] || 0) > 0
   )
     .map((visitor) => {
-      const label = isArabic ? visitor.labelAr : visitor.label;
+      const label = isArabic
+        ? visitor.labelAr
+        : visitor.label;
+
       return `${label} ${counts[visitor.id]}`;
     })
     .join(isArabic ? "، " : ", ");
 
+  const selectedSlot = availability?.times?.find(
+    (slot) => slot.time === time
+  );
+
+  const selectedTimeAvailable =
+    selectedSlot?.available === true;
+
+  const hasNationalityOptions =
+    Array.isArray(availability?.nationalities) &&
+    availability.nationalities.length > 0;
+
+  const selectedNationalityOption =
+    availability?.nationalities?.find((item) => {
+      const code = item.code || item.id;
+      return getApiNationality(nationality) === code;
+    });
+
+  const selectedNationalityExists =
+    Boolean(selectedNationalityOption);
+
+  const nationalityLabel = selectedNationalityOption
+    ? isArabic
+      ? selectedNationalityOption.nameAr ||
+        selectedNationalityOption.name ||
+        nationality
+      : selectedNationalityOption.name ||
+        selectedNationalityOption.label ||
+        nationality
+    : nationality;
+
+  const selectedLanguageOption =
+    availability?.languages?.find(
+      (item) =>
+        (item.code || item.id) === languageSelected
+    );
+
+  const languageLabel = selectedLanguageOption
+    ? isArabic
+      ? selectedLanguageOption.nameAr ||
+        selectedLanguageOption.name ||
+        languageSelected
+      : selectedLanguageOption.name ||
+        selectedLanguageOption.label ||
+        languageSelected
+    : languageSelected;
+
+  // طرق الدفع لازم تكون موجودة في استجابة الـ API
+  const paymentMethods = Array.isArray(
+    availability?.paymentMethods
+  )
+    ? availability.paymentMethods.filter(
+        (item) =>
+          item &&
+          typeof item.code === "string" &&
+          item.code.trim() !== ""
+      )
+    : [];
+
+  const hasPaymentMethods = paymentMethods.length > 0;
+
   const missing = [
-    !museum && (isArabic ? "المتحف" : "Museum"),
+    !selectedMuseum &&
+      (isArabic ? "المتحف" : "Museum"),
+
     !date && (isArabic ? "التاريخ" : "Date"),
+
     !time && (isArabic ? "الوقت" : "Time"),
+
+    time &&
+      !selectedTimeAvailable &&
+      (isArabic ? "موعد متاح" : "Available time"),
+
     type.needsLanguage &&
       !languageSelected &&
       (isArabic ? "اللغة" : "Language"),
-    totalTickets === 0 && (isArabic ? "التذاكر" : "Tickets"),
+
+    totalTickets === 0 &&
+      (isArabic ? "التذاكر" : "Tickets"),
+
+    !availability &&
+      (isArabic ? "بيانات الحجز" : "Booking data"),
+
+    totalTickets > 0 &&
+      !hasPrices &&
+      (isArabic ? "أسعار التذاكر" : "Ticket prices"),
+
+    !hasBookingLimit &&
+      (isArabic ? "سعة الحجز" : "Booking capacity"),
+
+    !hasNationalityOptions &&
+      (isArabic ? "بيانات الجنسيات" : "Nationality data"),
+
+    hasNationalityOptions &&
+      !selectedNationalityExists &&
+      (isArabic ? "الجنسية المتاحة" : "Available nationality"),
+
+    !hasPaymentMethods &&
+      (isArabic ? "طرق الدفع المتاحة" : "Available payment methods"),
+
     isOverBookingLimit &&
       (isArabic
         ? `الحد الأقصى ${bookingLimit} شخص`
         : `Maximum ${bookingLimit} people`),
   ].filter(Boolean);
 
-  const canContinue = missing.length === 0;
+  const canContinue =
+    missing.length === 0 &&
+    !availabilityLoading &&
+    !availabilityError &&
+    !museumsLoading &&
+    !museumsError;
 
-  // تغيير نوع التذكرة لا يمسح بيانات النوع السابق أو النوع الجديد
   const handleTypeChange = (id) => {
     setTypeId(id);
     setShowLimitWarning(false);
     setAvailability(null);
     setAvailabilityError("");
-    setAvailabilityLoading(false);
   };
 
   const handleDateChange = (newDate) => {
@@ -378,9 +587,13 @@ export default function BookingPage() {
     setAvailabilityError("");
   };
 
-  const handleMuseumChange = (newMuseum) => {
+  const handleMuseumChange = (selectedMuseumItem) => {
+    if (!selectedMuseumItem?.id) return;
+
     updateCurrentBooking({
-      museum: newMuseum,
+      museum: selectedMuseumItem.name,
+      museumId: selectedMuseumItem.id,
+      date: null,
       time: "",
     });
 
@@ -389,6 +602,12 @@ export default function BookingPage() {
   };
 
   const handleTimeChange = (newTime) => {
+    const slot = availability?.times?.find(
+      (item) => item.time === newTime
+    );
+
+    if (!slot || slot.available !== true) return;
+
     updateCurrentBooking({
       time: newTime,
     });
@@ -401,50 +620,69 @@ export default function BookingPage() {
   };
 
   const handleNationalityChange = (newNationality) => {
+    if (
+      !["egyptian", "other", "expatriate"].includes(
+        newNationality
+      )
+    ) {
+      return;
+    }
+
     updateCurrentBooking({
       nationality: newNationality,
+      countsByNationality: {
+        ...createEmptyCountsByNationality(),
+      },
     });
+
+    setShowLimitWarning(false);
   };
 
   const handleCountChange = (id, value) => {
-    const currentCount = countsByNationality[nationality][id];
+    const currentCount = Number(counts[id] || 0);
+    const nextValue = Math.max(0, Number(value) || 0);
 
-    // Removing a person is always allowed
-    if (value < currentCount) {
-      setBookingsByType((prev) => ({
-        ...prev,
+    const nextTotalPeople =
+      totalPeopleSelectedNationality -
+      currentCount +
+      nextValue;
+
+    if (nextValue < currentCount) {
+      setBookingsByType((previous) => ({
+        ...previous,
         [typeId]: {
-          ...prev[typeId],
+          ...previous[typeId],
           countsByNationality: {
-            ...prev[typeId].countsByNationality,
+            ...previous[typeId].countsByNationality,
             [nationality]: {
-              ...prev[typeId].countsByNationality[nationality],
-              [id]: Math.max(0, value),
+              ...previous[typeId].countsByNationality[nationality],
+              [id]: nextValue,
             },
           },
         },
       }));
+
       return;
     }
 
-    // Check the limit for the current ticket type only
-    if (
-      value > currentCount &&
-      totalPeopleAcrossNationalities >= bookingLimit
-    ) {
+    if (!hasBookingLimit) return;
+
+    if (nextValue > currentCount && nextTotalPeople > bookingLimit) {
       setShowLimitWarning(true);
       return;
     }
 
-    setBookingsByType((prev) => ({
-      ...prev,
+    setShowLimitWarning(false);
+
+    setBookingsByType((previous) => ({
+      ...previous,
       [typeId]: {
-        ...prev[typeId],
+        ...previous[typeId],
         countsByNationality: {
-          ...prev[typeId].countsByNationality,
+          ...previous[typeId].countsByNationality,
           [nationality]: {
-            ...prev[typeId].countsByNationality[nationality],
-            [id]: value,
+            ...previous[typeId].countsByNationality[nationality],
+            [id]: nextValue,
           },
         },
       },
@@ -455,41 +693,62 @@ export default function BookingPage() {
     if (!canContinue) return;
 
     const serviceFee = Number((ticketPrice * 0.03).toFixed(2));
-    const finalTotal = Number((ticketPrice + serviceFee).toFixed(2));
+    const finalTotal = Number(
+      (ticketPrice + serviceFee).toFixed(2)
+    );
+
+    const timeLabel =
+      selectedSlot?.rangeLabel ||
+      selectedSlot?.label ||
+      formatTimeRange(
+        toDisplayTime(time),
+        type.durationHours
+      );
+
+    const cleanCountsByNationality =
+      createEmptyCountsByNationality();
+
+    cleanCountsByNationality[nationality] = {
+      ...counts,
+    };
 
     const bookingData = {
       ...savedBooking,
-      museum,
-      museumId: selectedMuseum?.id,
+
+      museum: selectedMuseum.name,
+      museumId: selectedMuseum.id,
+
       type: type.label,
       typeId,
+
       date: formatApiDate(date),
       time,
-      timeLabel: formatTimeRange(
-        toDisplayTime(time),
-        type.durationHours
-      ),
+      timeLabel,
       durationHours: type.durationHours,
+
       nationality,
-      language: type.needsLanguage ? languageSelected : null,
+      apiNationality,
 
-      // Save the selected ticket type's counts only
+      language: type.needsLanguage
+        ? languageSelected
+        : null,
+
       counts: { ...counts },
-      countsByNationality: {
-        egyptian: { ...countsByNationality.egyptian },
-        other: { ...countsByNationality.other },
-        expatriate: { ...countsByNationality.expatriate },
-      },
+      countsByNationality: cleanCountsByNationality,
 
-      visitorsText: VISITOR_TYPES.filter(
-        (visitor) => counts[visitor.id] > 0
-      )
-        .map((visitor) => `${visitor.label} ${counts[visitor.id]}`)
-        .join(", "),
+      visitorsText,
+
       ticketPrice,
       serviceFee,
       total: finalTotal,
-      currency: CURRENCY[nationality],
+      currency,
+
+      // حفظ طرق الدفع القادمة من الـ Backend
+      // كل طريقة محفوظة بالـ code والاسم كما رجعوا من السيرفر
+      paymentMethods: paymentMethods.map((item) => ({
+        code: item.code,
+        name: item.name || item.code,
+      })),
     };
 
     sessionStorage.setItem(
@@ -504,7 +763,9 @@ export default function BookingPage() {
     <main className="booking">
       <div
         className={`booking__page-content ${
-          showInstructions ? "booking__page-content--blurred" : ""
+          showInstructions
+            ? "booking__page-content--blurred"
+            : ""
         }`}
       >
         <Navbar variant="booking" />
@@ -518,27 +779,37 @@ export default function BookingPage() {
             <div className="booking__body">
               <section className="booking__card">
                 <h2 className="booking__label">
-                  {isArabic ? "اختر نوع التذكرة" : "Select Ticket Type"}
+                  {isArabic
+                    ? "اختر نوع التذكرة"
+                    : "Select Ticket Type"}
                 </h2>
 
                 <div
                   className="booking__types"
                   role="radiogroup"
-                  aria-label={isArabic ? "نوع التذكرة" : "Ticket type"}
+                  aria-label={
+                    isArabic ? "نوع التذكرة" : "Ticket type"
+                  }
                 >
-                  {TICKET_TYPES.map((t) => (
+                  {TICKET_TYPES.map((ticket) => (
                     <button
-                      key={t.id}
+                      key={ticket.id}
                       type="button"
                       role="radio"
-                      aria-checked={typeId === t.id}
+                      aria-checked={typeId === ticket.id}
                       className={`booking__type ${
-                        typeId === t.id ? "is-selected" : ""
+                        typeId === ticket.id
+                          ? "is-selected"
+                          : ""
                       }`}
-                      onClick={() => handleTypeChange(t.id)}
+                      onClick={() =>
+                        handleTypeChange(ticket.id)
+                      }
                     >
                       <span className="booking__radio" />
-                      {isArabic ? t.labelAr : t.label}
+                      {isArabic
+                        ? ticket.labelAr
+                        : ticket.label}
                     </button>
                   ))}
                 </div>
@@ -546,30 +817,42 @@ export default function BookingPage() {
                 <div className="booking__redesign-fields">
                   <div
                     className={`booking__museum-lang ${
-                      type.needsLanguage ? "has-language" : ""
+                      type.needsLanguage
+                        ? "has-language"
+                        : ""
                     }`}
                   >
                     <div className="booking__museum">
                       <h2 className="booking__label">
-                        {isArabic ? "اختر المتحف" : "Select Museum"}
+                        {isArabic
+                          ? "اختر المتحف"
+                          : "Select Museum"}
                       </h2>
 
                       <div className="booking__field">
                         <MuseumSelect
-                          value={museum}
+                          value={selectedMuseum}
                           onChange={handleMuseumChange}
-                          locked={
-                            museumLocked &&
-                            typeId === initialTypeId
-                          }
+                          museums={museums}
+                          loading={museumsLoading}
+                          error={Boolean(museumsError)}
+                          locked={museumLocked}
                         />
+
+                        {museumsError && (
+                          <p role="alert">
+                            {museumsError}
+                          </p>
+                        )}
                       </div>
                     </div>
 
                     {type.needsLanguage && (
                       <div className="booking__lang">
                         <h2 className="booking__label">
-                          {isArabic ? "اختر اللغة" : "Select Language"}
+                          {isArabic
+                            ? "اختر اللغة"
+                            : "Select Language"}
                         </h2>
 
                         <div className="booking__field">
@@ -585,7 +868,9 @@ export default function BookingPage() {
                   <div className="booking__date-time">
                     <div className="booking__date">
                       <h2 className="booking__label">
-                        {isArabic ? "اختر تاريخ الزيارة" : "Select Visit Date"}
+                        {isArabic
+                          ? "اختر تاريخ الزيارة"
+                          : "Select Visit Date"}
                       </h2>
 
                       <DatePicker
@@ -596,7 +881,9 @@ export default function BookingPage() {
 
                     <div className="booking__time">
                       <h2 className="booking__label">
-                        {isArabic ? "اختر وقت الزيارة" : "Select Visit Time"}
+                        {isArabic
+                          ? "اختر وقت الزيارة"
+                          : "Select Visit Time"}
                       </h2>
 
                       <TimeSlots
@@ -615,10 +902,19 @@ export default function BookingPage() {
                       <TicketSelector
                         typeId={typeId}
                         nationality={nationality}
-                        onNationalityChange={handleNationalityChange}
+                        onNationalityChange={
+                          handleNationalityChange
+                        }
                         counts={counts}
                         onCountChange={handleCountChange}
-                        onViewDiscounts={() => setShowInstructions(true)}
+                        onViewDiscounts={() =>
+                          setShowInstructions(true)
+                        }
+                        priceTable={priceTable}
+                        currencies={currencies}
+                        nationalities={
+                          availability?.nationalities || []
+                        }
                       />
                     </div>
                   </div>
@@ -626,15 +922,18 @@ export default function BookingPage() {
               </section>
 
               <BookingSummary
-                museum={museum}
+                museum={selectedMuseum?.name || museum}
                 date={date}
                 time={time ? toDisplayTime(time) : ""}
                 typeId={typeId}
                 language={languageSelected}
+                languageLabel={languageLabel}
                 showLanguage={type.needsLanguage}
                 visitorsText={visitorsText}
                 total={ticketPrice}
+                currency={currency}
                 nationality={nationality}
+                nationalityLabel={nationalityLabel}
                 missing={missing}
                 disabled={!canContinue}
                 onContinue={handleContinue}
@@ -644,7 +943,6 @@ export default function BookingPage() {
         </div>
       </div>
 
-      {/* Booking limit warning */}
       {showLimitWarning && (
         <div
           onClick={() => setShowLimitWarning(false)}
@@ -722,7 +1020,9 @@ export default function BookingPage() {
                 fontWeight: 700,
               }}
             >
-              {isArabic ? "وصلت للحد الأقصى للحجز" : "Booking Limit Reached"}
+              {isArabic
+                ? "وصلت للحد الأقصى للحجز"
+                : "Booking Limit Reached"}
             </h2>
 
             <p
@@ -783,72 +1083,41 @@ export default function BookingPage() {
 
             <p className="booking-instructions__subtitle">
               {isArabic
-                ? "إرشادات المتحف المصري الكبير والزيارة"
-                : "Grand Egyptian Museum & Visit Guidelines"}
+                ? "إرشادات مهمة قبل إتمام الحجز"
+                : "Important guidelines before completing your booking"}
             </p>
 
-            <div className="booking-instructions__item booking-instructions__hours">
-              <strong>
-                {isArabic
-                  ? "مواعيد فتح المتحف المصري الكبير:"
-                  : "Museum Opening Hours (Grand Egyptian Museum):"}
-              </strong>
-
-              <div className="booking-instructions__hours-row">
-                <span>
-                  {isArabic
-                    ? "الأحد، الاثنين، الثلاثاء، الخميس، الجمعة"
-                    : "Sun, Mon, Tue, Thu, Fri"}
-                </span>
-                <strong>
-                  {isArabic
-                    ? "المجمع: 8:30 صباحًا - 7:00 مساءً | القاعات: 9:00 صباحًا - 6:00 مساءً"
-                    : "Complex 8:30 AM - 7:00 PM - Galleries 9:00 AM - 6:00 PM"}
-                </strong>
-              </div>
-
-              <div className="booking-instructions__hours-row">
-                <span>
-                  {isArabic ? "الأربعاء والسبت" : "Wednesday & Saturday"}
-                </span>
-                <strong>
-                  {isArabic
-                    ? "المجمع: 8:30 صباحًا - 10:00 مساءً | القاعات: 9:00 صباحًا - 9:00 مساءً"
-                    : "Complex 8:30 AM - 10:00 PM - Galleries 9:00 AM - 9:00 PM"}
-                </strong>
-              </div>
-
-              <em>
-                {isArabic
-                  ? "آخر موعد للدخول قبل موعد إغلاق القاعات بساعة."
-                  : "Last entry is 1 hour before galleries closing time."}
-              </em>
-            </div>
-
             <div className="booking-instructions__item">
               <strong>
                 {isArabic
-                  ? "تحويل التذاكر واسترداد الأموال: جميع التذاكر المحجوزة غير قابلة للتحويل أو الاسترداد، إلا إذا تم تقديم الطلب قبل موعد الجولة المحدد بـ 48 ساعة على الأقل."
-                  : "Transferability and Refunds: All booked tickets are non-transferable and non-refundable, unless a request is submitted at least 48 hours prior to the scheduled tour time."}
-              </strong>
-            </div>
-
-            <div className="booking-instructions__item">
-              <strong>
-                {isArabic ? "التصوير والفيديو:" : "Photography & Video:"}
-              </strong>
+                  ? "تحويل التذاكر واسترداد الأموال:"
+                  : "Transferability and Refunds:"}
+              </strong>{" "}
               {isArabic
-                ? " يُسمح باستخدام الكاميرات الشخصية والهواتف المحمولة، باستثناء المناطق المخصصة لقاعات توت عنخ آمون. ويتطلب الاستخدام التجاري إذنًا كتابيًا."
-                : " Personal cameras & mobiles are permitted except in designated Tutankhamun Galleries areas. Commercial use requires written permission."}
+                ? "جميع التذاكر المحجوزة غير قابلة للتحويل أو الاسترداد، إلا إذا تم تقديم الطلب قبل موعد الجولة المحدد بـ 48 ساعة على الأقل."
+                : "All booked tickets are non-transferable and non-refundable, unless a request is submitted at least 48 hours prior to the scheduled tour time."}
             </div>
 
             <div className="booking-instructions__item">
               <strong>
-                {isArabic ? "الأغراض المحظورة:" : "Prohibited Items:"}
-              </strong>
+                {isArabic
+                  ? "التصوير والفيديو:"
+                  : "Photography & Video:"}
+              </strong>{" "}
               {isArabic
-                ? " يُمنع التصوير بالفلاش، واستخدام الحوامل الثلاثية، وعصي السيلفي، والطائرات بدون طيار، والبث المباشر."
-                : " Flash photography, tripods, selfie sticks, drones, and live streaming are not allowed."}
+                ? "يُسمح باستخدام الكاميرات الشخصية والهواتف المحمولة، باستثناء المناطق المخصصة. ويتطلب الاستخدام التجاري إذنًا كتابيًا."
+                : "Personal cameras and mobile phones are permitted except in designated areas. Commercial use requires written permission."}
+            </div>
+
+            <div className="booking-instructions__item">
+              <strong>
+                {isArabic
+                  ? "الأغراض المحظورة:"
+                  : "Prohibited Items:"}
+              </strong>{" "}
+              {isArabic
+                ? "يُمنع التصوير بالفلاش، واستخدام الحوامل الثلاثية، وعصي السيلفي، والطائرات بدون طيار، والبث المباشر."
+                : "Flash photography, tripods, selfie sticks, drones, and live streaming are not allowed."}
             </div>
 
             <div className="booking-instructions__item">
@@ -856,10 +1125,10 @@ export default function BookingPage() {
                 {isArabic
                   ? "حجوزات المجموعات والمدارس:"
                   : "Group & School Bookings:"}
-              </strong>
+              </strong>{" "}
               {isArabic
-                ? " تتواصل وكالات السياحة عبر booking@gem.eg، وتتواصل المدارس عبر learning@gem.eg."
-                : " Agencies contact booking@gem.eg - Schools contact learning@gem.eg"}
+                ? "للحجوزات الجماعية والمدرسية، يُرجى التواصل مع إدارة المتحف."
+                : "For group and school bookings, please contact the museum administration."}
             </div>
 
             <button
@@ -867,7 +1136,9 @@ export default function BookingPage() {
               className="booking-instructions__continue"
               onClick={() => setShowInstructions(false)}
             >
-              {isArabic ? "متابعة الحجز" : "Continue to Booking ›"}
+              {isArabic
+                ? "متابعة الحجز"
+                : "Continue to Booking ›"}
             </button>
           </section>
         </div>
@@ -875,3 +1146,8 @@ export default function BookingPage() {
     </main>
   );
 }
+const BOOKING_LIMITS = {
+  museum: 30,
+  self: 30,
+  robot: 10,
+};

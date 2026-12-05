@@ -1,13 +1,15 @@
 
 import { useState, useRef, useEffect } from "react";
 import { Landmark, ChevronDown } from "lucide-react";
-import museums from "../data/museums";
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/LanguageSelect.css";
 
 export default function MuseumSelect({
   value,
   onChange,
+  museums = [],
+  loading = false,
+  error = false,
   locked = false,
 }) {
   const { language } = useLanguage();
@@ -17,14 +19,19 @@ export default function MuseumSelect({
   const wrapRef = useRef(null);
 
   useEffect(() => {
-    const onDown = (e) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target)) {
+    const onDown = (event) => {
+      if (
+        wrapRef.current &&
+        !wrapRef.current.contains(event.target)
+      ) {
         setOpen(false);
       }
     };
 
-    const onKey = (e) => {
-      if (e.key === "Escape") setOpen(false);
+    const onKey = (event) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
     };
 
     document.addEventListener("mousedown", onDown);
@@ -37,38 +44,62 @@ export default function MuseumSelect({
   }, []);
 
   const pick = (museum) => {
-    onChange(museum.name);
+    onChange(museum);
     setOpen(false);
   };
 
   const selectedMuseum = museums.find(
-    (museum) => museum.name === value
+    (museum) =>
+      Number(museum.id) === Number(value?.id) ||
+      museum.name === value
   );
+
+  const displayValue =
+    selectedMuseum?.name ||
+    (typeof value === "string" ? value : "");
+
+  const placeholder = loading
+    ? isArabic
+      ? "جاري تحميل المتاحف..."
+      : "Loading museums..."
+    : error
+      ? isArabic
+        ? "تعذر تحميل المتاحف"
+        : "Could not load museums"
+      : isArabic
+        ? "اختر متحفًا"
+        : "Select a Museum";
 
   return (
     <div className="lang-select" ref={wrapRef}>
       <button
         type="button"
-        className={`lang-select__field ${value ? "has-value" : ""}`}
+        className={`lang-select__field ${
+          displayValue ? "has-value" : ""
+        }`}
         aria-expanded={locked ? false : open}
-        onClick={() => {
-          if (!locked) setOpen((o) => !o);
-        }}
+        aria-haspopup="listbox"
+        disabled={
+          loading ||
+          error ||
+          museums.length === 0 ||
+          locked
+        }
+        onClick={() => setOpen((current) => !current)}
       >
-        <Landmark className="lang-select__icon" strokeWidth={1.8} />
+        <Landmark
+          className="lang-select__icon"
+          strokeWidth={1.8}
+        />
 
         <span className="lang-select__text">
-          {selectedMuseum
-            ? isArabic
-              ? selectedMuseum.nameAr
-              : selectedMuseum.name
-            : isArabic
-              ? "اختر متحفًا"
-              : "Select a Museum"}
+          {displayValue || placeholder}
         </span>
 
         <ChevronDown
-          className={`lang-select__chevron ${open ? "is-open" : ""}`}
+          className={`lang-select__chevron ${
+            open ? "is-open" : ""
+          }`}
           strokeWidth={2}
         />
       </button>
@@ -79,16 +110,20 @@ export default function MuseumSelect({
             <li
               key={museum.id}
               role="option"
-              aria-selected={value === museum.name}
+              aria-selected={
+                Number(selectedMuseum?.id) === Number(museum.id)
+              }
             >
               <button
                 type="button"
                 className={`lang-select__option ${
-                  value === museum.name ? "is-selected" : ""
+                  Number(selectedMuseum?.id) === Number(museum.id)
+                    ? "is-selected"
+                    : ""
                 }`}
                 onClick={() => pick(museum)}
               >
-                {isArabic ? museum.nameAr : museum.name}
+                {museum.name}
               </button>
             </li>
           ))}

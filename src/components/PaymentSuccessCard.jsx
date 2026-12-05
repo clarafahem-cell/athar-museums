@@ -1,13 +1,13 @@
 
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/PaymentSuccessCard.css";
-import { QrEnvelope } from "./PaymentIcons";
 
 function PaymentSuccessCard({
-  email = "yo***@example.com",
-  reference = "ATH-2025-10248",
+  email = "",
+  reference = "",
   onResend,
   onHome,
+  resending = false,
 }) {
   const { language } = useLanguage();
   const isArabic = language === "AR";
@@ -37,7 +37,6 @@ function PaymentSuccessCard({
           : "Your booking is confirmed."}
       </p>
 
-      <QrEnvelope className="pay-card__envelope" />
 
       <p className="pay-card__sent">
         {isArabic
@@ -45,7 +44,9 @@ function PaymentSuccessCard({
           : "Your QR ticket has been sent to your email"}
       </p>
 
-      <p className="pay-card__email">{email}</p>
+      {email && (
+        <p className="pay-card__email">{email}</p>
+      )}
 
       <p className="pay-card__hint">
         {isArabic ? (
@@ -63,19 +64,22 @@ function PaymentSuccessCard({
         )}
       </p>
 
-      <div className="pay-card__ref">
-        <span className="pay-card__ref-label">
-          {isArabic ? "رقم مرجع الحجز" : "Booking Reference"}
-        </span>
+      {reference && (
+        <div className="pay-card__ref">
+          <span className="pay-card__ref-label">
+            {isArabic ? "رقم مرجع الحجز" : "Booking Reference"}
+          </span>
 
-        <span className="pay-card__ref-code">{reference}</span>
-      </div>
+          <span className="pay-card__ref-code">{reference}</span>
+        </div>
+      )}
 
       <div className="pay-card__actions">
         <button
           type="button"
           className="pay-btn pay-btn--outline"
           onClick={onResend}
+          disabled={resending}
         >
           <svg
             viewBox="0 0 24 24"
@@ -89,7 +93,13 @@ function PaymentSuccessCard({
             <path d="M3.5 7l8.5 6 8.5-6" />
           </svg>
 
-          {isArabic ? "إعادة إرسال البريد" : "Resend Email"}
+          {resending
+            ? isArabic
+              ? "جارٍ الإرسال..."
+              : "Sending..."
+            : isArabic
+              ? "إعادة إرسال البريد"
+              : "Resend Email"}
         </button>
 
         <button

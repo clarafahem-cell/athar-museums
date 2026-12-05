@@ -1,5 +1,10 @@
 
 import {
+  useEffect,
+  useState,
+} from "react";
+
+import {
   ArrowRight,
   Play,
   Bot,
@@ -12,9 +17,9 @@ import {
 import Navbar from "../components/Navbar";
 import HowItWorks from "../components/HowItWorks";
 import { useLanguage } from "../context/LanguageContext";
+import axiosClient from "../api/axiosClient";
 import "../styles/HomePage.css";
 import heroBg from "../assets/images/home-bg.png";
-import museums from "../data/museums";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -49,6 +54,10 @@ const translations = {
     viewDetails: "View Details",
     viewAll: "View All Museums",
     save: "Save",
+    loading: "Loading featured museums...",
+    error: "Could not load featured museums. Please try again.",
+    retry: "Try Again",
+    noMuseums: "No featured museums available at the moment.",
   },
 
   AR: {
@@ -81,19 +90,60 @@ const translations = {
     viewDetails: "عرض التفاصيل",
     viewAll: "عرض كل المتاحف",
     save: "حفظ",
+    loading: "جاري تحميل المتاحف المميزة...",
+    error: "تعذر تحميل المتاحف المميزة. حاول مرة أخرى.",
+    retry: "إعادة المحاولة",
+    noMuseums: "لا توجد متاحف مميزة متاحة حاليًا.",
   },
 };
-
-const featuredMuseums = [
-  museums.find((museum) => museum.id === 2),
-  museums.find((museum) => museum.id === 1),
-  museums.find((museum) => museum.id === 3),
-].filter(Boolean);
 
 export default function HomePage() {
   const { language } = useLanguage();
   const isArabic = language === "AR";
   const content = translations[isArabic ? "AR" : "EN"];
+
+  const [featuredMuseums, setFeaturedMuseums] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [retryKey, setRetryKey] = useState(0);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchHomeData = async () => {
+      try {
+        setLoading(true);
+        setError(false);
+
+        const response = await axiosClient.get("/api/home", {
+          signal: controller.signal,
+        });
+
+        const homeData = response.data;
+        const featured = Array.isArray(homeData?.featured)
+          ? homeData.featured
+          : [];
+
+        setFeaturedMuseums(featured);
+      } catch (err) {
+        if (err.name !== "CanceledError" && err.code !== "ERR_CANCELED") {
+          console.error("Failed to load home data:", err);
+          setError(true);
+          setFeaturedMuseums([]);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchHomeData();
+
+    return () => {
+      controller.abort();
+    };
+  }, [retryKey]);
 
   return (
     <div className="home-page" dir={isArabic ? "rtl" : "ltr"}>
@@ -151,11 +201,7 @@ export default function HomePage() {
         </p>
 
         <div className="home-cards">
-          {[
-            Bot,
-            Ticket,
-            Globe,
-          ].map((Icon, index) => (
+          {[Bot, Ticket, Globe].map((Icon, index) => (
             <article
               key={content.features[index].title}
               className="home-card home-card--feature"
@@ -178,67 +224,84 @@ export default function HomePage() {
           {content.museumsSubtitle}
         </p>
 
-        <div className="home-cards">
-          {featuredMuseums.map((museum) => (
-            <article
-              key={museum.id}
-              className="home-card home-card--museum"
+        {loading ? (
+          <p className="home-subheading" role="status">
+            {content.loading}
+          </p>
+        ) : error ? (
+          <div className="home-subheading" role="alert">
+            <p>{content.error}</p>
+
+            <button
+              type="button"
+              onClick={() => setRetryKey((current) => current + 1)}
             >
-              <div
-                className="home-card__image"
-                style={{
-                  backgroundImage: `url("${museum.image}")`,
-                }}
+              {content.retry}
+            </button>
+          </div>
+        ) : featuredMuseums.length === 0 ? (
+          <p className="home-subheading">
+            {content.noMuseums}
+          </p>
+        ) : (
+          <div className="home-cards">
+            {featuredMuseums.slice(0, 3).map((museum) => (
+              <article
+                key={museum.id}
+                className="home-card home-card--museum"
               >
-                <span className="home-card__tag">
-                  <MapPin size={10} fill="currentColor" />
-                  {isArabic ? museum.cityAr : museum.city}
-                </span>
-
-                <button
-                  type="button"
-                  className="home-card__heart"
-                  aria-label={content.save}
-                >
-                  <Heart size={22} />
-                </button>
-              </div>
-
-              <h3>
-                {isArabic ? museum.nameAr : museum.name}
-              </h3>
-
-              <p>
-                {isArabic
-                  ? museum.descriptionAr
-                  : museum.description}
-              </p>
-
-              {museum.id === 1 ? (
-                <a
-                  href={`${BASE}?page=museum-details`}
-                  className="home-card__link"
-                >
-                  {content.viewDetails}
-                  <ArrowRight size={14} />
-                </a>
-              ) : (
-                <span
-                  className="home-card__link"
+                <div
+                  className="home-card__image"
                   style={{
-                    cursor: "not-allowed",
-                    opacity: 0.5,
-                    pointerEvents: "none",
+                    backgroundImage: museum.image
+                      ? `url("${museum.image}")`
+                      : "none",
                   }}
-                  aria-disabled="true"
                 >
-                  {content.viewDetails}
-                  <ArrowRight size={14} />
-                </span>
-              )}
-            </article>
-          ))}
-        </div>
+                  <span className="home-card__tag">
+                    <MapPin size={10} fill="currentColor" />
+                    {museum.city}
+                  </span>
+
+                  <button
+                    type="button"
+                    className="home-card__heart"
+                    aria-label={content.save}
+                  >
+                    <Heart size={22} />
+                  </button>
+                </div>
+
+                <h3>{museum.name}</h3>
+
+                <p>{museum.category || ""}</p>
+
+                {Number(museum.id) === 1 ? (
+                  <a
+                    href={`${BASE}?page=museum-details&id=${museum.id}`}
+                    className="home-card__link"
+                  >
+                    {content.viewDetails}
+                    <ArrowRight size={14} />
+                  </a>
+                ) : (
+                  <span
+                    className="home-card__link"
+                    style={{
+                      cursor: "not-allowed",
+                      opacity: 0.5,
+                      pointerEvents: "none",
+                    }}
+                    aria-disabled="true"
+                  >
+                    {content.viewDetails}
+                    <ArrowRight size={14} />
+                  </span>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
 
         <a
           href={`${BASE}?page=museums`}

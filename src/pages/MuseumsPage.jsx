@@ -1,24 +1,60 @@
 
+import { useEffect, useState } from "react";
 import "../styles/MuseumsPage.css";
 import heroBg from "../assets/images/hero-bg.png";
 import Hero from "../components/Hero";
 import MuseumList from "../components/MuseumList";
-import museums from "../data/museums";
+import axiosClient from "../api/axiosClient";
 import { useLanguage } from "../context/LanguageContext";
 
 function MuseumsPage({ query = "" }) {
   const { language } = useLanguage();
   const isArabic = language === "AR";
 
-  const q = query.trim().toLowerCase();
+  const [museums, setMuseums] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
 
-  const filteredMuseums = museums
-    .filter(
-      (m) =>
-        m.name.toLowerCase().includes(q) ||
-        (m.city && m.city.toLowerCase().includes(q))
-    )
-    .sort((a, b) => b.popularity - a.popularity);
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const fetchMuseums = async () => {
+      try {
+        setLoading(true);
+        setError(false);
+
+        const response = await axiosClient.get("/api/museums", {
+          params: query.trim() ? { search: query.trim() } : {},
+          signal: controller.signal,
+        });
+
+        const result = response.data;
+
+        const museumsData = Array.isArray(result)
+          ? result
+          : result?.museums;
+
+        if (!Array.isArray(museumsData)) {
+          throw new Error("Invalid museums response");
+        }
+
+        setMuseums(museumsData);
+      } catch (err) {
+        if (err.name !== "CanceledError" && err.name !== "AbortError") {
+          setMuseums([]);
+          setError(true);
+        }
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    fetchMuseums();
+
+    return () => controller.abort();
+  }, [query]);
 
   return (
     <main className="museums-page">
@@ -29,8 +65,34 @@ function MuseumsPage({ query = "" }) {
       <Hero />
 
       <section className="museums-page__body">
-        {filteredMuseums.length > 0 ? (
-          <MuseumList museums={filteredMuseums} />
+        {loading ? (
+          <p
+            style={{
+              width: "100%",
+              padding: "48px 16px",
+              textAlign: "center",
+              fontSize: "18px",
+              color: "var(--color-muted)",
+            }}
+          >
+            {isArabic ? "جاري تحميل المتاحف..." : "Loading museums..."}
+          </p>
+        ) : error ? (
+          <p
+            style={{
+              width: "100%",
+              padding: "48px 16px",
+              textAlign: "center",
+              fontSize: "18px",
+              color: "var(--color-muted)",
+            }}
+          >
+            {isArabic
+              ? "حدث خطأ أثناء تحميل المتاحف. حاول مرة أخرى."
+              : "Failed to load museums. Please try again."}
+          </p>
+        ) : museums.length > 0 ? (
+          <MuseumList museums={museums} />
         ) : (
           <p
             style={{

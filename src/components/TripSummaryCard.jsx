@@ -10,8 +10,7 @@ import {
 } from "lucide-react";
 
 import tripBanner from "../assets/images/trip-summary-banner.png";
-import { TICKET_TYPES, VISITOR_TYPES } from "../data/bookingData";
-import museums from "../data/museums";
+import { TICKET_TYPES } from "../data/bookingData";
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/TripSummaryCard.css";
 
@@ -19,8 +18,9 @@ function TripSummaryCard({ bookingData = {} }) {
   const { language } = useLanguage();
   const isArabic = language === "AR";
 
+  const apiBooking = bookingData.apiResponse?.booking || {};
+
   const {
-    museum,
     type,
     date,
     time,
@@ -29,26 +29,35 @@ function TripSummaryCard({ bookingData = {} }) {
     currency = "EGP",
   } = bookingData;
 
-  const selectedMuseum = museums.find((m) => m.name === museum);
+  // Prefer the museum data returned by the backend.
+  const museumData = apiBooking.museum || bookingData.museum;
+
+  const museumName = isArabic
+    ? museumData?.nameAr ||
+      museumData?.name_ar ||
+      museumData?.name ||
+      (typeof museumData === "string" ? museumData : "")
+    : museumData?.name ||
+      (typeof museumData === "string" ? museumData : "");
 
   const selectedTicket = TICKET_TYPES.find(
-    (t) => t.label === type
+    (ticket) => ticket.label === type
   );
 
   const visitorTypes = [
     {
       label: isArabic ? "البالغون" : "Adults",
-      count: counts.adult || 0,
+      count: Number(counts.adult || 0),
       Icon: UserRound,
     },
     {
       label: isArabic ? "الأطفال" : "Children",
-      count: counts.child || 0,
+      count: Number(counts.child || 0),
       Icon: UserRound,
     },
     {
       label: isArabic ? "الطلاب" : "Students",
-      count: counts.student || 0,
+      count: Number(counts.student || 0),
       Icon: GraduationCap,
     },
   ].filter((visitor) => visitor.count > 0);
@@ -75,11 +84,7 @@ function TripSummaryCard({ bookingData = {} }) {
   const details = [
     {
       label: isArabic ? "المتحف" : "Museum",
-      value: museum
-        ? isArabic
-          ? selectedMuseum?.nameAr || museum
-          : museum
-        : "",
+      value: museumName,
       Icon: Landmark,
     },
     {
