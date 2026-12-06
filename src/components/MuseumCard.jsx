@@ -6,7 +6,31 @@ const BASE = import.meta.env.BASE_URL;
 
 function MuseumCard({ museum }) {
   const { language } = useLanguage();
-  const isArabic = language === "AR";
+
+  const translations = {
+    EN: {
+      favorite: "Add to favorites",
+      viewDetails: "View Details →",
+      comingSoon: "Details coming soon",
+    },
+    AR: {
+      favorite: "أضف إلى المفضلة",
+      viewDetails: "عرض التفاصيل ←",
+      comingSoon: "التفاصيل قريبًا",
+    },
+    ES: {
+      favorite: "Añadir a favoritos",
+      viewDetails: "Ver detalles →",
+      comingSoon: "Detalles próximamente",
+    },
+    IT: {
+      favorite: "Aggiungi ai preferiti",
+      viewDetails: "Scopri i dettagli →",
+      comingSoon: "Dettagli prossimamente",
+    },
+  };
+
+  const t = translations[language] || translations.EN;
 
   // صفحة التفاصيل متاحة حاليًا للمتحف المصري الكبير فقط
   const hasDetailsPage = Number(museum.id) === 1;
@@ -37,7 +61,7 @@ function MuseumCard({ museum }) {
         <button
           type="button"
           className="museum-card__heart"
-          aria-label={isArabic ? "أضف إلى المفضلة" : "Add to favorites"}
+          aria-label={t.favorite}
         >
           ♡
         </button>
@@ -53,14 +77,14 @@ function MuseumCard({ museum }) {
 
       {hasDetailsPage ? (
         <a href={detailsHref} className="museum-card__link">
-          {isArabic ? "عرض التفاصيل ←" : "View Details →"}
+          {t.viewDetails}
         </a>
       ) : (
         <span
           className="museum-card__link"
           aria-disabled="true"
         >
-          {isArabic ? "التفاصيل قريبًا" : "Details coming soon"}
+          {t.comingSoon}
         </span>
       )}
     </article>

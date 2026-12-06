@@ -1,3 +1,4 @@
+
 import { ArrowRight } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/HowItWorks.css";
@@ -23,6 +24,7 @@ const content = {
       { value: "24/7", label: "Online Booking" },
     ],
   },
+
   AR: {
     title: ["طريقة", "العمل"],
     subtitle: "ثلاث خطوات بسيطة لزيارتك.",
@@ -41,12 +43,51 @@ const content = {
       { value: "24/7", label: "حجز أونلاين" },
     ],
   },
+
+  ES: {
+    title: ["Cómo", "funciona"],
+    subtitle: "Tres sencillos pasos para tu visita.",
+    steps: [
+      { title: "Elige un museo", text: "Explora los museos más famosos de Egipto." },
+      { title: "Reserva tu entrada", text: "Elige la fecha, la hora y el tipo de visita." },
+      { title: "Conoce a ATHAR", text: "Comienza tu recorrido guiado en el museo." },
+    ],
+    ctaTitle: "¿Listo para comenzar tu viaje?",
+    ctaText: "Reserva tu lugar y deja que ATHAR te guíe a través de la historia.",
+    ctaButton: "Reserva tu entrada",
+    stats: [
+      { value: "6+", label: "Museos emblemáticos" },
+      { value: "3", label: "Tipos de visitas" },
+      { value: "Multi", label: "Idiomas" },
+      { value: "24/7", label: "Reservas en línea" },
+    ],
+  },
+
+  IT: {
+    title: ["Come", "funziona"],
+    subtitle: "Tre semplici passaggi per la tua visita.",
+    steps: [
+      { title: "Scegli un museo", text: "Esplora i musei più famosi d'Egitto." },
+      { title: "Prenota il tuo biglietto", text: "Scegli la data, l'ora e il tipo di visita." },
+      { title: "Incontra ATHAR", text: "Inizia il tuo percorso guidato al museo." },
+    ],
+    ctaTitle: "Pronto a iniziare il tuo viaggio?",
+    ctaText: "Prenota il tuo posto e lascia che ATHAR ti accompagni nella storia.",
+    ctaButton: "Prenota il tuo biglietto",
+    stats: [
+      { value: "6+", label: "Musei iconici" },
+      { value: "3", label: "Tipi di visite" },
+      { value: "Multi", label: "Lingue" },
+      { value: "24/7", label: "Prenotazioni online" },
+    ],
+  },
 };
 
 function HowItWorks() {
   const { language } = useLanguage();
+
   const isArabic = language === "AR";
-  const c = content[isArabic ? "AR" : "EN"];
+  const c = content[language] || content.EN;
 
   return (
     <section className="hiw" dir={isArabic ? "rtl" : "ltr"}>

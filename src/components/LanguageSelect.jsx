@@ -1,13 +1,28 @@
-
 import { useState, useRef, useEffect } from "react";
 import { Languages, ChevronDown } from "lucide-react";
 import { LANGUAGES } from "../data/bookingData";
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/LanguageSelect.css";
 
+const TRANSLATIONS = {
+  EN: {
+    placeholder: "Select a Language",
+  },
+  AR: {
+    placeholder: "اختر اللغة",
+  },
+  ES: {
+    placeholder: "Selecciona un idioma",
+  },
+  IT: {
+    placeholder: "Seleziona una lingua",
+  },
+};
+
 export default function LanguageSelect({ value, onChange }) {
   const { language } = useLanguage();
-  const isArabic = language === "AR";
+
+  const t = TRANSLATIONS[language] || TRANSLATIONS.EN;
 
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
@@ -37,6 +52,13 @@ export default function LanguageSelect({ value, onChange }) {
     setOpen(false);
   };
 
+  const getLanguageLabel = (lang) => {
+    if (language === "AR") return lang.labelAr;
+    if (language === "ES") return lang.labelEs;
+    if (language === "IT") return lang.labelIt;
+    return lang.label;
+  };
+
   const selectedLanguage = LANGUAGES.find(
     (lang) => lang.id === value
   );
@@ -53,12 +75,8 @@ export default function LanguageSelect({ value, onChange }) {
 
         <span className="lang-select__text">
           {selectedLanguage
-            ? isArabic
-              ? selectedLanguage.labelAr
-              : selectedLanguage.label
-            : isArabic
-              ? "اختر اللغة"
-              : "Select a Language"}
+            ? getLanguageLabel(selectedLanguage)
+            : t.placeholder}
         </span>
 
         <ChevronDown
@@ -82,7 +100,7 @@ export default function LanguageSelect({ value, onChange }) {
                 }`}
                 onClick={() => pick(lang)}
               >
-                {isArabic ? lang.labelAr : lang.label}
+                {getLanguageLabel(lang)}
               </button>
             </li>
           ))}

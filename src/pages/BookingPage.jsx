@@ -181,6 +181,191 @@ export default function BookingPage() {
   const { language } = useLanguage();
   const isArabic = language === "AR";
 
+  const translations = {
+    EN: {
+      loadingMuseums: "Could not load museums.",
+      loadingAvailability: "Could not load availability and pricing.",
+      museum: "Museum",
+      date: "Date",
+      time: "Time",
+      availableTime: "Available time",
+      language: "Language",
+      tickets: "Tickets",
+      bookingData: "Booking data",
+      ticketPrices: "Ticket prices",
+      bookingCapacity: "Booking capacity",
+      nationalityData: "Nationality data",
+      availableNationality: "Available nationality",
+      paymentMethods: "Available payment methods",
+      maximumPeople: (limit) => `Maximum ${limit} people`,
+      bookTicket: "Book Your Ticket",
+      selectTicketType: "Select Ticket Type",
+      ticketType: "Ticket type",
+      selectMuseum: "Select Museum",
+      selectLanguage: "Select Language",
+      selectVisitDate: "Select Visit Date",
+      selectVisitTime: "Select Visit Time",
+      close: "Close",
+      limitTitle: "Booking Limit Reached",
+      limitMessage: (limit) => `The maximum number of people allowed for this ticket type is ${limit} per booking. You cannot add more visitors.`,
+      ok: "OK",
+      important: "Important Information",
+      instructionsSubtitle: "Important guidelines before completing your booking",
+      transferTitle: "Transferability and Refunds:",
+      transferText: "All booked tickets are non-transferable and non-refundable, unless a request is submitted at least 48 hours prior to the scheduled tour time.",
+      photographyTitle: "Photography & Video:",
+      photographyText: "Personal cameras and mobile phones are permitted except in designated areas. Commercial use requires written permission.",
+      prohibitedTitle: "Prohibited Items:",
+      prohibitedText: "Flash photography, tripods, selfie sticks, drones, and live streaming are not allowed.",
+      groupTitle: "Group & School Bookings:",
+      groupText: "For group and school bookings, please contact the museum administration.",
+      continue: "Continue to Booking ›",
+      visitors: { adult: "Adult", child: "Child", student: "Student" },
+      ticketNames: {
+        museum: "Museum Ticket",
+        robot: "Robot Tour",
+        self: "Self Guided Tour",
+      },
+    },
+    AR: {
+      loadingMuseums: "تعذر تحميل قائمة المتاحف.",
+      loadingAvailability: "تعذر تحميل بيانات المواعيد والأسعار.",
+      museum: "المتحف",
+      date: "التاريخ",
+      time: "الوقت",
+      availableTime: "موعد متاح",
+      language: "اللغة",
+      tickets: "التذاكر",
+      bookingData: "بيانات الحجز",
+      ticketPrices: "أسعار التذاكر",
+      bookingCapacity: "سعة الحجز",
+      nationalityData: "بيانات الجنسيات",
+      availableNationality: "الجنسية المتاحة",
+      paymentMethods: "طرق الدفع المتاحة",
+      maximumPeople: (limit) => `الحد الأقصى ${limit} شخص`,
+      bookTicket: "احجز تذكرتك",
+      selectTicketType: "اختر نوع التذكرة",
+      ticketType: "نوع التذكرة",
+      selectMuseum: "اختر المتحف",
+      selectLanguage: "اختر اللغة",
+      selectVisitDate: "اختر تاريخ الزيارة",
+      selectVisitTime: "اختر وقت الزيارة",
+      close: "إغلاق",
+      limitTitle: "وصلت للحد الأقصى للحجز",
+      limitMessage: (limit) => `الحد الأقصى لهذا النوع من التذاكر هو ${limit} شخصًا في الحجز الواحد. لا يمكنك إضافة أشخاص آخرين.`,
+      ok: "حسنًا",
+      important: "معلومات مهمة",
+      instructionsSubtitle: "إرشادات مهمة قبل إتمام الحجز",
+      transferTitle: "تحويل التذاكر واسترداد الأموال:",
+      transferText: "جميع التذاكر المحجوزة غير قابلة للتحويل أو الاسترداد، إلا إذا تم تقديم الطلب قبل موعد الجولة المحدد بـ 48 ساعة على الأقل.",
+      photographyTitle: "التصوير والفيديو:",
+      photographyText: "يُسمح باستخدام الكاميرات الشخصية والهواتف المحمولة، باستثناء المناطق المخصصة. ويتطلب الاستخدام التجاري إذنًا كتابيًا.",
+      prohibitedTitle: "الأغراض المحظورة:",
+      prohibitedText: "يُمنع التصوير بالفلاش، واستخدام الحوامل الثلاثية، وعصي السيلفي، والطائرات بدون طيار، والبث المباشر.",
+      groupTitle: "حجوزات المجموعات والمدارس:",
+      groupText: "للحجوزات الجماعية والمدرسية، يُرجى التواصل مع إدارة المتحف.",
+      continue: "متابعة الحجز",
+      visitors: { adult: "بالغ", child: "طفل", student: "طالب" },
+      ticketNames: {
+        museum: "تذكرة المتحف",
+        robot: "جولة الروبوت",
+        self: "جولة ذاتية",
+      },
+    },
+    ES: {
+      loadingMuseums: "No se pudo cargar la lista de museos.",
+      loadingAvailability: "No se pudieron cargar la disponibilidad y los precios.",
+      museum: "Museo",
+      date: "Fecha",
+      time: "Hora",
+      availableTime: "Horario disponible",
+      language: "Idioma",
+      tickets: "Entradas",
+      bookingData: "Datos de la reserva",
+      ticketPrices: "Precios de las entradas",
+      bookingCapacity: "Capacidad de reserva",
+      nationalityData: "Datos de nacionalidad",
+      availableNationality: "Nacionalidad disponible",
+      paymentMethods: "Métodos de pago disponibles",
+      maximumPeople: (limit) => `Máximo ${limit} personas`,
+      bookTicket: "Reserva tu entrada",
+      selectTicketType: "Selecciona el tipo de entrada",
+      ticketType: "Tipo de entrada",
+      selectMuseum: "Selecciona un museo",
+      selectLanguage: "Selecciona el idioma",
+      selectVisitDate: "Selecciona la fecha de visita",
+      selectVisitTime: "Selecciona la hora de visita",
+      close: "Cerrar",
+      limitTitle: "Se alcanzó el límite de reserva",
+      limitMessage: (limit) => `El número máximo de personas permitido para este tipo de entrada es ${limit} por reserva. No puedes añadir más visitantes.`,
+      ok: "Aceptar",
+      important: "Información importante",
+      instructionsSubtitle: "Indicaciones importantes antes de completar la reserva",
+      transferTitle: "Transferencias y reembolsos:",
+      transferText: "Todas las entradas reservadas no son transferibles ni reembolsables, salvo que se presente una solicitud al menos 48 horas antes de la hora programada de la visita.",
+      photographyTitle: "Fotografía y vídeo:",
+      photographyText: "Se permiten cámaras personales y teléfonos móviles, excepto en las zonas designadas. El uso comercial requiere autorización por escrito.",
+      prohibitedTitle: "Artículos prohibidos:",
+      prohibitedText: "No se permite la fotografía con flash, trípodes, palos para selfies, drones ni transmisiones en directo.",
+      groupTitle: "Reservas para grupos y escuelas:",
+      groupText: "Para reservas de grupos y escuelas, ponte en contacto con la administración del museo.",
+      continue: "Continuar con la reserva ›",
+      visitors: { adult: "Adulto", child: "Niño", student: "Estudiante" },
+      ticketNames: {
+        museum: "Entrada al museo",
+        robot: "Visita con robot",
+        self: "Visita autoguiada",
+      },
+    },
+    IT: {
+      loadingMuseums: "Impossibile caricare l'elenco dei musei.",
+      loadingAvailability: "Impossibile caricare disponibilità e prezzi.",
+      museum: "Museo",
+      date: "Data",
+      time: "Orario",
+      availableTime: "Orario disponibile",
+      language: "Lingua",
+      tickets: "Biglietti",
+      bookingData: "Dati della prenotazione",
+      ticketPrices: "Prezzi dei biglietti",
+      bookingCapacity: "Capacità di prenotazione",
+      nationalityData: "Dati sulla nazionalità",
+      availableNationality: "Nazionalità disponibile",
+      paymentMethods: "Metodi di pagamento disponibili",
+      maximumPeople: (limit) => `Massimo ${limit} persone`,
+      bookTicket: "Prenota il tuo biglietto",
+      selectTicketType: "Seleziona il tipo di biglietto",
+      ticketType: "Tipo di biglietto",
+      selectMuseum: "Seleziona un museo",
+      selectLanguage: "Seleziona la lingua",
+      selectVisitDate: "Seleziona la data della visita",
+      selectVisitTime: "Seleziona l'orario della visita",
+      close: "Chiudi",
+      limitTitle: "Limite di prenotazione raggiunto",
+      limitMessage: (limit) => `Il numero massimo di persone consentito per questo tipo di biglietto è ${limit} per prenotazione. Non puoi aggiungere altri visitatori.`,
+      ok: "OK",
+      important: "Informazioni importanti",
+      instructionsSubtitle: "Indicazioni importanti prima di completare la prenotazione",
+      transferTitle: "Trasferibilità e rimborsi:",
+      transferText: "Tutti i biglietti prenotati non sono trasferibili né rimborsabili, a meno che la richiesta non venga presentata almeno 48 ore prima dell'orario previsto per la visita.",
+      photographyTitle: "Fotografia e video:",
+      photographyText: "Sono consentite fotocamere personali e telefoni cellulari, tranne nelle aree designate. L'uso commerciale richiede un'autorizzazione scritta.",
+      prohibitedTitle: "Oggetti vietati:",
+      prohibitedText: "Non sono consentiti flash, treppiedi, bastoni per selfie, droni e dirette streaming.",
+      groupTitle: "Prenotazioni per gruppi e scuole:",
+      groupText: "Per le prenotazioni di gruppi e scuole, contatta l'amministrazione del museo.",
+      continue: "Continua con la prenotazione ›",
+      visitors: { adult: "Adulto", child: "Bambino", student: "Studente" },
+      ticketNames: {
+        museum: "Biglietto del museo",
+        robot: "Tour con robot",
+        self: "Visita autonoma",
+      },
+    },
+  };
+
+  const t = translations[language] || translations.EN;
+
   const params = new URLSearchParams(window.location.search);
   const requestedMuseumId =
     Number(params.get("museumId")) || null;
@@ -300,9 +485,7 @@ export default function BookingPage() {
           setMuseums([]);
           setMuseumsError(
             error.response?.data?.message ||
-              (isArabic
-                ? "تعذر تحميل قائمة المتاحف."
-                : "Could not load museums.")
+              t.loadingMuseums
           );
         }
       } finally {
@@ -317,7 +500,7 @@ export default function BookingPage() {
     return () => {
       cancelled = true;
     };
-  }, [requestedMuseumId, initialTypeId, isArabic]);
+  }, [requestedMuseumId, initialTypeId, language]);
 
   const updateCurrentBooking = (updates) => {
     setBookingsByType((previous) => ({
@@ -386,9 +569,7 @@ export default function BookingPage() {
           setAvailability(null);
           setAvailabilityError(
             error.response?.data?.message ||
-              (isArabic
-                ? "تعذر تحميل بيانات المواعيد والأسعار."
-                : "Could not load availability and pricing.")
+              t.loadingAvailability
           );
         }
       } finally {
@@ -403,7 +584,7 @@ export default function BookingPage() {
     return () => {
       cancelled = true;
     };
-  }, [selectedMuseum?.id, date, typeId, isArabic]);
+  }, [selectedMuseum?.id, date, typeId, language]);
 
   const totalTickets = totalPeopleSelectedNationality;
 
@@ -452,7 +633,7 @@ export default function BookingPage() {
     .map((visitor) => {
       const label = isArabic
         ? visitor.labelAr
-        : visitor.label;
+        : t.visitors[visitor.id] || visitor.label;
 
       return `${label} ${counts[visitor.id]}`;
     })
@@ -520,47 +701,45 @@ export default function BookingPage() {
 
   const missing = [
     !selectedMuseum &&
-      (isArabic ? "المتحف" : "Museum"),
+      t.museum,
 
-    !date && (isArabic ? "التاريخ" : "Date"),
+    !date && t.date,
 
-    !time && (isArabic ? "الوقت" : "Time"),
+    !time && t.time,
 
     time &&
       !selectedTimeAvailable &&
-      (isArabic ? "موعد متاح" : "Available time"),
+      t.availableTime,
 
     type.needsLanguage &&
       !languageSelected &&
-      (isArabic ? "اللغة" : "Language"),
+      t.language,
 
     totalTickets === 0 &&
-      (isArabic ? "التذاكر" : "Tickets"),
+      t.tickets,
 
     !availability &&
-      (isArabic ? "بيانات الحجز" : "Booking data"),
+      t.bookingData,
 
     totalTickets > 0 &&
       !hasPrices &&
-      (isArabic ? "أسعار التذاكر" : "Ticket prices"),
+      t.ticketPrices,
 
     !hasBookingLimit &&
-      (isArabic ? "سعة الحجز" : "Booking capacity"),
+      t.bookingCapacity,
 
     !hasNationalityOptions &&
-      (isArabic ? "بيانات الجنسيات" : "Nationality data"),
+      t.nationalityData,
 
     hasNationalityOptions &&
       !selectedNationalityExists &&
-      (isArabic ? "الجنسية المتاحة" : "Available nationality"),
+      t.availableNationality,
 
     !hasPaymentMethods &&
-      (isArabic ? "طرق الدفع المتاحة" : "Available payment methods"),
+      t.paymentMethods,
 
     isOverBookingLimit &&
-      (isArabic
-        ? `الحد الأقصى ${bookingLimit} شخص`
-        : `Maximum ${bookingLimit} people`),
+      t.maximumPeople(bookingLimit),
   ].filter(Boolean);
 
   const canContinue =
@@ -773,22 +952,20 @@ export default function BookingPage() {
         <div className="booking__inner">
           <div className="booking__stage">
             <h1 className="booking__page-title">
-              {isArabic ? "احجز تذكرتك" : "Book Your Ticket"}
+              {t.bookTicket}
             </h1>
 
             <div className="booking__body">
               <section className="booking__card">
                 <h2 className="booking__label">
-                  {isArabic
-                    ? "اختر نوع التذكرة"
-                    : "Select Ticket Type"}
+                  {t.selectTicketType}
                 </h2>
 
                 <div
                   className="booking__types"
                   role="radiogroup"
                   aria-label={
-                    isArabic ? "نوع التذكرة" : "Ticket type"
+                    t.ticketType
                   }
                 >
                   {TICKET_TYPES.map((ticket) => (
@@ -809,7 +986,7 @@ export default function BookingPage() {
                       <span className="booking__radio" />
                       {isArabic
                         ? ticket.labelAr
-                        : ticket.label}
+                        : t.ticketNames[ticket.id] || ticket.label}
                     </button>
                   ))}
                 </div>
@@ -824,9 +1001,7 @@ export default function BookingPage() {
                   >
                     <div className="booking__museum">
                       <h2 className="booking__label">
-                        {isArabic
-                          ? "اختر المتحف"
-                          : "Select Museum"}
+                        {t.selectMuseum}
                       </h2>
 
                       <div className="booking__field">
@@ -850,9 +1025,7 @@ export default function BookingPage() {
                     {type.needsLanguage && (
                       <div className="booking__lang">
                         <h2 className="booking__label">
-                          {isArabic
-                            ? "اختر اللغة"
-                            : "Select Language"}
+                          {t.selectLanguage}
                         </h2>
 
                         <div className="booking__field">
@@ -868,9 +1041,7 @@ export default function BookingPage() {
                   <div className="booking__date-time">
                     <div className="booking__date">
                       <h2 className="booking__label">
-                        {isArabic
-                          ? "اختر تاريخ الزيارة"
-                          : "Select Visit Date"}
+                        {t.selectVisitDate}
                       </h2>
 
                       <DatePicker
@@ -881,9 +1052,7 @@ export default function BookingPage() {
 
                     <div className="booking__time">
                       <h2 className="booking__label">
-                        {isArabic
-                          ? "اختر وقت الزيارة"
-                          : "Select Visit Time"}
+                        {t.selectVisitTime}
                       </h2>
 
                       <TimeSlots
@@ -978,7 +1147,7 @@ export default function BookingPage() {
             <button
               type="button"
               onClick={() => setShowLimitWarning(false)}
-              aria-label={isArabic ? "إغلاق" : "Close"}
+              aria-label={t.close}
               style={{
                 position: "absolute",
                 top: "12px",
@@ -1020,9 +1189,7 @@ export default function BookingPage() {
                 fontWeight: 700,
               }}
             >
-              {isArabic
-                ? "وصلت للحد الأقصى للحجز"
-                : "Booking Limit Reached"}
+              {t.limitTitle}
             </h2>
 
             <p
@@ -1033,9 +1200,7 @@ export default function BookingPage() {
                 lineHeight: 1.7,
               }}
             >
-              {isArabic
-                ? `الحد الأقصى لهذا النوع من التذاكر هو ${bookingLimit} شخصًا في الحجز الواحد. لا يمكنك إضافة أشخاص آخرين.`
-                : `The maximum number of people allowed for this ticket type is ${bookingLimit} per booking. You cannot add more visitors.`}
+              {t.limitMessage(bookingLimit)}
             </p>
 
             <button
@@ -1053,7 +1218,7 @@ export default function BookingPage() {
                 cursor: "pointer",
               }}
             >
-              {isArabic ? "حسنًا" : "OK"}
+              {t.ok}
             </button>
           </section>
         </div>
@@ -1072,63 +1237,45 @@ export default function BookingPage() {
               type="button"
               className="booking-instructions__close"
               onClick={() => setShowInstructions(false)}
-              aria-label={isArabic ? "إغلاق" : "Close"}
+              aria-label={t.close}
             >
               <X size={17} />
             </button>
 
             <h2 id="instructions-title">
-              {isArabic ? "معلومات مهمة" : "Important Information"}
+              {t.important}
             </h2>
 
             <p className="booking-instructions__subtitle">
-              {isArabic
-                ? "إرشادات مهمة قبل إتمام الحجز"
-                : "Important guidelines before completing your booking"}
+              {t.instructionsSubtitle}
             </p>
 
             <div className="booking-instructions__item">
               <strong>
-                {isArabic
-                  ? "تحويل التذاكر واسترداد الأموال:"
-                  : "Transferability and Refunds:"}
+                {t.transferTitle}
               </strong>{" "}
-              {isArabic
-                ? "جميع التذاكر المحجوزة غير قابلة للتحويل أو الاسترداد، إلا إذا تم تقديم الطلب قبل موعد الجولة المحدد بـ 48 ساعة على الأقل."
-                : "All booked tickets are non-transferable and non-refundable, unless a request is submitted at least 48 hours prior to the scheduled tour time."}
+              {t.transferText}
             </div>
 
             <div className="booking-instructions__item">
               <strong>
-                {isArabic
-                  ? "التصوير والفيديو:"
-                  : "Photography & Video:"}
+                {t.photographyTitle}
               </strong>{" "}
-              {isArabic
-                ? "يُسمح باستخدام الكاميرات الشخصية والهواتف المحمولة، باستثناء المناطق المخصصة. ويتطلب الاستخدام التجاري إذنًا كتابيًا."
-                : "Personal cameras and mobile phones are permitted except in designated areas. Commercial use requires written permission."}
+              {t.photographyText}
             </div>
 
             <div className="booking-instructions__item">
               <strong>
-                {isArabic
-                  ? "الأغراض المحظورة:"
-                  : "Prohibited Items:"}
+                {t.prohibitedTitle}
               </strong>{" "}
-              {isArabic
-                ? "يُمنع التصوير بالفلاش، واستخدام الحوامل الثلاثية، وعصي السيلفي، والطائرات بدون طيار، والبث المباشر."
-                : "Flash photography, tripods, selfie sticks, drones, and live streaming are not allowed."}
+              {t.prohibitedText}
             </div>
 
             <div className="booking-instructions__item">
               <strong>
-                {isArabic
-                  ? "حجوزات المجموعات والمدارس:"
-                  : "Group & School Bookings:"}
+                {t.groupTitle}
               </strong>{" "}
-              {isArabic
-                ? "للحجوزات الجماعية والمدرسية، يُرجى التواصل مع إدارة المتحف."
-                : "For group and school bookings, please contact the museum administration."}
+              {t.groupText}
             </div>
 
             <button
@@ -1136,9 +1283,7 @@ export default function BookingPage() {
               className="booking-instructions__continue"
               onClick={() => setShowInstructions(false)}
             >
-              {isArabic
-                ? "متابعة الحجز"
-                : "Continue to Booking ›"}
+              {t.continue}
             </button>
           </section>
         </div>

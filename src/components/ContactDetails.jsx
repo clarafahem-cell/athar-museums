@@ -30,10 +30,292 @@ const OTP_LENGTH = 4;
 const RESEND_SECONDS = 30;
 const STORAGE_KEY = "atharBooking";
 
+const TEXT = {
+  EN: {
+    contactDetails: "Contact Details",
+    visitorContact: "Visitor Contact Information",
+    explanation:
+      "We’ll send your 4-digit verification code, booking confirmation, and QR tickets to these details.",
+    fullName: "Full Name",
+    nameHint: "Name as it appears on ID / Passport",
+    email: "Email Address",
+    mobile: "Mobile Number",
+    countryCode: "Country code",
+    nationality: "Nationality",
+    selectNationality: "Select nationality",
+    loadingCountries: "Loading countries...",
+    nameError: "Enter your full name as it appears on your ID or passport.",
+    emailError: "Enter a valid email address.",
+    phoneError: "Enter a valid mobile number.",
+    nationalityError: "Choose your nationality.",
+    countriesError: "Could not load the countries list. Please try again.",
+    emailNote:
+      "Please ensure your email is accurate — an OTP verification code will be sent before checkout.",
+    backTickets: "← Back to Tickets",
+    sending: "Sending code…",
+    verifyContinue: "Verify Email & Continue ›",
+    sendError: "Couldn’t send the code. Please try again.",
+    bookingSummary: "Booking Summary",
+    edit: "Edit",
+    museum: "Museum",
+    ticketType: "Ticket Type",
+    date: "Date",
+    entryTime: "Entry Time",
+    visitors: "Visitors",
+    total: "Total",
+    egyptianTotal: "Egyptian Total",
+    foreignTotal: "Foreign Total",
+    expatriateTotal: "Expatriate Total",
+    egyptian: "Egyptian",
+    foreign: "Foreign",
+    expatriate: "Expatriate",
+    otpTitle: "Enter Verification Code",
+    otpExplanation:
+      "We’ve sent a 4-digit verification code to your email:",
+    digit: "Digit",
+    didNotReceive: "Didn’t receive OTP?",
+    resendIn: "Resend in",
+    resend: "Resend",
+    resendError: "Couldn’t resend the code. Please try again.",
+    incorrectCode: "The code is incorrect. Try again.",
+    cancel: "Cancel",
+    confirming: "Confirming…",
+    confirmContinue: "Confirm & Continue",
+    close: "Close",
+    otpFailed: "Email verification failed.",
+    admissionTicket: "Admission Ticket",
+    museumTicket: "Museum Ticket",
+    robotTour: "Robot Tour",
+    selfGuidedTour: "Self Guided Tour",
+    adults: "Adults",
+    adult: "Adult",
+    children: "Children",
+    child: "Child",
+    students: "Students",
+    student: "Student",
+  },
+
+  AR: {
+    contactDetails: "بيانات التواصل",
+    visitorContact: "بيانات التواصل للزائر",
+    explanation:
+      "هنبعت رمز التحقق المكوّن من 4 أرقام وتأكيد الحجز وتذاكر QR على البيانات دي.",
+    fullName: "الاسم بالكامل",
+    nameHint: "كما هو مدوّن في بطاقة الهوية أو جواز السفر",
+    email: "البريد الإلكتروني",
+    mobile: "رقم الهاتف المحمول",
+    countryCode: "مفتاح الدولة",
+    nationality: "الجنسية",
+    selectNationality: "اختاري الجنسية",
+    loadingCountries: "جارٍ تحميل الدول...",
+    nameError: "اكتبي الاسم بالكامل كما هو في بطاقة الهوية أو جواز السفر.",
+    emailError: "أدخلي بريدًا إلكترونيًا صحيحًا.",
+    phoneError: "أدخلي رقم هاتف صحيحًا.",
+    nationalityError: "اختاري الجنسية.",
+    countriesError: "تعذّر تحميل قائمة الدول. حاولي مرة أخرى.",
+    emailNote:
+      "تأكدي من صحة بريدك الإلكتروني — سيتم إرسال رمز تحقق قبل إتمام الحجز.",
+    backTickets: "العودة إلى التذاكر ←",
+    sending: "جارٍ إرسال الرمز…",
+    verifyContinue: "تحقق من البريد والمتابعة ›",
+    sendError: "تعذّر إرسال الرمز. حاولي مرة أخرى.",
+    bookingSummary: "ملخص الحجز",
+    edit: "تعديل",
+    museum: "المتحف",
+    ticketType: "نوع التذكرة",
+    date: "التاريخ",
+    entryTime: "وقت الدخول",
+    visitors: "الزوار",
+    total: "الإجمالي",
+    egyptianTotal: "الإجمالي للمصريين",
+    foreignTotal: "الإجمالي للأجانب",
+    expatriateTotal: "الإجمالي للمقيمين",
+    egyptian: "مصري",
+    foreign: "أجنبي",
+    expatriate: "مقيم",
+    otpTitle: "أدخلي رمز التحقق",
+    otpExplanation:
+      "بعتنالك رمز تحقق مكوّن من 4 أرقام على بريدك الإلكتروني:",
+    digit: "الخانة",
+    didNotReceive: "موصلش رمز التحقق؟",
+    resendIn: "إعادة الإرسال خلال",
+    resend: "إعادة الإرسال",
+    resendError: "تعذّرت إعادة إرسال الرمز. حاولي مرة أخرى.",
+    incorrectCode: "الرمز غير صحيح. حاولي مرة أخرى.",
+    cancel: "إلغاء",
+    confirming: "جارٍ التأكيد…",
+    confirmContinue: "تأكيد ومتابعة",
+    close: "إغلاق",
+    otpFailed: "فشل التحقق من البريد الإلكتروني.",
+    admissionTicket: "تذكرة دخول",
+    museumTicket: "تذكرة المتحف",
+    robotTour: "جولة الروبوت",
+    selfGuidedTour: "جولة ذاتية",
+    adults: "بالغون",
+    adult: "بالغ",
+    children: "أطفال",
+    child: "طفل",
+    students: "طلاب",
+    student: "طالب",
+  },
+
+  ES: {
+    contactDetails: "Datos de contacto",
+    visitorContact: "Información de contacto del visitante",
+    explanation:
+      "Enviaremos un código de verificación de 4 dígitos, la confirmación de la reserva y las entradas QR a estos datos.",
+    fullName: "Nombre completo",
+    nameHint: "Tal como aparece en el documento de identidad o pasaporte",
+    email: "Correo electrónico",
+    mobile: "Número de móvil",
+    countryCode: "Código del país",
+    nationality: "Nacionalidad",
+    selectNationality: "Selecciona la nacionalidad",
+    loadingCountries: "Cargando países...",
+    nameError:
+      "Introduce tu nombre completo tal como aparece en tu documento de identidad o pasaporte.",
+    emailError: "Introduce una dirección de correo electrónico válida.",
+    phoneError: "Introduce un número de móvil válido.",
+    nationalityError: "Selecciona tu nacionalidad.",
+    countriesError:
+      "No se pudo cargar la lista de países. Inténtalo de nuevo.",
+    emailNote:
+      "Asegúrate de que tu correo electrónico sea correcto. Se enviará un código de verificación antes de completar la reserva.",
+    backTickets: "← Volver a las entradas",
+    sending: "Enviando código…",
+    verifyContinue: "Verificar correo y continuar ›",
+    sendError: "No se pudo enviar el código. Inténtalo de nuevo.",
+    bookingSummary: "Resumen de la reserva",
+    edit: "Editar",
+    museum: "Museo",
+    ticketType: "Tipo de entrada",
+    date: "Fecha",
+    entryTime: "Hora de entrada",
+    visitors: "Visitantes",
+    total: "Total",
+    egyptianTotal: "Total para egipcios",
+    foreignTotal: "Total para extranjeros",
+    expatriateTotal: "Total para residentes",
+    egyptian: "Egipcio",
+    foreign: "Extranjero",
+    expatriate: "Residente",
+    otpTitle: "Introduce el código de verificación",
+    otpExplanation:
+      "Hemos enviado un código de verificación de 4 dígitos a tu correo electrónico:",
+    digit: "Dígito",
+    didNotReceive: "¿No recibiste el código?",
+    resendIn: "Reenviar en",
+    resend: "Reenviar",
+    resendError:
+      "No se pudo reenviar el código. Inténtalo de nuevo.",
+    incorrectCode: "El código no es correcto. Inténtalo de nuevo.",
+    cancel: "Cancelar",
+    confirming: "Confirmando…",
+    confirmContinue: "Confirmar y continuar",
+    close: "Cerrar",
+    otpFailed: "La verificación del correo electrónico ha fallado.",
+    admissionTicket: "Entrada de acceso",
+    museumTicket: "Entrada al museo",
+    robotTour: "Visita con robot",
+    selfGuidedTour: "Visita autoguiada",
+    adults: "Adultos",
+    adult: "Adulto",
+    children: "Niños",
+    child: "Niño",
+    students: "Estudiantes",
+    student: "Estudiante",
+  },
+
+  IT: {
+    contactDetails: "Dati di contatto",
+    visitorContact: "Informazioni di contatto del visitatore",
+    explanation:
+      "Invieremo un codice di verifica a 4 cifre, la conferma della prenotazione e i biglietti QR a questi recapiti.",
+    fullName: "Nome completo",
+    nameHint: "Come riportato sulla carta d'identità o sul passaporto",
+    email: "Indirizzo email",
+    mobile: "Numero di cellulare",
+    countryCode: "Prefisso internazionale",
+    nationality: "Nazionalità",
+    selectNationality: "Seleziona la nazionalità",
+    loadingCountries: "Caricamento dei paesi...",
+    nameError:
+      "Inserisci il nome completo come riportato sulla carta d'identità o sul passaporto.",
+    emailError: "Inserisci un indirizzo email valido.",
+    phoneError: "Inserisci un numero di cellulare valido.",
+    nationalityError: "Seleziona la tua nazionalità.",
+    countriesError:
+      "Impossibile caricare l'elenco dei paesi. Riprova.",
+    emailNote:
+      "Assicurati che il tuo indirizzo email sia corretto. Prima di completare la prenotazione verrà inviato un codice di verifica.",
+    backTickets: "← Torna ai biglietti",
+    sending: "Invio del codice…",
+    verifyContinue: "Verifica email e continua ›",
+    sendError: "Impossibile inviare il codice. Riprova.",
+    bookingSummary: "Riepilogo della prenotazione",
+    edit: "Modifica",
+    museum: "Museo",
+    ticketType: "Tipo di biglietto",
+    date: "Data",
+    entryTime: "Orario di ingresso",
+    visitors: "Visitatori",
+    total: "Totale",
+    egyptianTotal: "Totale per egiziani",
+    foreignTotal: "Totale per stranieri",
+    expatriateTotal: "Totale per residenti",
+    egyptian: "Egiziano",
+    foreign: "Straniero",
+    expatriate: "Residente",
+    otpTitle: "Inserisci il codice di verifica",
+    otpExplanation:
+      "Abbiamo inviato un codice di verifica a 4 cifre al tuo indirizzo email:",
+    digit: "Cifra",
+    didNotReceive: "Non hai ricevuto il codice?",
+    resendIn: "Invia di nuovo tra",
+    resend: "Invia di nuovo",
+    resendError:
+      "Impossibile inviare nuovamente il codice. Riprova.",
+    incorrectCode: "Il codice non è corretto. Riprova.",
+    cancel: "Annulla",
+    confirming: "Conferma in corso…",
+    confirmContinue: "Conferma e continua",
+    close: "Chiudi",
+    otpFailed: "Verifica dell'indirizzo email non riuscita.",
+    admissionTicket: "Biglietto d'ingresso",
+    museumTicket: "Biglietto del museo",
+    robotTour: "Tour con robot",
+    selfGuidedTour: "Visita autonoma",
+    adults: "Adulti",
+    adult: "Adulto",
+    children: "Bambini",
+    child: "Bambino",
+    students: "Studenti",
+    student: "Studente",
+  },
+};
+
+const getText = (language, key) =>
+  TEXT[language]?.[key] || TEXT.EN[key] || key;
+
 const NATIONALITY_LABEL = {
-  egyptian: { EN: "Egyptian", AR: "مصري" },
-  other: { EN: "Foreign", AR: "أجنبي" },
-  expatriate: { EN: "Expatriate", AR: "مقيم" },
+  egyptian: {
+    EN: "Egyptian",
+    AR: "مصري",
+    ES: "Egipcio",
+    IT: "Egiziano",
+  },
+  other: {
+    EN: "Foreign",
+    AR: "أجنبي",
+    ES: "Extranjero",
+    IT: "Straniero",
+  },
+  expatriate: {
+    EN: "Expatriate",
+    AR: "مقيم",
+    ES: "Residente",
+    IT: "Residente",
+  },
 };
 
 function readStored() {
@@ -59,6 +341,8 @@ function patchStored(patch) {
 }
 
 function toSummary(stored, language = "EN") {
+  const t = (key) => getText(language, key);
+
   if (!stored) {
     return {
       museum: "-",
@@ -66,7 +350,7 @@ function toSummary(stored, language = "EN") {
       date: "-",
       entryTime: "-",
       visitors: "-",
-      totalLabel: language === "AR" ? "الإجمالي" : "Total",
+      totalLabel: t("total"),
       total: "-",
     };
   }
@@ -74,25 +358,33 @@ function toSummary(stored, language = "EN") {
   const d = stored.date ? new Date(stored.date) : null;
   const nat = NATIONALITY_LABEL[stored.nationality]?.[language] || "";
 
+  const locale = {
+    EN: "en-GB",
+    AR: "ar-EG",
+    ES: "es-ES",
+    IT: "it-IT",
+  }[language] || "en-GB";
+
+  const totalLabel =
+    stored.nationality === "egyptian"
+      ? t("egyptianTotal")
+      : stored.nationality === "expatriate"
+        ? t("expatriateTotal")
+        : t("foreignTotal");
+
   return {
     museum: stored.museum || "-",
     ticketType: stored.type || "-",
     date: d
-      ? d.toLocaleDateString(
-          language === "AR" ? "ar-EG" : "en-GB",
-          { day: "numeric", month: "short", year: "numeric" }
-        )
+      ? d.toLocaleDateString(locale, {
+          day: "numeric",
+          month: "short",
+          year: "numeric",
+        })
       : "-",
     entryTime: stored.timeLabel || "-",
     visitors: `${stored.visitorsText || "-"}${nat ? ` (${nat})` : ""}`,
-    totalLabel:
-      language === "AR"
-        ? stored.nationality === "egyptian"
-          ? "الإجمالي للمصريين"
-          : stored.nationality === "expatriate"
-            ? "الإجمالي للمقيمين"
-            : "الإجمالي للأجانب"
-        : `${nat} Total`,
+    totalLabel,
     total:
       stored.currency && stored.ticketPrice != null
         ? `${stored.currency} ${stored.ticketPrice}`
@@ -207,19 +499,16 @@ function Icon({ name, size = 20 }) {
 /* Validation                                                         */
 /* ------------------------------------------------------------------ */
 
-function validate(form, isArabic) {
+function validate(form, language) {
   const errors = {};
+  const t = (key) => getText(language, key);
 
   if (form.fullName.trim().length < 3) {
-    errors.fullName = isArabic
-      ? "اكتبي الاسم بالكامل كما هو في بطاقة الهوية أو جواز السفر."
-      : "Enter your full name as it appears on your ID or passport.";
+    errors.fullName = t("nameError");
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(form.email.trim())) {
-    errors.email = isArabic
-      ? "أدخلي بريدًا إلكترونيًا صحيحًا."
-      : "Enter a valid email address.";
+    errors.email = t("emailError");
   }
 
   const digits = form.phone.replace(/\D/g, "");
@@ -229,55 +518,126 @@ function validate(form, isArabic) {
       : digits.length >= 6 && digits.length <= 14;
 
   if (!phoneOk) {
-    errors.phone = isArabic
-      ? "أدخلي رقم هاتف صحيحًا."
-      : "Enter a valid mobile number.";
+    errors.phone = t("phoneError");
   }
 
   if (!form.nationality) {
-    errors.nationality = isArabic
-      ? "اختاري الجنسية."
-      : "Choose your nationality.";
+    errors.nationality = t("nationalityError");
   }
 
   return errors;
 }
 
-function translateSummaryValue(value, isArabic) {
-  if (!isArabic || !value) return value;
+function translateSummaryValue(value, language) {
+  if (!value || value === "-") return value;
 
   const translations = {
-    "Grand Egyptian Museum": "المتحف المصري الكبير",
-    "The Egyptian Museum": "المتحف المصري",
-    "National Museum of Egyptian Civilization": "المتحف القومي للحضارة المصرية",
-    "Luxor Museum": "متحف الأقصر",
-    "Museum of Islamic Art": "متحف الفن الإسلامي",
-    "Nubian Museum": "متحف النوبة",
-    "Admission Ticket": "تذكرة دخول",
-    "Museum Ticket": "تذكرة المتحف",
-    "Robot Tour": "جولة الروبوت",
-    "Self Guided Tour": "جولة ذاتية",
-    Egyptian: "مصري",
-    Foreign: "أجنبي",
-    Expatriate: "مقيم",
-    "Egyptian Total": "الإجمالي للمصريين",
-    "Foreign Total": "الإجمالي للأجانب",
-    "Expatriate Total": "الإجمالي للمقيمين",
+    AR: {
+      "Grand Egyptian Museum": "المتحف المصري الكبير",
+      "The Egyptian Museum": "المتحف المصري",
+      "National Museum of Egyptian Civilization":
+        "المتحف القومي للحضارة المصرية",
+      "Luxor Museum": "متحف الأقصر",
+      "Museum of Islamic Art": "متحف الفن الإسلامي",
+      "Nubian Museum": "متحف النوبة",
+      "Admission Ticket": "تذكرة دخول",
+      "Museum Ticket": "تذكرة المتحف",
+      "Robot Tour": "جولة الروبوت",
+      "Self Guided Tour": "جولة ذاتية",
+      Egyptian: "مصري",
+      Foreign: "أجنبي",
+      Expatriate: "مقيم",
+      "Egyptian Total": "الإجمالي للمصريين",
+      "Foreign Total": "الإجمالي للأجانب",
+      "Expatriate Total": "الإجمالي للمقيمين",
+    },
+    ES: {
+      "Grand Egyptian Museum": "Gran Museo Egipcio",
+      "The Egyptian Museum": "Museo Egipcio",
+      "National Museum of Egyptian Civilization":
+        "Museo Nacional de la Civilización Egipcia",
+      "Luxor Museum": "Museo de Luxor",
+      "Museum of Islamic Art": "Museo de Arte Islámico",
+      "Nubian Museum": "Museo Nubio",
+      "Admission Ticket": "Entrada de acceso",
+      "Museum Ticket": "Entrada al museo",
+      "Robot Tour": "Visita con robot",
+      "Self Guided Tour": "Visita autoguiada",
+      Egyptian: "Egipcio",
+      Foreign: "Extranjero",
+      Expatriate: "Residente",
+      "Egyptian Total": "Total para egipcios",
+      "Foreign Total": "Total para extranjeros",
+      "Expatriate Total": "Total para residentes",
+    },
+    IT: {
+      "Grand Egyptian Museum": "Grande Museo Egizio",
+      "The Egyptian Museum": "Museo Egizio",
+      "National Museum of Egyptian Civilization":
+        "Museo Nazionale della Civiltà Egizia",
+      "Luxor Museum": "Museo di Luxor",
+      "Museum of Islamic Art": "Museo di Arte Islamica",
+      "Nubian Museum": "Museo Nubiano",
+      "Admission Ticket": "Biglietto d'ingresso",
+      "Museum Ticket": "Biglietto del museo",
+      "Robot Tour": "Tour con robot",
+      "Self Guided Tour": "Visita autonoma",
+      Egyptian: "Egiziano",
+      Foreign: "Straniero",
+      Expatriate: "Residente",
+      "Egyptian Total": "Totale per egiziani",
+      "Foreign Total": "Totale per stranieri",
+      "Expatriate Total": "Totale per residenti",
+    },
   };
 
-  let result = translations[value] || value;
+  const dictionary = translations[language];
+  if (!dictionary) return value;
 
-  result = result
-    .replace(/\bAdults?\b/g, "بالغ")
-    .replace(/\bChildren\b/g, "أطفال")
-    .replace(/\bChild\b/g, "طفل")
-    .replace(/\bStudents?\b/g, "طالب");
+  let result = dictionary[value] || value;
+
+  const visitorWords = {
+    AR: {
+      Adults: "بالغون",
+      Adult: "بالغ",
+      Children: "أطفال",
+      Child: "طفل",
+      Students: "طلاب",
+      Student: "طالب",
+    },
+    ES: {
+      Adults: "Adultos",
+      Adult: "Adulto",
+      Children: "Niños",
+      Child: "Niño",
+      Students: "Estudiantes",
+      Student: "Estudiante",
+    },
+    IT: {
+      Adults: "Adulti",
+      Adult: "Adulto",
+      Children: "Bambini",
+      Child: "Bambino",
+      Students: "Studenti",
+      Student: "Studente",
+    },
+  };
+
+  const words = visitorWords[language];
+  if (!words) return result;
+
+  Object.entries(words).forEach(([source, translated]) => {
+    result = result.replace(
+      new RegExp(`\\b${source}\\b`, "g"),
+      translated
+    );
+  });
 
   return result;
 }
 
 /* ------------------------------------------------------------------ */
-/* Main screen                                                         */
+/* Main screen                                                        */
 /* ------------------------------------------------------------------ */
 
 export default function ContactDetails({
@@ -289,6 +649,7 @@ export default function ContactDetails({
 }) {
   const { language } = useLanguage();
   const isArabic = language === "AR";
+  const t = (key) => getText(language, key);
   const booking = bookingProp || toSummary(readStored(), language);
 
   const saved = booking.contact || {};
@@ -311,7 +672,7 @@ export default function ContactDetails({
   const [apiError, setApiError] = useState("");
   const [otpOpen, setOtpOpen] = useState(false);
 
-  // تحميل قائمة الدول من الـ Backend
+  // Load countries from the Backend.
   useEffect(() => {
     let active = true;
 
@@ -331,7 +692,7 @@ export default function ContactDetails({
 
         setCountries(list);
 
-        // تحويل الجنسية القديمة إلى الاسم الإنجليزي المعتمد من الـ API
+        // Match the saved nationality and phone country with API data.
         setForm((previous) => {
           const savedNationality = previous.nationality?.trim().toLowerCase();
 
@@ -361,8 +722,7 @@ export default function ContactDetails({
             nationality: matchedNationality
               ? matchedNationality.name
               : "",
-            phoneCountryCode:
-              matchedPhoneCountry?.code || "",
+            phoneCountryCode: matchedPhoneCountry?.code || "",
             phoneCode:
               matchedPhoneCountry?.dialCode || previous.phoneCode,
           };
@@ -371,12 +731,7 @@ export default function ContactDetails({
         if (!active) return;
 
         setCountriesError(
-          apiMessage(
-            err,
-            isArabic
-              ? "تعذّر تحميل قائمة الدول. حاولي مرة أخرى."
-              : "Could not load the countries list. Please try again."
-          )
+          apiMessage(err, t("countriesError"))
         );
       } finally {
         if (active) setCountriesLoading(false);
@@ -395,7 +750,7 @@ export default function ContactDetails({
     onUpdateBooking?.(patch);
   };
 
-  const errors = validate(form, isArabic);
+  const errors = validate(form, language);
 
   const change = (field, value) => {
     const next = { ...form, [field]: value };
@@ -456,12 +811,7 @@ export default function ContactDetails({
       setOtpOpen(true);
     } catch (err) {
       setApiError(
-        apiMessage(
-          err,
-          isArabic
-            ? "تعذّر إرسال الرمز. حاولي مرة أخرى."
-            : "Couldn’t send the code. Please try again."
-        )
+        apiMessage(err, t("sendError"))
       );
     } finally {
       setSending(false);
@@ -482,34 +832,18 @@ export default function ContactDetails({
       <Navbar variant="booking" />
 
       <div className="cd-content">
-        <h1 className="cd-title">
-          {isArabic ? "بيانات التواصل" : "Contact Details"}
-        </h1>
+        <h1 className="cd-title">{t("contactDetails")}</h1>
 
         <main className="cd-layout">
           <section className="cd-card cd-form">
-            <h2>
-              {isArabic
-                ? "بيانات التواصل للزائر"
-                : "Visitor Contact Information"}
-            </h2>
+            <h2>{t("visitorContact")}</h2>
 
-            <p className="cd-muted">
-              {isArabic
-                ? "هنبعت رمز التحقق المكوّن من 4 أرقام وتأكيد الحجز وتذاكر QR على البيانات دي."
-                : "We’ll send your 4-digit verification code, booking confirmation, and QR tickets to these details."}
-            </p>
+            <p className="cd-muted">{t("explanation")}</p>
 
             <div className="cd-field">
               <div className="cd-label-row">
-                <label htmlFor="fullName">
-                  {isArabic ? "الاسم بالكامل" : "Full Name"}
-                </label>
-                <span className="cd-hint">
-                  {isArabic
-                    ? "كما هو مدوّن في بطاقة الهوية أو جواز السفر"
-                    : "Name as it appears on ID / Passport"}
-                </span>
+                <label htmlFor="fullName">{t("fullName")}</label>
+                <span className="cd-hint">{t("nameHint")}</span>
               </div>
 
               <div
@@ -539,9 +873,7 @@ export default function ContactDetails({
             <div className="cd-row">
               <div className="cd-field">
                 <div className="cd-label-row">
-                  <label htmlFor="email">
-                    {isArabic ? "البريد الإلكتروني" : "Email Address"}
-                  </label>
+                  <label htmlFor="email">{t("email")}</label>
                 </div>
 
                 <div
@@ -570,9 +902,7 @@ export default function ContactDetails({
 
               <div className="cd-field">
                 <div className="cd-label-row">
-                  <label htmlFor="phone">
-                    {isArabic ? "رقم الهاتف المحمول" : "Mobile Number"}
-                  </label>
+                  <label htmlFor="phone">{t("mobile")}</label>
                 </div>
 
                 <div
@@ -584,9 +914,7 @@ export default function ContactDetails({
 
                   <div className="cd-dial">
                     <select
-                      aria-label={
-                        isArabic ? "مفتاح الدولة" : "Country code"
-                      }
+                      aria-label={t("countryCode")}
                       value={form.phoneCountryCode}
                       onChange={(e) =>
                         changePhoneCountry(e.target.value)
@@ -639,9 +967,7 @@ export default function ContactDetails({
 
             <div className="cd-field">
               <div className="cd-label-row">
-                <label htmlFor="nationality">
-                  {isArabic ? "الجنسية" : "Nationality"}
-                </label>
+                <label htmlFor="nationality">{t("nationality")}</label>
               </div>
 
               <div
@@ -667,12 +993,8 @@ export default function ContactDetails({
                 >
                   <option value="" disabled>
                     {countriesLoading
-                      ? isArabic
-                        ? "جارٍ تحميل الدول..."
-                        : "Loading countries..."
-                      : isArabic
-                        ? "اختاري الجنسية"
-                        : "Select nationality"}
+                      ? t("loadingCountries")
+                      : t("selectNationality")}
                   </option>
 
                   {countries.map((country) => (
@@ -703,11 +1025,7 @@ export default function ContactDetails({
 
             <div className="cd-note">
               <Icon name="info" size={18} />
-              <span>
-                {isArabic
-                  ? "تأكدي من صحة بريدك الإلكتروني — سيتم إرسال رمز تحقق قبل إتمام الحجز."
-                  : "Please ensure your email is accurate — an OTP verification code will be sent before checkout."}
-              </span>
+              <span>{t("emailNote")}</span>
             </div>
 
             {apiError && (
@@ -722,9 +1040,7 @@ export default function ContactDetails({
                 className="cd-btn ghost"
                 onClick={onBack}
               >
-                {isArabic
-                  ? "العودة إلى التذاكر ←"
-                  : "← Back to Tickets"}
+                {t("backTickets")}
               </button>
 
               <button
@@ -738,69 +1054,61 @@ export default function ContactDetails({
                   countries.length === 0
                 }
               >
-                {sending
-                  ? isArabic
-                    ? "جارٍ إرسال الرمز…"
-                    : "Sending code…"
-                  : isArabic
-                    ? "تحقق من البريد والمتابعة ›"
-                    : "Verify Email & Continue ›"}
+                {sending ? t("sending") : t("verifyContinue")}
               </button>
             </div>
           </section>
 
           <aside className="cd-card cd-summary">
             <div className="cd-summary-head">
-              <h2>
-                {isArabic ? "ملخص الحجز" : "Booking Summary"}
-              </h2>
+              <h2>{t("bookingSummary")}</h2>
 
               <button
                 type="button"
                 className="cd-link"
                 onClick={onEditBooking || onBack}
               >
-                {isArabic ? "تعديل" : "Edit"}
+                {t("edit")}
               </button>
             </div>
 
             <dl>
               <SummaryRow
                 icon="museum"
-                label={isArabic ? "المتحف" : "Museum"}
-                value={translateSummaryValue(booking.museum, isArabic)}
+                label={t("museum")}
+                value={translateSummaryValue(booking.museum, language)}
               />
               <SummaryRow
                 icon="ticket"
-                label={isArabic ? "نوع التذكرة" : "Ticket Type"}
+                label={t("ticketType")}
                 value={translateSummaryValue(
                   booking.ticketType,
-                  isArabic
+                  language
                 )}
               />
               <SummaryRow
                 icon="calendar"
-                label={isArabic ? "التاريخ" : "Date"}
+                label={t("date")}
                 value={booking.date}
               />
               <SummaryRow
                 icon="clock"
-                label={isArabic ? "وقت الدخول" : "Entry Time"}
+                label={t("entryTime")}
                 value={booking.entryTime}
               />
               <SummaryRow
                 icon="users"
-                label={isArabic ? "الزوار" : "Visitors"}
+                label={t("visitors")}
                 value={translateSummaryValue(
                   booking.visitors,
-                  isArabic
+                  language
                 )}
               />
             </dl>
 
             <div className="cd-total">
               <span>
-                {translateSummaryValue(booking.totalLabel, isArabic)}
+                {translateSummaryValue(booking.totalLabel, language)}
               </span>
               <strong>{booking.total}</strong>
             </div>
@@ -838,6 +1146,7 @@ function SummaryRow({ icon, label, value }) {
 function OtpModal({ email, onClose, onVerified }) {
   const { language } = useLanguage();
   const isArabic = language === "AR";
+  const t = (key) => getText(language, key);
 
   const [digits, setDigits] = useState(
     Array(OTP_LENGTH).fill("")
@@ -889,12 +1198,7 @@ function OtpModal({ email, onClose, onVerified }) {
       onVerified();
     } catch (err) {
       setError(
-        apiMessage(
-          err,
-          isArabic
-            ? "الرمز غير صحيح. حاولي مرة أخرى."
-            : "The code is incorrect. Try again."
-        )
+        apiMessage(err, t("incorrectCode"))
       );
       reset();
     } finally {
@@ -978,12 +1282,7 @@ function OtpModal({ email, onClose, onVerified }) {
       reset();
     } catch (err) {
       setError(
-        apiMessage(
-          err,
-          isArabic
-            ? "تعذّرت إعادة إرسال الرمز. حاولي مرة أخرى."
-            : "Couldn’t resend the code. Please try again."
-        )
+        apiMessage(err, t("resendError"))
       );
     }
   };
@@ -1006,7 +1305,7 @@ function OtpModal({ email, onClose, onVerified }) {
           type="button"
           className="cd-modal-x"
           onClick={onClose}
-          aria-label={isArabic ? "إغلاق" : "Close"}
+          aria-label={t("close")}
         >
           <Icon name="x" size={14} />
         </button>
@@ -1015,16 +1314,10 @@ function OtpModal({ email, onClose, onVerified }) {
           <Icon name="mail" size={26} />
         </div>
 
-        <h2 id="otp-title">
-          {isArabic
-            ? "أدخلي رمز التحقق"
-            : "Enter Verification Code"}
-        </h2>
+        <h2 id="otp-title">{t("otpTitle")}</h2>
 
         <p className="cd-modal-text">
-          {isArabic
-            ? "بعتنالك رمز تحقق مكوّن من 4 أرقام على بريدك الإلكتروني:"
-            : "We’ve sent a 4-digit verification code to your email:"}
+          {t("otpExplanation")}
           <strong>{email}</strong>
         </p>
 
@@ -1051,11 +1344,7 @@ function OtpModal({ email, onClose, onVerified }) {
               }
               onFocus={(e) => e.target.select()}
               className={error ? "has-error" : ""}
-              aria-label={
-                isArabic
-                  ? `الخانة ${index + 1}`
-                  : `Digit ${index + 1}`
-              }
+              aria-label={`${t("digit")} ${index + 1}`}
             />
           ))}
         </div>
@@ -1067,14 +1356,11 @@ function OtpModal({ email, onClose, onVerified }) {
         )}
 
         <p className="cd-resend">
-          {isArabic
-            ? "موصلش رمز التحقق؟"
-            : "Didn’t receive OTP?"}{" "}
+          {t("didNotReceive")}{" "}
           {seconds > 0 ? (
             <strong>
-              {isArabic
-                ? `إعادة الإرسال خلال 00:${String(seconds).padStart(2, "0")}`
-                : `Resend in 00:${String(seconds).padStart(2, "0")}`}
+              {t("resendIn")} 00:
+              {String(seconds).padStart(2, "0")}
             </strong>
           ) : (
             <button
@@ -1082,7 +1368,7 @@ function OtpModal({ email, onClose, onVerified }) {
               className="cd-link"
               onClick={handleResend}
             >
-              {isArabic ? "إعادة الإرسال" : "Resend"}
+              {t("resend")}
             </button>
           )}
         </p>
@@ -1093,7 +1379,7 @@ function OtpModal({ email, onClose, onVerified }) {
             className="cd-btn ghost"
             onClick={onClose}
           >
-            {isArabic ? "إلغاء" : "Cancel"}
+            {t("cancel")}
           </button>
 
           <button
@@ -1104,13 +1390,7 @@ function OtpModal({ email, onClose, onVerified }) {
             }
             onClick={() => submit(digits.join(""))}
           >
-            {loading
-              ? isArabic
-                ? "جارٍ التأكيد…"
-                : "Confirming…"
-              : isArabic
-                ? "تأكيد ومتابعة"
-                : "Confirm & Continue"}
+            {loading ? t("confirming") : t("confirmContinue")}
           </button>
         </div>
       </div>

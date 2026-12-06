@@ -1,41 +1,52 @@
-.ticket-select {
+ .ticket-select {
   width: 100%;
+  min-width: 0;
 }
 
 /* السطر العلوي: العنوان + الجنسيات + لينك الخصومات */
 .ticket-select__top {
   display: flex;
   align-items: center;
-  gap: calc(var(--bk, 1px) * 14);
+  flex-wrap: nowrap;
+  gap: calc(var(--bk, 1px) * 8);
   height: calc(var(--bk, 1px) * 36);
+  min-height: calc(var(--bk, 1px) * 36);
   margin-bottom: calc(var(--bk, 1px) * 15);
+  width: 100%;
+  min-width: 0;
 }
 
 .ticket-select__title {
   margin: 0;
-  font-size: calc(var(--bk, 1px) * 16);
+  font-size: calc(var(--bk, 1px) * 15);
   font-weight: 700;
   white-space: nowrap;
   color: #1d3557;
+  flex-shrink: 0;
 }
 
 .ticket-select__nat {
   display: flex;
-  gap: calc(var(--bk, 1px) * 12);
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: calc(var(--bk, 1px) * 7);
+  min-width: 0;
+  flex-shrink: 1;
 }
 
 .ticket-select__pill {
-  height: calc(var(--bk, 1px) * 36);
-  padding: 0 calc(var(--bk, 1px) * 18);
+  height: calc(var(--bk, 1px) * 34);
+  padding: 0 calc(var(--bk, 1px) * 12);
   background: #fff;
   border: 1px solid #e8dfd0;
   border-radius: 999px;
   font-family: "Poppins", sans-serif;
-  font-size: calc(var(--bk, 1px) * 14);
+  font-size: calc(var(--bk, 1px) * 13.5);
   font-weight: 500;
   color: #1d3557;
   white-space: nowrap;
   cursor: pointer;
+  flex-shrink: 1;
   transition: background 0.15s, border-color 0.15s;
 }
 
@@ -55,11 +66,12 @@
   background: none;
   border: none;
   font-family: "Poppins", sans-serif;
-  font-size: calc(var(--bk, 1px) * 12.5);
+  font-size: calc(var(--bk, 1px) * 12);
   font-weight: 700;
   color: #b3963f;
   text-decoration: underline;
   white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
 }
 
@@ -68,6 +80,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: calc(var(--bk, 1px) * 15);
+  min-width: 0;
 }
 
 .ticket-card {
@@ -76,6 +89,7 @@
   align-items: center;
   justify-content: space-between;
   gap: calc(var(--bk, 1px) * 8);
+  min-width: 0;
   height: calc(var(--bk, 1px) * 66);
   padding: 0 calc(var(--bk, 1px) * 18);
   background: #fcf6ec;
@@ -204,15 +218,21 @@
 
 @media (max-width: 900px) {
   .ticket-select__top {
-    flex-wrap: wrap;
     height: auto;
+    min-height: 0;
+    flex-wrap: wrap;
+    align-items: center;
   }
 
-  .ticket-select__cards {
-    grid-template-columns: minmax(0, 1fr);
+  .ticket-select__nat {
+    flex-wrap: wrap;
   }
 
   .ticket-select__link {
     margin-inline-start: 0;
+  }
+
+  .ticket-select__cards {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

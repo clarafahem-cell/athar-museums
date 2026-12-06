@@ -1,4 +1,3 @@
-
 import { TICKET_TYPES, formatTimeRange } from "../data/bookingData";
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/TimeSlots.css";
@@ -13,6 +12,33 @@ const toDisplayTime = (time) => {
   return `${String(displayHour).padStart(2, "0")}:${String(minutes).padStart(2, "0")} ${period}`;
 };
 
+const TRANSLATIONS = {
+  EN: {
+    loading: "Loading available times...",
+    selectMuseumDate: "Select a museum and date to view available times",
+    selectTime: "Select time",
+    days: "Wed & Sat",
+  },
+  AR: {
+    loading: "جاري تحميل المواعيد...",
+    selectMuseumDate: "اختاري المتحف والتاريخ لعرض المواعيد المتاحة",
+    selectTime: "اختر الوقت",
+    days: "الأربعاء والسبت",
+  },
+  ES: {
+    loading: "Cargando horarios disponibles...",
+    selectMuseumDate: "Selecciona un museo y una fecha para ver los horarios disponibles",
+    selectTime: "Seleccionar hora",
+    days: "Mié. y sáb.",
+  },
+  IT: {
+    loading: "Caricamento degli orari disponibili...",
+    selectMuseumDate: "Seleziona un museo e una data per vedere gli orari disponibili",
+    selectTime: "Seleziona l'orario",
+    days: "Mer. e sab.",
+  },
+};
+
 export default function TimeSlots({
   value,
   onChange,
@@ -22,14 +48,15 @@ export default function TimeSlots({
   error = "",
 }) {
   const { language } = useLanguage();
-  const isArabic = language === "AR";
+
+  const t = TRANSLATIONS[language] || TRANSLATIONS.EN;
 
   const type = TICKET_TYPES.find((t) => t.id === typeId);
 
   if (loading) {
     return (
       <div className="time-slots" aria-live="polite">
-        {isArabic ? "جاري تحميل المواعيد..." : "Loading available times..."}
+        {t.loading}
       </div>
     );
   }
@@ -45,9 +72,7 @@ export default function TimeSlots({
   if (!slots.length) {
     return (
       <div className="time-slots">
-        {isArabic
-          ? "اختاري المتحف والتاريخ لعرض المواعيد المتاحة"
-          : "Select a museum and date to view available times"}
+        {t.selectMuseumDate}
       </div>
     );
   }
@@ -56,7 +81,7 @@ export default function TimeSlots({
     <div
       className="time-slots"
       role="radiogroup"
-      aria-label={isArabic ? "اختر الوقت" : "Select time"}
+      aria-label={t.selectTime}
     >
       {slots.map((slot) => {
         const selected = value === slot.time;
@@ -79,18 +104,18 @@ export default function TimeSlots({
             onClick={() => onChange(slot.time)}
           >
             <span>
-  {typeId === "robot"
-    ? slot.rangeLabel ||
-      formatTimeRange(
-        toDisplayTime(slot.time),
-        2
-      )
-    : toDisplayTime(slot.time)}
-</span>
+              {typeId === "robot"
+                ? slot.rangeLabel ||
+                  formatTimeRange(
+                    toDisplayTime(slot.time),
+                    2
+                  )
+                : toDisplayTime(slot.time)}
+            </span>
 
             {isFivePm && (
               <span className="time-slots__days">
-                Wed & Sat
+                {t.days}
               </span>
             )}
           </button>

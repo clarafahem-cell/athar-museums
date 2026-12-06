@@ -2,6 +2,84 @@
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/PaymentSuccessCard.css";
 
+const TEXT = {
+  EN: {
+    title: "Booking Successful",
+    subtitle: "Your booking is confirmed.",
+    sent: "Your QR ticket has been sent to your email",
+    hint: (
+      <>
+        Please check your inbox (and your spam folder),
+        <br />
+        then show the QR code at the museum entrance.
+      </>
+    ),
+    ticketNumber: "Ticket Number",
+    pending:
+      "Your booking has been successfully submitted. Please complete your payment at the museum to confirm your booking.",
+    sending: "Sending...",
+    resend: "Resend Email",
+    home: "Back to Home",
+  },
+
+  AR: {
+    title: "تم الحجز بنجاح",
+    subtitle: "تم تأكيد حجزك بنجاح.",
+    sent: "تم إرسال تذكرتك التي تحتوي على رمز QR إلى بريدك الإلكتروني",
+    hint: (
+      <>
+        يرجى التحقق من صندوق الوارد (ومجلد الرسائل غير المرغوب فيها)،
+        <br />
+        ثم إظهار رمز QR عند مدخل المتحف.
+      </>
+    ),
+    ticketNumber: "رقم التذكرة",
+    pending:
+      "تم تسجيل حجزك بنجاح. يُرجى إتمام الدفع في المتحف لتأكيد حجزك.",
+    sending: "جارٍ الإرسال...",
+    resend: "إعادة إرسال البريد",
+    home: "العودة للرئيسية",
+  },
+
+  ES: {
+    title: "¡Reserva realizada con éxito!",
+    subtitle: "Tu reserva ha sido confirmada.",
+    sent: "Tu entrada con código QR ha sido enviada a tu correo electrónico",
+    hint: (
+      <>
+        Por favor, revisa tu bandeja de entrada (y la carpeta de spam),
+        <br />
+        y muestra el código QR en la entrada del museo.
+      </>
+    ),
+    ticketNumber: "Número de entrada",
+    pending:
+      "Tu reserva se ha registrado correctamente. Por favor, completa el pago en el museo para confirmar tu reserva.",
+    sending: "Enviando...",
+    resend: "Reenviar correo",
+    home: "Volver al inicio",
+  },
+
+  IT: {
+    title: "Prenotazione completata con successo!",
+    subtitle: "La tua prenotazione è confermata.",
+    sent: "Il tuo biglietto con codice QR è stato inviato alla tua email",
+    hint: (
+      <>
+        Controlla la tua casella di posta (e la cartella spam),
+        <br />
+        quindi mostra il codice QR all'ingresso del museo.
+      </>
+    ),
+    ticketNumber: "Numero del biglietto",
+    pending:
+      "La tua prenotazione è stata registrata correttamente. Completa il pagamento al museo per confermare la prenotazione.",
+    sending: "Invio in corso...",
+    resend: "Invia nuovamente l'email",
+    home: "Torna alla home",
+  },
+};
+
 function PaymentSuccessCard({
   email = "",
   reference = "",
@@ -10,7 +88,7 @@ function PaymentSuccessCard({
   resending = false,
 }) {
   const { language } = useLanguage();
-  const isArabic = language === "AR";
+  const t = TEXT[language] || TEXT.EN;
 
   return (
     <section className="pay-card">
@@ -27,46 +105,22 @@ function PaymentSuccessCard({
         </svg>
       </div>
 
-      <h2 className="pay-card__title">
-        {isArabic ? "تم الحجز بنجاح" : "Booking Successful"}
-      </h2>
+      <h2 className="pay-card__title">{t.title}</h2>
 
-      <p className="pay-card__sub">
-        {isArabic
-          ? "تم تأكيد حجزك بنجاح."
-          : "Your booking is confirmed."}
-      </p>
+      <p className="pay-card__sub">{t.subtitle}</p>
 
-      <p className="pay-card__sent">
-        {isArabic
-          ? "تم إرسال تذكرتك التي تحتوي على رمز QR إلى بريدك الإلكتروني"
-          : "Your QR ticket has been sent to your email"}
-      </p>
+      <p className="pay-card__sent">{t.sent}</p>
 
       {email && (
         <p className="pay-card__email">{email}</p>
       )}
 
-      <p className="pay-card__hint">
-        {isArabic ? (
-          <>
-            يرجى التحقق من صندوق الوارد (ومجلد الرسائل غير المرغوب فيها)،
-            <br />
-            ثم إظهار رمز QR عند مدخل المتحف.
-          </>
-        ) : (
-          <>
-            Please check your inbox (and your spam folder),
-            <br />
-            then show the QR code at the museum entrance.
-          </>
-        )}
-      </p>
+      <p className="pay-card__hint">{t.hint}</p>
 
       {reference && (
         <div className="pay-card__ref">
           <span className="pay-card__ref-label">
-            {isArabic ? "رقم التذكرة" : "Ticket Number"}
+            {t.ticketNumber}
           </span>
 
           <span className="pay-card__ref-code">{reference}</span>
@@ -74,9 +128,7 @@ function PaymentSuccessCard({
       )}
 
       <p className="pay-card__pending-message">
-        {isArabic
-          ? "تم تسجيل حجزك بنجاح. يُرجى إتمام الدفع في المتحف لتأكيد حجزك."
-          : "Your booking has been successfully submitted. Please complete your payment at the museum to confirm your booking."}
+        {t.pending}
       </p>
 
       <div className="pay-card__actions">
@@ -98,13 +150,7 @@ function PaymentSuccessCard({
             <path d="M3.5 7l8.5 6 8.5-6" />
           </svg>
 
-          {resending
-            ? isArabic
-              ? "جارٍ الإرسال..."
-              : "Sending..."
-            : isArabic
-              ? "إعادة إرسال البريد"
-              : "Resend Email"}
+          {resending ? t.sending : t.resend}
         </button>
 
         <button
@@ -125,7 +171,7 @@ function PaymentSuccessCard({
             <path d="M10 20v-6h4v6" />
           </svg>
 
-          {isArabic ? "العودة للرئيسية" : "Back to Home"}
+          {t.home}
         </button>
       </div>
     </section>

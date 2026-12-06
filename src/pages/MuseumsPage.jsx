@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import "../styles/MuseumsPage.css";
 import heroBg from "../assets/images/hero-bg.png";
@@ -10,6 +9,31 @@ import { useLanguage } from "../context/LanguageContext";
 function MuseumsPage({ query = "" }) {
   const { language } = useLanguage();
   const isArabic = language === "AR";
+
+  const translations = {
+    EN: {
+      loading: "Loading museums...",
+      error: "Failed to load museums. Please try again.",
+      empty: `No museums found for "${query}"`,
+    },
+    AR: {
+      loading: "جاري تحميل المتاحف...",
+      error: "حدث خطأ أثناء تحميل المتاحف. حاول مرة أخرى.",
+      empty: `لم يتم العثور على متاحف تطابق "${query}"`,
+    },
+    ES: {
+      loading: "Cargando museos...",
+      error: "No se pudieron cargar los museos. Inténtalo de nuevo.",
+      empty: `No se encontraron museos para "${query}"`,
+    },
+    IT: {
+      loading: "Caricamento dei musei...",
+      error: "Impossibile caricare i musei. Riprova.",
+      empty: `Nessun museo trovato per "${query}"`,
+    },
+  };
+
+  const t = translations[language] || translations.EN;
 
   const [museums, setMuseums] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -75,7 +99,7 @@ function MuseumsPage({ query = "" }) {
               color: "var(--color-muted)",
             }}
           >
-            {isArabic ? "جاري تحميل المتاحف..." : "Loading museums..."}
+            {t.loading}
           </p>
         ) : error ? (
           <p
@@ -87,9 +111,7 @@ function MuseumsPage({ query = "" }) {
               color: "var(--color-muted)",
             }}
           >
-            {isArabic
-              ? "حدث خطأ أثناء تحميل المتاحف. حاول مرة أخرى."
-              : "Failed to load museums. Please try again."}
+            {t.error}
           </p>
         ) : museums.length > 0 ? (
           <MuseumList museums={museums} />
@@ -103,9 +125,7 @@ function MuseumsPage({ query = "" }) {
               color: "var(--color-muted)",
             }}
           >
-            {isArabic
-              ? `لم يتم العثور على متاحف تطابق "${query}"`
-              : `No museums found for "${query}"`}
+            {t.empty}
           </p>
         )}
       </section>

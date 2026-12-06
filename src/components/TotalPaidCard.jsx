@@ -3,6 +3,36 @@ import { useLanguage } from "../context/LanguageContext";
 import "../styles/TotalPaidCard.css";
 import { Ornament, Skyline } from "./PaymentIcons";
 
+const TEXT = {
+  EN: {
+    title: "Total Paid",
+    ticketPrice: "Ticket Price",
+    serviceFee: "Service Fee (3%)",
+    total: "Total",
+  },
+
+  AR: {
+    title: "إجمالي المدفوعات",
+    ticketPrice: "سعر التذاكر",
+    serviceFee: "رسوم الخدمة (3%)",
+    total: "الإجمالي",
+  },
+
+  ES: {
+    title: "Total pagado",
+    ticketPrice: "Precio de las entradas",
+    serviceFee: "Tarifa de servicio (3%)",
+    total: "Total",
+  },
+
+  IT: {
+    title: "Totale pagato",
+    ticketPrice: "Prezzo dei biglietti",
+    serviceFee: "Commissione di servizio (3%)",
+    total: "Totale",
+  },
+};
+
 function TotalPaidCard({
   ticketPrice = 0,
   serviceFee = 0,
@@ -10,7 +40,7 @@ function TotalPaidCard({
   currency = "EGP",
 }) {
   const { language } = useLanguage();
-  const isArabic = language === "AR";
+  const t = TEXT[language] || TEXT.EN;
 
   const formatPrice = (amount) =>
     Number(amount || 0).toFixed(2);
@@ -18,7 +48,7 @@ function TotalPaidCard({
   return (
     <aside className="total-paid">
       <h2 className="total-paid__title">
-        {isArabic ? "إجمالي المدفوعات" : "Total Paid"}
+        {t.title}
       </h2>
 
       <Ornament className="total-paid__ornament" />
@@ -30,14 +60,12 @@ function TotalPaidCard({
 
       <div className="total-paid__details">
         <div className="total-paid__row">
-          <span>{isArabic ? "سعر التذاكر" : "Ticket Price"}</span>
+          <span>{t.ticketPrice}</span>
           <span>{currency} {formatPrice(ticketPrice)}</span>
         </div>
 
         <div className="total-paid__row">
-          <span>
-            {isArabic ? "رسوم الخدمة (3%)" : "Service Fee (3%)"}
-          </span>
+          <span>{t.serviceFee}</span>
           <span>{currency} {formatPrice(serviceFee)}</span>
         </div>
       </div>
@@ -47,7 +75,7 @@ function TotalPaidCard({
       <div className="total-paid__divider" />
 
       <div className="total-paid__row total-paid__final">
-        <strong>{isArabic ? "الإجمالي" : "Total"}</strong>
+        <strong>{t.total}</strong>
         <strong>{currency} {formatPrice(total)}</strong>
       </div>
 

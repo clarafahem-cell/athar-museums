@@ -1,4 +1,3 @@
-
 import { useState, useEffect, useRef } from "react";
 import {
   Search,
@@ -204,6 +203,8 @@ function Navbar({
           >
             <option value="EN">English</option>
             <option value="AR">العربية</option>
+            <option value="ES">Español</option>
+            <option value="IT">Italiano</option>
           </select>
         </div>
 
@@ -213,7 +214,7 @@ function Navbar({
           onClick={handleLogout}
         >
           <LogOut size={18} />
-          <span>Log Out</span>
+          <span>{t("logOut")}</span>
         </button>
       </nav>
 
@@ -227,6 +228,19 @@ function Navbar({
         >
           <Search size={18} strokeWidth={2} />
         </button>
+
+        {isDetails && (
+          <a
+            href={`${BASE}?page=home`}
+            className="navbar__back"
+            onClick={(event) =>
+              handleNavigation(event, `${BASE}?page=home`)
+            }
+          >
+            <ArrowLeft size={18} strokeWidth={2.2} />
+            <span>{t("backToHome")}</span>
+          </a>
+        )}
 
         {!isDetails && (
           <button

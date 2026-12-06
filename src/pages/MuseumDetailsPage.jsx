@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
 import axiosClient from "../api/axiosClient";
@@ -27,6 +26,67 @@ function splitTitle(name = "") {
 function MuseumDetailsPage() {
   const { language } = useLanguage();
   const isArabic = language === "AR";
+
+  const translations = {
+    EN: {
+      back: "Back to Museums",
+      loading: "Loading museum details...",
+      error: "Failed to load museum details. Please try again.",
+      notFound: "Museum not found.",
+      unavailable: "Not available",
+      openingHours: "Opening Hours",
+      startingPrice: "Starting Price",
+      museumType: "Museum Type",
+      city: "City",
+      about: "About the Museum",
+      visitorInfo: "Visitor Info",
+      book: "Book Your Visit",
+    },
+    AR: {
+      back: "العودة إلى المتاحف",
+      loading: "جاري تحميل تفاصيل المتحف...",
+      error: "حدث خطأ أثناء تحميل بيانات المتحف. حاول مرة أخرى.",
+      notFound: "المتحف غير موجود.",
+      unavailable: "غير متاح",
+      openingHours: "مواعيد الزيارة",
+      startingPrice: "يبدأ سعر التذكرة من",
+      museumType: "نوع المتحف",
+      city: "المدينة",
+      about: "عن المتحف",
+      visitorInfo: "معلومات الزيارة",
+      book: "احجز زيارتك",
+    },
+    ES: {
+      back: "Volver a los museos",
+      loading: "Cargando los detalles del museo...",
+      error: "No se pudieron cargar los datos del museo. Inténtalo de nuevo.",
+      notFound: "Museo no encontrado.",
+      unavailable: "No disponible",
+      openingHours: "Horario de visita",
+      startingPrice: "Precio desde",
+      museumType: "Tipo de museo",
+      city: "Ciudad",
+      about: "Sobre el museo",
+      visitorInfo: "Información para visitantes",
+      book: "Reserva tu visita",
+    },
+    IT: {
+      back: "Torna ai musei",
+      loading: "Caricamento dei dettagli del museo...",
+      error: "Impossibile caricare i dati del museo. Riprova.",
+      notFound: "Museo non trovato.",
+      unavailable: "Non disponibile",
+      openingHours: "Orari di apertura",
+      startingPrice: "Prezzo a partire da",
+      museumType: "Tipo di museo",
+      city: "Città",
+      about: "Informazioni sul museo",
+      visitorInfo: "Informazioni per i visitatori",
+      book: "Prenota la tua visita",
+    },
+  };
+
+  const t = translations[language] || translations.EN;
 
   const museumId = getMuseumId();
 
@@ -81,9 +141,7 @@ function MuseumDetailsPage() {
   const backLink = (
     <a href={`${BASE}?page=museums`} className="md-back">
       <BackIcon size={16} strokeWidth={2.2} className="md-arrow" />
-      <span>
-        {isArabic ? "العودة إلى المتاحف" : "Back to Museums"}
-      </span>
+      <span>{t.back}</span>
     </a>
   );
 
@@ -105,16 +163,10 @@ function MuseumDetailsPage() {
             }}
           >
             {loading
-              ? isArabic
-                ? "جاري تحميل تفاصيل المتحف..."
-                : "Loading museum details..."
+              ? t.loading
               : error
-                ? isArabic
-                  ? "حدث خطأ أثناء تحميل بيانات المتحف. حاول مرة أخرى."
-                  : "Failed to load museum details. Please try again."
-                : isArabic
-                  ? "المتحف غير موجود."
-                  : "Museum not found."}
+                ? t.error
+                : t.notFound}
           </p>
         </main>
       </div>
@@ -125,15 +177,13 @@ function MuseumDetailsPage() {
   const city = museum.city || "";
   const type = museum.category || museum.type || "";
   const description = museum.description || "";
-  const hours = museum.openingHours || (isArabic ? "غير متاح" : "Not available");
+  const hours = museum.openingHours || t.unavailable;
 
   const startingPrice =
     museum.startingPrice !== null &&
     museum.startingPrice !== undefined
       ? `${museum.startingPrice} ${museum.currency || ""}`.trim()
-      : isArabic
-        ? "غير متاح"
-        : "Not available";
+      : t.unavailable;
 
   const images = Array.isArray(museum.images)
     ? museum.images.filter(Boolean).slice(0, 3)
@@ -145,20 +195,20 @@ function MuseumDetailsPage() {
 
   const rows = [
     {
-      label: isArabic ? "مواعيد الزيارة" : "Opening Hours",
+      label: t.openingHours,
       value: hours,
     },
     {
-      label: isArabic ? "يبدأ سعر التذكرة من" : "Starting Price",
+      label: t.startingPrice,
       value: startingPrice,
     },
     {
-      label: isArabic ? "نوع المتحف" : "Museum Type",
-      value: type || (isArabic ? "غير متاح" : "Not available"),
+      label: t.museumType,
+      value: type || t.unavailable,
     },
     {
-      label: isArabic ? "المدينة" : "City",
-      value: city || (isArabic ? "غير متاح" : "Not available"),
+      label: t.city,
+      value: city || t.unavailable,
     },
   ];
 
@@ -197,17 +247,13 @@ function MuseumDetailsPage() {
             </div>
 
             <section className="md-about">
-              <h2>
-                {isArabic ? "عن المتحف" : "About the Museum"}
-              </h2>
+              <h2>{t.about}</h2>
               <p>{description}</p>
             </section>
           </div>
 
           <aside className="md-info">
-            <h2>
-              {isArabic ? "معلومات الزيارة" : "Visitor Info"}
-            </h2>
+            <h2>{t.visitorInfo}</h2>
 
             <dl className="md-rows">
               {rows.map((r) => (
@@ -222,7 +268,7 @@ function MuseumDetailsPage() {
               href={`${BASE}?page=booking&museumId=${museum.id}`}
               className="md-book"
             >
-              {isArabic ? "احجز زيارتك" : "Book Your Visit"}
+              {t.book}
             </a>
           </aside>
         </div>

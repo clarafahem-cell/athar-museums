@@ -95,12 +95,85 @@ const translations = {
     retry: "إعادة المحاولة",
     noMuseums: "لا توجد متاحف مميزة متاحة حاليًا.",
   },
+
+  ES: {
+    eyebrow: "EXPLORA · APRENDE · DISFRUTA",
+    discover: "Descubre",
+    heroTitle: "Los tesoros eternos de Egipto",
+    heroDescription:
+      "Conoce a ATHAR, tu guía robot inteligente. Explora los museos más importantes de Egipto, reserva tus entradas y disfruta de una visita inteligente en varios idiomas.",
+    meetAthar: "Conoce a ATHAR",
+    virtualTour: "Haz una visita virtual",
+    whyVisit: "¿Por qué visitar con",
+    smarterExperience: "Una forma más inteligente de descubrir el patrimonio de Egipto.",
+    features: [
+      {
+        title: "Visita guiada por robot",
+        text: "ATHAR te acompaña, explica cada pieza arqueológica y responde a tus preguntas en tiempo real.",
+      },
+      {
+        title: "Reserva fácil de entradas",
+        text: "Elige la fecha, la hora y el tipo de entrada con unos pocos toques. Reserva fácilmente y entra sin complicaciones.",
+      },
+      {
+        title: "Varios idiomas",
+        text: "Disfruta de la visita en árabe, inglés y otros idiomas, con precios para egipcios y visitantes.",
+      },
+    ],
+    featured: "Museos",
+    museums: "destacados",
+    museumsSubtitle: "Empieza por los lugares más visitados de Egipto.",
+    viewDetails: "Ver detalles",
+    viewAll: "Ver todos los museos",
+    save: "Guardar",
+    loading: "Cargando museos destacados...",
+    error: "No se pudieron cargar los museos destacados. Inténtalo de nuevo.",
+    retry: "Intentar de nuevo",
+    noMuseums: "No hay museos destacados disponibles en este momento.",
+  },
+
+  IT: {
+    eyebrow: "ESPLORA · IMPARA · VIVI",
+    discover: "Scopri",
+    heroTitle: "I tesori eterni dell'Egitto",
+    heroDescription:
+      "Incontra ATHAR, la tua guida robotica intelligente. Esplora i più importanti musei d'Egitto, prenota i biglietti e goditi una visita intelligente in più lingue.",
+    meetAthar: "Incontra ATHAR",
+    virtualTour: "Fai un tour virtuale",
+    whyVisit: "Perché visitare con",
+    smarterExperience: "Un modo più intelligente per scoprire il patrimonio egiziano.",
+    features: [
+      {
+        title: "Visita guidata dal robot",
+        text: "ATHAR ti accompagna, spiega ogni reperto e risponde alle tue domande in tempo reale.",
+      },
+      {
+        title: "Prenotazione facile dei biglietti",
+        text: "Scegli la data, l'ora e il tipo di biglietto in pochi tocchi. Prenota facilmente ed entra senza complicazioni.",
+      },
+      {
+        title: "Più lingue",
+        text: "Goditi la visita in arabo, inglese e altre lingue, con prezzi per egiziani e visitatori.",
+      },
+    ],
+    featured: "Musei",
+    museums: "in evidenza",
+    museumsSubtitle: "Inizia dai luoghi più visitati dell'Egitto.",
+    viewDetails: "Visualizza dettagli",
+    viewAll: "Visualizza tutti i musei",
+    save: "Salva",
+    loading: "Caricamento dei musei in evidenza...",
+    error: "Impossibile caricare i musei in evidenza. Riprova.",
+    retry: "Riprova",
+    noMuseums: "Nessun museo in evidenza disponibile al momento.",
+  },
 };
 
 export default function HomePage() {
   const { language } = useLanguage();
+
+  const content = translations[language] || translations.EN;
   const isArabic = language === "AR";
-  const content = translations[isArabic ? "AR" : "EN"];
 
   const [featuredMuseums, setFeaturedMuseums] = useState([]);
   const [loading, setLoading] = useState(true);

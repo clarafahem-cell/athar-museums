@@ -13,6 +13,48 @@ import "../styles/PaymentPage.css";
 const COMPLETED_STORAGE_KEY = "atharCompletedBooking";
 const BOOKING_STORAGE_KEY = "atharBooking";
 
+const TEXT = {
+  EN: {
+    bookingIdUnavailable:
+      "Booking ID is unavailable. The confirmation cannot be resent.",
+    confirmationSent:
+      "Your booking confirmation QR has been sent to your email.",
+    resendError:
+      "Could not resend the confirmation. Please try again.",
+    emailUnavailable: "Email not available",
+  },
+
+  AR: {
+    bookingIdUnavailable:
+      "رقم الحجز غير متاح، لا يمكن إعادة إرسال التأكيد.",
+    confirmationSent:
+      "تم إرسال رمز تأكيد الحجز إلى بريدك الإلكتروني.",
+    resendError:
+      "تعذر إعادة إرسال التأكيد. حاولي مرة أخرى.",
+    emailUnavailable: "البريد الإلكتروني غير متاح",
+  },
+
+  ES: {
+    bookingIdUnavailable:
+      "El número de reserva no está disponible. No se puede reenviar la confirmación.",
+    confirmationSent:
+      "El código QR de confirmación de tu reserva se ha enviado a tu correo electrónico.",
+    resendError:
+      "No se pudo reenviar la confirmación. Inténtalo de nuevo.",
+    emailUnavailable: "Correo electrónico no disponible",
+  },
+
+  IT: {
+    bookingIdUnavailable:
+      "Il numero di prenotazione non è disponibile. Non è possibile inviare nuovamente la conferma.",
+    confirmationSent:
+      "Il codice QR di conferma della prenotazione è stato inviato alla tua email.",
+    resendError:
+      "Impossibile inviare nuovamente la conferma. Riprova.",
+    emailUnavailable: "Email non disponibile",
+  },
+};
+
 function readCompletedBooking() {
   try {
     return JSON.parse(
@@ -35,7 +77,7 @@ function PaymentPage() {
   const [resending, setResending] = useState(false);
 
   const { language } = useLanguage();
-  const isArabic = language === "AR";
+  const t = TEXT[language] || TEXT.EN;
 
   const [bookingData] = useState(() => readCompletedBooking());
 
@@ -60,11 +102,7 @@ function PaymentPage() {
     if (resending) return;
 
     if (!bookingId) {
-      alert(
-        isArabic
-          ? "رقم الحجز غير متاح، لا يمكن إعادة إرسال التأكيد."
-          : "Booking ID is unavailable. The confirmation cannot be resent."
-      );
+      alert(t.bookingIdUnavailable);
       return;
     }
 
@@ -75,17 +113,11 @@ function PaymentPage() {
         bookingId: Number(bookingId),
       });
 
-      alert(
-        isArabic
-          ? "تم إرسال رمز تأكيد الحجز إلى بريدك الإلكتروني."
-          : "Your booking confirmation QR has been sent to your email."
-      );
+      alert(t.confirmationSent);
     } catch (error) {
       alert(
         error.response?.data?.message ||
-          (isArabic
-            ? "تعذر إعادة إرسال التأكيد. حاولي مرة أخرى."
-            : "Could not resend the confirmation. Please try again.")
+          t.resendError
       );
     } finally {
       setResending(false);
@@ -107,12 +139,7 @@ function PaymentPage() {
           <TripSummaryCard bookingData={bookingData} />
 
           <PaymentSuccessCard
-            email={
-              contactEmail ||
-              (isArabic
-                ? "البريد الإلكتروني غير متاح"
-                : "Email not available")
-            }
+            email={contactEmail || t.emailUnavailable}
             reference={ticketNumber || "-"}
             onResend={handleResend}
             onHome={handleHome}

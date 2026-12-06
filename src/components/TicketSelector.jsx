@@ -1,4 +1,3 @@
-
 import { Info, Minus, Plus } from "lucide-react";
 import { VISITOR_TYPES } from "../data/bookingData";
 import { useLanguage } from "../context/LanguageContext";
@@ -22,6 +21,59 @@ export default function TicketSelector({
   const { language } = useLanguage();
   const isArabic = language === "AR";
 
+  const translations = {
+    EN: {
+      selectTicket: "Select Ticket",
+      nationality: "Nationality",
+      discounts: "View Discounts & Free Admission",
+      remove: (label) => `Remove one ${label}`,
+      add: (label) => `Add one ${label}`,
+      visitors: {
+        adult: "Adult",
+        child: "Child",
+        student: "Student",
+      },
+    },
+    AR: {
+      selectTicket: "اختر التذاكر",
+      nationality: "الجنسية",
+      discounts: "عرض الخصومات والدخول المجاني",
+      remove: (label) => `إزالة تذكرة ${label}`,
+      add: (label) => `إضافة تذكرة ${label}`,
+      visitors: {
+        adult: "بالغ",
+        child: "طفل",
+        student: "طالب",
+      },
+    },
+    ES: {
+      selectTicket: "Selecciona las entradas",
+      nationality: "Nacionalidad",
+      discounts: "Ver descuentos y entrada gratuita",
+      remove: (label) => `Eliminar una entrada de ${label}`,
+      add: (label) => `Añadir una entrada de ${label}`,
+      visitors: {
+        adult: "Adulto",
+        child: "Niño",
+        student: "Estudiante",
+      },
+    },
+    IT: {
+      selectTicket: "Seleziona i biglietti",
+      nationality: "Nazionalità",
+      discounts: "Visualizza sconti e ingresso gratuito",
+      remove: (label) => `Rimuovi un biglietto ${label}`,
+      add: (label) => `Aggiungi un biglietto ${label}`,
+      visitors: {
+        adult: "Adulto",
+        child: "Bambino",
+        student: "Studente",
+      },
+    },
+  };
+
+  const t = translations[language] || translations.EN;
+
   const apiNationality = getApiNationalityCode(nationality);
   const prices = priceTable?.[apiNationality] || {};
   const currency =
@@ -31,13 +83,13 @@ export default function TicketSelector({
     <div className="ticket-select">
       <div className="ticket-select__top">
         <h2 className="ticket-select__title">
-          {isArabic ? "اختر التذاكر" : "Select Ticket"}
+          {t.selectTicket}
         </h2>
 
         <div
           className="ticket-select__nat"
           role="radiogroup"
-          aria-label={isArabic ? "الجنسية" : "Nationality"}
+          aria-label={t.nationality}
         >
           {nationalities.map((item) => {
             const apiCode = item.code || item.id;
@@ -70,18 +122,18 @@ export default function TicketSelector({
           className="ticket-select__link"
           onClick={onViewDiscounts}
         >
-          {isArabic
-            ? "عرض الخصومات والدخول المجاني"
-            : "View Discounts & Free Admission"}
+          {t.discounts}
         </button>
       </div>
 
       <div className="ticket-select__cards">
         {VISITOR_TYPES.map((visitor) => {
           const count = counts[visitor.id] || 0;
+
           const visitorLabel = isArabic
             ? visitor.labelAr
-            : visitor.label;
+            : t.visitors[visitor.id] || visitor.label;
+
           const visitorHint = isArabic
             ? visitor.hintAr
             : visitor.hint;
@@ -119,11 +171,7 @@ export default function TicketSelector({
                 <button
                   type="button"
                   className="ticket-card__btn"
-                  aria-label={
-                    isArabic
-                      ? `إزالة تذكرة ${visitorLabel}`
-                      : `Remove one ${visitor.label}`
-                  }
+                  aria-label={t.remove(visitorLabel)}
                   disabled={count === 0}
                   onClick={() =>
                     onCountChange(
@@ -146,11 +194,7 @@ export default function TicketSelector({
                 <button
                   type="button"
                   className="ticket-card__btn"
-                  aria-label={
-                    isArabic
-                      ? `إضافة تذكرة ${visitorLabel}`
-                      : `Add one ${visitor.label}`
-                  }
+                  aria-label={t.add(visitorLabel)}
                   onClick={() =>
                     onCountChange(visitor.id, count + 1)
                   }

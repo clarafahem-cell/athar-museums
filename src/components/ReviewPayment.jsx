@@ -42,35 +42,265 @@ const PAYMENT_ICONS = {
   apple_pay: Smartphone,
 };
 
-const PAYMENT_NAMES_AR = {
-  cash: "نقدًا في المتحف",
-  card: "بطاقة ائتمان أو خصم",
-  wallet: "محفظة إلكترونية",
-  instapay: "إنستا باي",
-  apple_pay: "Apple Pay",
-};
+const TEXT = {
+  EN: {
+    pageTitle: "Review & Payment Preference",
+    contactTitle: "Visitor Contact Details",
+    editDetails: "Edit Details",
+    fullName: "Full Name:",
+    email: "Email:",
+    mobile: "Mobile:",
+    nationality: "Nationality:",
+    paymentQuestion: "How Would You Like to Pay at the Museum?",
+    paymentHint:
+      "Choose your preferred payment method for when you arrive at the museum ticket counter.",
+    paymentMethod: "Payment method",
+    noPaymentMethods:
+      "No payment methods are currently available. Please return to booking and try again.",
+    noOnlinePayment:
+      "No online payment or card details are collected on this website.",
+    payInPerson:
+      "You will pay in person at the museum upon arrival.",
+    agreement:
+      "I confirm that all visitor details match their official IDs and accept the museum visit & booking guidelines.",
+    back: "← Back to Contact Details",
+    confirm: "Confirm Booking ›",
+    creating: "Creating Booking...",
+    summary: "Booking Summary",
+    edit: "Edit",
+    museum: "Museum",
+    date: "Date",
+    time: "Time",
+    ticketType: "Ticket Type",
+    visitors: "Visitors",
+    ticketPrice: "Ticket Price",
+    paymentLocation: "Payment Location",
+    atMuseum: "At Museum",
+    dueAtMuseum: "Due at Museum",
+    missingBooking:
+      "Booking data not found. Please restart your booking.",
+    unavailablePayment:
+      "The selected payment method is unavailable. Please return to booking and try again.",
+    missingDetails:
+      "Some booking or contact details are missing. Please review your details.",
+    bookingError:
+      "Could not create your booking. Please try again.",
+    paymentNames: {
+      cash: "Cash",
+      card: "Credit or Debit Card",
+      wallet: "E-Wallet",
+      instapay: "InstaPay",
+      apple_pay: "Apple Pay",
+    },
+    paymentDescriptions: {
+      card: "Pay via POS terminal at the museum (Visa, Mastercard, Meeza).",
+      cash: "Pay in cash directly at the museum entrance desk.",
+      apple_pay: "Tap to pay with Apple Pay at the museum POS counter.",
+      wallet: "Pay using your e-wallet on arrival at the museum.",
+      instapay: "Pay using InstaPay at the museum.",
+    },
+    ticketTypes: {
+      "Museum Ticket": "Museum Ticket",
+      "Robot Tour": "Robot Tour",
+      "Self Guided Tour": "Self Guided Tour",
+      regular: "Museum Ticket",
+      robot: "Robot Tour",
+      self_guided: "Self Guided Tour",
+    },
+  },
 
-// وصف كل طريقة دفع
-const PAYMENT_DESCRIPTIONS = {
-  card: {
-    EN: "Pay via POS terminal at the museum (Visa, Mastercard, Meeza).",
-    AR: "ادفع باستخدام ماكينة الدفع داخل المتحف (Visa أو Mastercard أو Meeza).",
+  AR: {
+    pageTitle: "مراجعة الحجز وتفضيلات الدفع",
+    contactTitle: "بيانات التواصل للزائر",
+    editDetails: "تعديل البيانات",
+    fullName: "الاسم بالكامل:",
+    email: "البريد الإلكتروني:",
+    mobile: "رقم الهاتف:",
+    nationality: "الجنسية:",
+    paymentQuestion: "كيف تفضّل الدفع في المتحف؟",
+    paymentHint:
+      "اختر طريقة الدفع المفضلة لديك عند وصولك إلى شباك التذاكر بالمتحف.",
+    paymentMethod: "طريقة الدفع",
+    noPaymentMethods:
+      "لا توجد طرق دفع متاحة من السيرفر. ارجعي لصفحة الحجز وحاولي مرة أخرى.",
+    noOnlinePayment:
+      "لا يتم جمع أي مدفوعات إلكترونية أو بيانات بطاقات على هذا الموقع.",
+    payInPerson: "ستدفع بنفسك في المتحف عند الوصول.",
+    agreement:
+      "أؤكد أن جميع بيانات الزوار مطابقة لبطاقات هويتهم الرسمية، وأوافق على إرشادات الزيارة والحجز الخاصة بالمتحف.",
+    back: "العودة إلى بيانات التواصل ←",
+    confirm: "تأكيد الحجز ›",
+    creating: "جارٍ تسجيل الحجز...",
+    summary: "ملخص الحجز",
+    edit: "تعديل",
+    museum: "المتحف",
+    date: "التاريخ",
+    time: "الوقت",
+    ticketType: "نوع التذكرة",
+    visitors: "الزوار",
+    ticketPrice: "سعر التذكرة",
+    paymentLocation: "مكان الدفع",
+    atMuseum: "في المتحف",
+    dueAtMuseum: "المبلغ المستحق في المتحف",
+    missingBooking:
+      "بيانات الحجز غير موجودة. من فضلك ابدئي الحجز من جديد.",
+    unavailablePayment:
+      "طريقة الدفع غير متاحة حاليًا. ارجعي لصفحة الحجز وحاولي مرة أخرى.",
+    missingDetails:
+      "بعض بيانات الحجز أو التواصل ناقصة. راجعي البيانات وحاولي مرة أخرى.",
+    bookingError: "تعذر تسجيل الحجز. من فضلك حاولي مرة أخرى.",
+    paymentNames: {
+      cash: "نقدًا في المتحف",
+      card: "بطاقة ائتمان أو خصم",
+      wallet: "محفظة إلكترونية",
+      instapay: "إنستا باي",
+      apple_pay: "Apple Pay",
+    },
+    paymentDescriptions: {
+      card: "ادفع باستخدام ماكينة الدفع داخل المتحف (Visa أو Mastercard أو Meeza).",
+      cash: "ادفع نقدًا مباشرةً عند مكتب الدخول بالمتحف.",
+      apple_pay: "استخدم Apple Pay للدفع عند ماكينة الدفع داخل المتحف.",
+      wallet: "ادفع باستخدام محفظتك الإلكترونية عند وصولك إلى المتحف.",
+      instapay: "ادفع باستخدام إنستا باي في المتحف.",
+    },
+    ticketTypes: {
+      "Museum Ticket": "تذكرة متحف",
+      "Robot Tour": "جولة بالروبوت",
+      "Self Guided Tour": "جولة ذاتية",
+      regular: "تذكرة متحف",
+      robot: "جولة بالروبوت",
+      self_guided: "جولة ذاتية",
+    },
   },
-  cash: {
-    EN: "Pay in cash directly at the museum entrance desk.",
-    AR: "ادفع نقدًا مباشرةً عند مكتب الدخول بالمتحف.",
+
+  ES: {
+    pageTitle: "Revisión y preferencias de pago",
+    contactTitle: "Datos de contacto del visitante",
+    editDetails: "Editar datos",
+    fullName: "Nombre completo:",
+    email: "Correo electrónico:",
+    mobile: "Teléfono móvil:",
+    nationality: "Nacionalidad:",
+    paymentQuestion: "¿Cómo prefieres pagar en el museo?",
+    paymentHint:
+      "Elige tu método de pago preferido para cuando llegues a la taquilla del museo.",
+    paymentMethod: "Método de pago",
+    noPaymentMethods:
+      "No hay métodos de pago disponibles. Vuelve a la página de reserva e inténtalo de nuevo.",
+    noOnlinePayment:
+      "Este sitio web no recopila pagos en línea ni datos de tarjetas.",
+    payInPerson: "Realizarás el pago en persona al llegar al museo.",
+    agreement:
+      "Confirmo que todos los datos de los visitantes coinciden con sus documentos de identidad oficiales y acepto las normas de visita y reserva del museo.",
+    back: "← Volver a los datos de contacto",
+    confirm: "Confirmar reserva ›",
+    creating: "Creando reserva...",
+    summary: "Resumen de la reserva",
+    edit: "Editar",
+    museum: "Museo",
+    date: "Fecha",
+    time: "Hora",
+    ticketType: "Tipo de entrada",
+    visitors: "Visitantes",
+    ticketPrice: "Precio de la entrada",
+    paymentLocation: "Lugar de pago",
+    atMuseum: "En el museo",
+    dueAtMuseum: "Importe a pagar en el museo",
+    missingBooking:
+      "No se encontraron los datos de la reserva. Por favor, inicia la reserva de nuevo.",
+    unavailablePayment:
+      "El método de pago seleccionado no está disponible. Vuelve a la página de reserva e inténtalo de nuevo.",
+    missingDetails:
+      "Faltan algunos datos de la reserva o de contacto. Revisa los datos e inténtalo de nuevo.",
+    bookingError:
+      "No se pudo crear la reserva. Inténtalo de nuevo.",
+    paymentNames: {
+      cash: "Efectivo",
+      card: "Tarjeta de crédito o débito",
+      wallet: "Monedero electrónico",
+      instapay: "InstaPay",
+      apple_pay: "Apple Pay",
+    },
+    paymentDescriptions: {
+      card: "Paga con un terminal POS en el museo (Visa, Mastercard o Meeza).",
+      cash: "Paga en efectivo directamente en el mostrador de entrada del museo.",
+      apple_pay: "Paga con Apple Pay en el terminal POS del museo.",
+      wallet: "Paga con tu monedero electrónico al llegar al museo.",
+      instapay: "Paga con InstaPay en el museo.",
+    },
+    ticketTypes: {
+      "Museum Ticket": "Entrada al museo",
+      "Robot Tour": "Visita con robot",
+      "Self Guided Tour": "Visita autoguiada",
+      regular: "Entrada al museo",
+      robot: "Visita con robot",
+      self_guided: "Visita autoguiada",
+    },
   },
-  apple_pay: {
-    EN: "Tap to pay with Apple Pay at the museum POS counter.",
-    AR: "استخدم Apple Pay للدفع عند ماكينة الدفع داخل المتحف.",
-  },
-  wallet: {
-    EN: "Pay using your e-wallet on arrival at the museum.",
-    AR: "ادفع باستخدام محفظتك الإلكترونية عند وصولك إلى المتحف.",
-  },
-  instapay: {
-    EN: "Pay using InstaPay at the museum.",
-    AR: "ادفع باستخدام إنستا باي في المتحف.",
+
+  IT: {
+    pageTitle: "Riepilogo e preferenze di pagamento",
+    contactTitle: "Dati di contatto del visitatore",
+    editDetails: "Modifica dati",
+    fullName: "Nome completo:",
+    email: "Email:",
+    mobile: "Cellulare:",
+    nationality: "Nazionalità:",
+    paymentQuestion: "Come preferisci pagare al museo?",
+    paymentHint:
+      "Scegli il metodo di pagamento che preferisci utilizzare quando arrivi alla biglietteria del museo.",
+    paymentMethod: "Metodo di pagamento",
+    noPaymentMethods:
+      "Non sono disponibili metodi di pagamento. Torna alla pagina di prenotazione e riprova.",
+    noOnlinePayment:
+      "Questo sito non raccoglie pagamenti online né dati delle carte.",
+    payInPerson: "Effettuerai il pagamento di persona all'arrivo al museo.",
+    agreement:
+      "Confermo che tutti i dati dei visitatori corrispondono ai documenti d'identità ufficiali e accetto le regole di visita e prenotazione del museo.",
+    back: "← Torna ai dati di contatto",
+    confirm: "Conferma prenotazione ›",
+    creating: "Creazione della prenotazione...",
+    summary: "Riepilogo della prenotazione",
+    edit: "Modifica",
+    museum: "Museo",
+    date: "Data",
+    time: "Orario",
+    ticketType: "Tipo di biglietto",
+    visitors: "Visitatori",
+    ticketPrice: "Prezzo del biglietto",
+    paymentLocation: "Luogo di pagamento",
+    atMuseum: "Al museo",
+    dueAtMuseum: "Importo da pagare al museo",
+    missingBooking:
+      "Dati della prenotazione non trovati. Per favore, ricomincia la prenotazione.",
+    unavailablePayment:
+      "Il metodo di pagamento selezionato non è disponibile. Torna alla pagina di prenotazione e riprova.",
+    missingDetails:
+      "Mancano alcuni dati della prenotazione o di contatto. Controlla i dati e riprova.",
+    bookingError:
+      "Impossibile creare la prenotazione. Riprova.",
+    paymentNames: {
+      cash: "Contanti",
+      card: "Carta di credito o debito",
+      wallet: "Portafoglio elettronico",
+      instapay: "InstaPay",
+      apple_pay: "Apple Pay",
+    },
+    paymentDescriptions: {
+      card: "Paga tramite POS al museo (Visa, Mastercard o Meeza).",
+      cash: "Paga in contanti direttamente alla biglietteria del museo.",
+      apple_pay: "Paga con Apple Pay al terminale POS del museo.",
+      wallet: "Paga con il tuo portafoglio elettronico all'arrivo al museo.",
+      instapay: "Paga con InstaPay al museo.",
+    },
+    ticketTypes: {
+      "Museum Ticket": "Biglietto del museo",
+      "Robot Tour": "Visita con robot",
+      "Self Guided Tour": "Visita autonoma",
+      regular: "Biglietto del museo",
+      robot: "Visita con robot",
+      self_guided: "Visita autonoma",
+    },
   },
 };
 
@@ -110,33 +340,43 @@ function translateMuseum(value, isArabic) {
   return names[value] || value;
 }
 
-function translateTicketType(value, isArabic) {
-  if (!isArabic || !value) return value || "-";
-
-  const types = {
-    "Museum Ticket": "تذكرة متحف",
-    "Robot Tour": "جولة بالروبوت",
-    "Self Guided Tour": "جولة ذاتية",
-    regular: "تذكرة متحف",
-    robot: "جولة بالروبوت",
-    self_guided: "جولة ذاتية",
-  };
-
-  return types[value] || value;
+function translateTicketType(value, t) {
+  if (!value) return "-";
+  return t.ticketTypes[value] || value;
 }
 
-function translateVisitors(value, isArabic) {
-  if (!isArabic || !value || value === "-") return value || "-";
+function translateVisitors(value, language) {
+  if (!value || value === "-") return value || "-";
 
-  return value
-    .replace(/\bAdults?\b/gi, "بالغين")
-    .replace(/\bChildren\b/gi, "أطفال")
-    .replace(/\bChild\b/gi, "طفل")
-    .replace(/\bStudents?\b/gi, "طلاب")
-    .replace(/,\s*/g, "، ");
+  if (language === "AR") {
+    return value
+      .replace(/\bAdults?\b/gi, "بالغين")
+      .replace(/\bChildren\b/gi, "أطفال")
+      .replace(/\bChild\b/gi, "طفل")
+      .replace(/\bStudents?\b/gi, "طلاب")
+      .replace(/,\s*/g, "، ");
+  }
+
+  if (language === "ES") {
+    return value
+      .replace(/\bAdults?\b/gi, "Adultos")
+      .replace(/\bChildren\b/gi, "Niños")
+      .replace(/\bChild\b/gi, "Niño")
+      .replace(/\bStudents?\b/gi, "Estudiantes");
+  }
+
+  if (language === "IT") {
+    return value
+      .replace(/\bAdults?\b/gi, "Adulti")
+      .replace(/\bChildren\b/gi, "Bambini")
+      .replace(/\bChild\b/gi, "Bambino")
+      .replace(/\bStudents?\b/gi, "Studenti");
+  }
+
+  return value;
 }
 
-function toView(stored, isArabic) {
+function toView(stored, language, t) {
   if (!stored) {
     return {
       contact: {
@@ -161,6 +401,13 @@ function toView(stored, isArabic) {
 
   const c = stored.contact || {};
 
+  const dateLocales = {
+    EN: "en-GB",
+    AR: "ar-EG",
+    ES: "es-ES",
+    IT: "it-IT",
+  };
+
   return {
     contact: {
       fullName: c.fullName || "-",
@@ -171,48 +418,35 @@ function toView(stored, isArabic) {
       nationality: c.nationality || "-",
     },
 
-    museum: translateMuseum(stored.museum, isArabic),
+    museum: translateMuseum(stored.museum, language === "AR"),
 
     date:
       d && !Number.isNaN(d.getTime())
-        ? d.toLocaleDateString(
-            isArabic ? "ar-EG" : "en-GB",
-            {
-              day: "numeric",
-              month: "short",
-              year: "numeric",
-            }
-          )
+        ? d.toLocaleDateString(dateLocales[language] || "en-GB", {
+            day: "numeric",
+            month: "short",
+            year: "numeric",
+          })
         : "-",
 
     time: stored.timeLabel || "-",
-    ticketType: translateTicketType(stored.type, isArabic),
-    visitors: translateVisitors(
-      stored.visitorsText || "-",
-      isArabic
-    ),
+    ticketType: translateTicketType(stored.type, t),
+    visitors: translateVisitors(stored.visitorsText || "-", language),
     currency: stored.currency || "",
     amount:
-      stored.total !== undefined &&
-      stored.total !== null
+      stored.total !== undefined && stored.total !== null
         ? Number(stored.total).toFixed(2)
         : "-",
   };
 }
 
-function getPaymentName(payment, isArabic) {
-  if (isArabic) {
-    return PAYMENT_NAMES_AR[payment.code] || payment.name;
-  }
-
-  return payment.name || payment.code;
+function getPaymentName(payment, t) {
+  return t.paymentNames[payment.code] || payment.name || payment.code;
 }
 
-function getPaymentDescription(payment, isArabic) {
-  const language = isArabic ? "AR" : "EN";
-
+function getPaymentDescription(payment, t) {
   return (
-    PAYMENT_DESCRIPTIONS[payment.code]?.[language] ||
+    t.paymentDescriptions[payment.code] ||
     payment.description ||
     ""
   );
@@ -225,20 +459,20 @@ export default function ReviewPayment({
   onNext,
 }) {
   const { language } = useLanguage();
-  const isArabic = language === "AR";
+  const currentLanguage = TEXT[language] ? language : "EN";
+  const t = TEXT[currentLanguage];
+  const isArabic = currentLanguage === "AR";
 
   const [storedBooking] = useState(() => readStored());
 
   const paymentMethods = Array.isArray(
     storedBooking?.paymentMethods
   )
-    ? storedBooking.paymentMethods.filter(
-        (item) => item?.code
-      )
+    ? storedBooking.paymentMethods.filter((item) => item?.code)
     : [];
 
   const [view] = useState(() =>
-    toView(storedBooking, isArabic)
+    toView(storedBooking, currentLanguage, t)
   );
 
   const [method, setMethod] = useState(() => {
@@ -264,17 +498,11 @@ export default function ReviewPayment({
     const stored = readStored();
 
     if (!stored) {
-      setSubmitError(
-        isArabic
-          ? "بيانات الحجز غير موجودة. من فضلك ابدئي الحجز من جديد."
-          : "Booking data not found. Please restart your booking."
-      );
+      setSubmitError(t.missingBooking);
       return;
     }
 
-    const availableMethods = Array.isArray(
-      stored.paymentMethods
-    )
+    const availableMethods = Array.isArray(stored.paymentMethods)
       ? stored.paymentMethods
       : [];
 
@@ -283,11 +511,7 @@ export default function ReviewPayment({
     );
 
     if (!method || !selectedMethodExists) {
-      setSubmitError(
-        isArabic
-          ? "طريقة الدفع غير متاحة حاليًا. ارجعي لصفحة الحجز وحاولي مرة أخرى."
-          : "The selected payment method is unavailable. Please return to booking and try again."
-      );
+      setSubmitError(t.unavailablePayment);
       return;
     }
 
@@ -304,11 +528,7 @@ export default function ReviewPayment({
       !contact.phone ||
       !contact.nationality
     ) {
-      setSubmitError(
-        isArabic
-          ? "بعض بيانات الحجز أو التواصل ناقصة. راجعي البيانات وحاولي مرة أخرى."
-          : "Some booking or contact details are missing. Please review your details."
-      );
+      setSubmitError(t.missingDetails);
       return;
     }
 
@@ -331,10 +551,7 @@ export default function ReviewPayment({
       contact: {
         name: contact.fullName.trim(),
         email: contact.email.trim(),
-        phone: toApiPhone(
-          contact.phoneCode,
-          contact.phone
-        ),
+        phone: toApiPhone(contact.phoneCode, contact.phone),
         nationality: contact.nationality,
       },
     };
@@ -374,10 +591,7 @@ export default function ReviewPayment({
       );
 
       setSubmitError(
-        error.response?.data?.message ||
-          (isArabic
-            ? "تعذر تسجيل الحجز. من فضلك حاولي مرة أخرى."
-            : "Could not create your booking. Please try again.")
+        error.response?.data?.message || t.bookingError
       );
     } finally {
       setSubmitting(false);
@@ -392,68 +606,52 @@ export default function ReviewPayment({
       <Navbar variant="booking" />
 
       <div className="rp-content">
-        <h1 className="rp-title">
-          {isArabic
-            ? "مراجعة الحجز وتفضيلات الدفع"
-            : "Review & Payment Preference"}
-        </h1>
+        <h1 className="rp-title">{t.pageTitle}</h1>
 
         <main className="rp-layout">
           <section className="rp-card rp-main">
             <div className="rp-head">
-              <h2>
-                {isArabic
-                  ? "بيانات التواصل للزائر"
-                  : "Visitor Contact Details"}
-              </h2>
+              <h2>{t.contactTitle}</h2>
 
               <button
                 type="button"
                 className="rp-link"
                 onClick={onEditContact || onBack}
               >
-                {isArabic ? "تعديل البيانات" : "Edit Details"}
+                {t.editDetails}
               </button>
             </div>
 
             <dl className="rp-contact">
               <div>
-                <dt>{isArabic ? "الاسم بالكامل:" : "Full Name:"}</dt>
+                <dt>{t.fullName}</dt>
                 <dd>{view.contact.fullName}</dd>
               </div>
 
               <div>
-                <dt>{isArabic ? "البريد الإلكتروني:" : "Email:"}</dt>
+                <dt>{t.email}</dt>
                 <dd>{view.contact.email}</dd>
               </div>
 
               <div>
-                <dt>{isArabic ? "رقم الهاتف:" : "Mobile:"}</dt>
+                <dt>{t.mobile}</dt>
                 <dd>{view.contact.mobile}</dd>
               </div>
 
               <div>
-                <dt>{isArabic ? "الجنسية:" : "Nationality:"}</dt>
+                <dt>{t.nationality}</dt>
                 <dd>{view.contact.nationality}</dd>
               </div>
             </dl>
 
-            <h2 className="rp-question">
-              {isArabic
-                ? "كيف تفضّل الدفع في المتحف؟"
-                : "How Would You Like to Pay at the Museum?"}
-            </h2>
+            <h2 className="rp-question">{t.paymentQuestion}</h2>
 
-            <p className="rp-muted">
-              {isArabic
-                ? "اختر طريقة الدفع المفضلة لديك عند وصولك إلى شباك التذاكر بالمتحف."
-                : "Choose your preferred payment method for when you arrive at the museum ticket counter."}
-            </p>
+            <p className="rp-muted">{t.paymentHint}</p>
 
             <div
               className="rp-methods"
               role="radiogroup"
-              aria-label={isArabic ? "طريقة الدفع" : "Payment method"}
+              aria-label={t.paymentMethod}
             >
               {paymentMethods.map((payment) => {
                 const Icon =
@@ -463,9 +661,7 @@ export default function ReviewPayment({
                   <label
                     key={payment.code}
                     className={`rp-method ${
-                      method === payment.code
-                        ? "is-selected"
-                        : ""
+                      method === payment.code ? "is-selected" : ""
                     }`}
                   >
                     <input
@@ -476,18 +672,13 @@ export default function ReviewPayment({
                       onChange={() => setMethod(payment.code)}
                     />
 
-                    <span
-                      className="rp-radio"
-                      aria-hidden="true"
-                    />
+                    <span className="rp-radio" aria-hidden="true" />
 
                     <span className="rp-method-body">
-                      <strong>
-                        {getPaymentName(payment, isArabic)}
-                      </strong>
+                      <strong>{getPaymentName(payment, t)}</strong>
 
                       <small className="rp-method-description">
-                        {getPaymentDescription(payment, isArabic)}
+                        {getPaymentDescription(payment, t)}
                       </small>
                     </span>
 
@@ -504,9 +695,7 @@ export default function ReviewPayment({
 
             {paymentMethods.length === 0 && (
               <p className="rp-error" role="alert">
-                {isArabic
-                  ? "لا توجد طرق دفع متاحة من السيرفر. ارجعي لصفحة الحجز وحاولي مرة أخرى."
-                  : "No payment methods are currently available. Please return to booking and try again."}
+                {t.noPaymentMethods}
               </p>
             )}
 
@@ -518,14 +707,8 @@ export default function ReviewPayment({
               />
 
               <p>
-                <strong>
-                  {isArabic
-                    ? "لا يتم جمع أي مدفوعات إلكترونية أو بيانات بطاقات على هذا الموقع."
-                    : "No online payment or card details are collected on this website."}
-                </strong>{" "}
-                {isArabic
-                  ? "ستدفع بنفسك في المتحف عند الوصول."
-                  : "You will pay in person at the museum upon arrival."}
+                <strong>{t.noOnlinePayment}</strong>{" "}
+                {t.payInPerson}
               </p>
             </div>
 
@@ -540,11 +723,7 @@ export default function ReviewPayment({
                 <Check size={14} strokeWidth={3} />
               </span>
 
-              <span>
-                {isArabic
-                  ? "أؤكد أن جميع بيانات الزوار مطابقة لبطاقات هويتهم الرسمية، وأوافق على إرشادات الزيارة والحجز الخاصة بالمتحف."
-                  : "I confirm that all visitor details match their official IDs and accept the museum visit & booking guidelines."}
-              </span>
+              <span>{t.agreement}</span>
             </label>
 
             {submitError && (
@@ -560,9 +739,7 @@ export default function ReviewPayment({
                 onClick={onBack}
                 disabled={submitting}
               >
-                {isArabic
-                  ? "العودة إلى بيانات التواصل ←"
-                  : "← Back to Contact Details"}
+                {t.back}
               </button>
 
               <button
@@ -576,63 +753,57 @@ export default function ReviewPayment({
                   !method
                 }
               >
-                {submitting
-                  ? isArabic
-                    ? "جارٍ تسجيل الحجز..."
-                    : "Creating Booking..."
-                  : isArabic
-                    ? "تأكيد الحجز ›"
-                    : "Confirm Booking ›"}
+                {submitting ? t.creating : t.confirm}
               </button>
             </div>
           </section>
 
           <aside className="rp-card rp-summary">
             <div className="rp-head">
-              <h2>{isArabic ? "ملخص الحجز" : "Booking Summary"}</h2>
+              <h2>{t.summary}</h2>
 
               <button
                 type="button"
                 className="rp-link"
                 onClick={onEditBooking}
               >
-                {isArabic ? "تعديل" : "Edit"}
+                {t.edit}
               </button>
             </div>
 
             <dl>
               <SummaryRow
                 Icon={Landmark}
-                label={isArabic ? "المتحف" : "Museum"}
+                label={t.museum}
                 value={view.museum}
               />
 
               <SummaryRow
                 Icon={Calendar}
-                label={isArabic ? "التاريخ" : "Date"}
+                label={t.date}
                 value={view.date}
               />
 
               <SummaryRow
                 Icon={Clock}
-                label={isArabic ? "الوقت" : "Time"}
+                label={t.time}
                 value={view.time}
               />
 
               <SummaryRow
                 Icon={Ticket}
-                label={isArabic ? "نوع التذكرة" : "Ticket Type"}
+                label={t.ticketType}
                 value={view.ticketType}
               />
 
               <SummaryRow
                 Icon={Users}
-                label={isArabic ? "الزوار" : "Visitors"}
+                label={t.visitors}
                 value={view.visitors}
               />
 
               <SummaryRow
-                label={isArabic ? "سعر التذكرة" : "Ticket Price"}
+                label={t.ticketPrice}
                 value={
                   view.amount === "-"
                     ? "-"
@@ -641,18 +812,14 @@ export default function ReviewPayment({
               />
 
               <SummaryRow
-                label={isArabic ? "مكان الدفع" : "Payment Location"}
-                value={isArabic ? "في المتحف" : "At Museum"}
+                label={t.paymentLocation}
+                value={t.atMuseum}
                 gold
               />
             </dl>
 
             <div className="rp-total">
-              <span>
-                {isArabic
-                  ? "المبلغ المستحق في المتحف"
-                  : "Due at Museum"}
-              </span>
+              <span>{t.dueAtMuseum}</span>
 
               <strong>
                 {view.amount === "-"

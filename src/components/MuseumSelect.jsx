@@ -1,8 +1,30 @@
-
 import { useState, useRef, useEffect } from "react";
 import { Landmark, ChevronDown } from "lucide-react";
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/LanguageSelect.css";
+
+const TRANSLATIONS = {
+  EN: {
+    loading: "Loading museums...",
+    error: "Could not load museums",
+    placeholder: "Select a Museum",
+  },
+  AR: {
+    loading: "جاري تحميل المتاحف...",
+    error: "تعذر تحميل المتاحف",
+    placeholder: "اختر متحفًا",
+  },
+  ES: {
+    loading: "Cargando museos...",
+    error: "No se pudieron cargar los museos",
+    placeholder: "Selecciona un museo",
+  },
+  IT: {
+    loading: "Caricamento dei musei...",
+    error: "Impossibile caricare i musei",
+    placeholder: "Seleziona un museo",
+  },
+};
 
 export default function MuseumSelect({
   value,
@@ -13,7 +35,8 @@ export default function MuseumSelect({
   locked = false,
 }) {
   const { language } = useLanguage();
-  const isArabic = language === "AR";
+
+  const t = TRANSLATIONS[language] || TRANSLATIONS.EN;
 
   const [open, setOpen] = useState(false);
   const wrapRef = useRef(null);
@@ -59,16 +82,10 @@ export default function MuseumSelect({
     (typeof value === "string" ? value : "");
 
   const placeholder = loading
-    ? isArabic
-      ? "جاري تحميل المتاحف..."
-      : "Loading museums..."
+    ? t.loading
     : error
-      ? isArabic
-        ? "تعذر تحميل المتاحف"
-        : "Could not load museums"
-      : isArabic
-        ? "اختر متحفًا"
-        : "Select a Museum";
+      ? t.error
+      : t.placeholder;
 
   return (
     <div className="lang-select" ref={wrapRef}>

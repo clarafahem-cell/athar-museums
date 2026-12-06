@@ -6,6 +6,8 @@ import "../styles/DatePicker.css";
 const WEEKDAYS = {
   EN: ["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"],
   AR: ["ح", "ن", "ث", "ر", "خ", "ج", "س"],
+  ES: ["Do", "Lu", "Ma", "Mi", "Ju", "Vi", "Sá"],
+  IT: ["Do", "Lu", "Ma", "Me", "Gi", "Ve", "Sa"],
 };
 
 const MONTHS = {
@@ -16,6 +18,14 @@ const MONTHS = {
   AR: [
     "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
     "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر",
+  ],
+  ES: [
+    "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+    "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre",
+  ],
+  IT: [
+    "Gennaio", "Febbraio", "Marzo", "Aprile", "Maggio", "Giugno",
+    "Luglio", "Agosto", "Settembre", "Ottobre", "Novembre", "Dicembre",
   ],
 };
 
@@ -47,7 +57,6 @@ export default function DatePicker({ value, onChange }) {
   const month = view.getMonth();
 
   const firstWeekday = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
   const totalCells = 42; // 6 أسابيع دايمًا عشان الارتفاع يفضل ثابت
 
   // أيام الشهر اللي قبل واللي بعد بتظهر باهتة وغير قابلة للاختيار
@@ -62,6 +71,9 @@ export default function DatePicker({ value, onChange }) {
 
   const goMonth = (step) => setView(new Date(year, month + step, 1));
 
+  const weekdays = WEEKDAYS[language] || WEEKDAYS.EN;
+  const months = MONTHS[language] || MONTHS.EN;
+
   return (
     <div className="date-picker">
       <div className="date-picker__popup">
@@ -69,7 +81,15 @@ export default function DatePicker({ value, onChange }) {
           <button
             type="button"
             className="date-picker__nav"
-            aria-label={isArabic ? "الشهر السابق" : "Previous month"}
+            aria-label={
+              isArabic
+                ? "الشهر السابق"
+                : language === "ES"
+                  ? "Mes anterior"
+                  : language === "IT"
+                    ? "Mese precedente"
+                    : "Previous month"
+            }
             disabled={!canGoPrev}
             onClick={() => goMonth(-1)}
           >
@@ -77,13 +97,21 @@ export default function DatePicker({ value, onChange }) {
           </button>
 
           <span className="date-picker__title">
-            {MONTHS[language][month]} {year}
+            {months[month]} {year}
           </span>
 
           <button
             type="button"
             className="date-picker__nav"
-            aria-label={isArabic ? "الشهر التالي" : "Next month"}
+            aria-label={
+              isArabic
+                ? "الشهر التالي"
+                : language === "ES"
+                  ? "Mes siguiente"
+                  : language === "IT"
+                    ? "Mese successivo"
+                    : "Next month"
+            }
             onClick={() => goMonth(1)}
           >
             {isArabic ? <ChevronLeft /> : <ChevronRight />}
@@ -91,7 +119,7 @@ export default function DatePicker({ value, onChange }) {
         </div>
 
         <div className="date-picker__weekdays">
-          {WEEKDAYS[language].map((d) => (
+          {weekdays.map((d) => (
             <span key={d}>{d}</span>
           ))}
         </div>
