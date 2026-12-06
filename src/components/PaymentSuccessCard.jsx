@@ -37,7 +37,6 @@ function PaymentSuccessCard({
           : "Your booking is confirmed."}
       </p>
 
-
       <p className="pay-card__sent">
         {isArabic
           ? "تم إرسال تذكرتك التي تحتوي على رمز QR إلى بريدك الإلكتروني"
@@ -67,12 +66,18 @@ function PaymentSuccessCard({
       {reference && (
         <div className="pay-card__ref">
           <span className="pay-card__ref-label">
-            {isArabic ? "رقم مرجع الحجز" : "Booking Reference"}
+            {isArabic ? "رقم التذكرة" : "Ticket Number"}
           </span>
 
           <span className="pay-card__ref-code">{reference}</span>
         </div>
       )}
+
+      <p className="pay-card__pending-message">
+        {isArabic
+          ? "تم تسجيل حجزك بنجاح. يُرجى إتمام الدفع في المتحف لتأكيد حجزك."
+          : "Your booking has been successfully submitted. Please complete your payment at the museum to confirm your booking."}
+      </p>
 
       <div className="pay-card__actions">
         <button

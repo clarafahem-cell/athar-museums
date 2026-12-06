@@ -53,12 +53,8 @@ function PaymentPage() {
     apiResponse.id ||
     null;
 
-  const reference =
-    booking.bookingReference ||
-    booking.reference ||
-    apiResponse.bookingReference ||
-    apiResponse.reference ||
-    "";
+  // The backend returns the ticket number in booking.qrCode.
+  const ticketNumber = booking.qrCode || "";
 
   const handleResend = async () => {
     if (resending) return;
@@ -117,7 +113,7 @@ function PaymentPage() {
                 ? "البريد الإلكتروني غير متاح"
                 : "Email not available")
             }
-            reference={reference || "-"}
+            reference={ticketNumber || "-"}
             onResend={handleResend}
             onHome={handleHome}
             resending={resending}
@@ -125,7 +121,6 @@ function PaymentPage() {
 
           <TotalPaidCard
             ticketPrice={bookingData.ticketPrice || 0}
-     
             serviceFee={bookingData.serviceFee || 0}
             total={bookingData.total || 0}
             currency={bookingData.currency || "EGP"}
