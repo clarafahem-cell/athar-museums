@@ -1,5 +1,5 @@
+
 import { Info, Minus, Plus } from "lucide-react";
-import { VISITOR_TYPES } from "../data/bookingData";
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/TicketSelector.css";
 
@@ -8,7 +8,6 @@ const getApiNationalityCode = (nationality) => {
 };
 
 export default function TicketSelector({
-  typeId = "museum",
   nationality,
   onNationalityChange,
   counts,
@@ -17,6 +16,7 @@ export default function TicketSelector({
   priceTable = {},
   currencies = {},
   nationalities = [],
+  visitorTypes = [],
 }) {
   const { language } = useLanguage();
   const isArabic = language === "AR";
@@ -127,21 +127,16 @@ export default function TicketSelector({
       </div>
 
       <div className="ticket-select__cards">
-        {VISITOR_TYPES.map((visitor) => {
-          const count = counts[visitor.id] || 0;
+        {visitorTypes.map((visitorId) => {
+          const count = counts[visitorId] || 0;
 
-          const visitorLabel = isArabic
-            ? visitor.labelAr
-            : t.visitors[visitor.id] || visitor.label;
+          const visitorLabel =
+            t.visitors[visitorId] || visitorId;
 
-          const visitorHint = isArabic
-            ? visitor.hintAr
-            : visitor.hint;
-
-          const price = prices[visitor.id];
+          const price = prices[visitorId];
 
           return (
-            <div className="ticket-card" key={visitor.id}>
+            <div className="ticket-card" key={visitorId}>
               <div className="ticket-card__info-col">
                 <div className="ticket-card__header">
                   <span className="ticket-card__title">
@@ -151,11 +146,11 @@ export default function TicketSelector({
                   <span
                     className="ticket-card__info"
                     tabIndex={0}
-                    aria-label={visitorHint}
+                    aria-label={visitorLabel}
                   >
                     <Info strokeWidth={1.8} />
                     <span className="ticket-card__tip">
-                      {visitorHint}
+                      {visitorLabel}
                     </span>
                   </span>
                 </div>
@@ -175,7 +170,7 @@ export default function TicketSelector({
                   disabled={count === 0}
                   onClick={() =>
                     onCountChange(
-                      visitor.id,
+                      visitorId,
                       Math.max(0, count - 1)
                     )
                   }
@@ -196,7 +191,7 @@ export default function TicketSelector({
                   className="ticket-card__btn"
                   aria-label={t.add(visitorLabel)}
                   onClick={() =>
-                    onCountChange(visitor.id, count + 1)
+                    onCountChange(visitorId, count + 1)
                   }
                 >
                   <Plus strokeWidth={2.5} />

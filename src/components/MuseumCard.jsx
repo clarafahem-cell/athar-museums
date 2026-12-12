@@ -1,6 +1,7 @@
 
 import "../styles/MuseumCard.css";
 import { useLanguage } from "../context/LanguageContext";
+import MuseumImage from "./MuseumImage";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -39,21 +40,19 @@ function MuseumCard({ museum }) {
     ? `${BASE}?page=museum-details&id=${museum.id}`
     : null;
 
-  const museumImage = museum.image || museum.images?.[0] || "";
-
+const museumImage = museum.image || museum.images?.[0] || "";
   return (
     <article className="museum-card">
       <div className="museum-card__image">
         {museumImage ? (
-          <img
-            src={museumImage}
-            alt={museum.name || ""}
-            className="museum-card__photo"
-          />
-        ) : (
-          <div className="museum-card__photo museum-card__photo--empty" />
-        )}
-
+  <MuseumImage
+    src={museumImage}
+    alt={museum.name || ""}
+    className="museum-card__photo"
+  />
+) : (
+  <div className="museum-card__photo museum-card__photo--empty" />
+)}
         <span className="museum-card__city">
           {museum.city || ""}
         </span>

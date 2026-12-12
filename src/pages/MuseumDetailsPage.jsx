@@ -1,9 +1,11 @@
+
 import { useEffect, useState } from "react";
 import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
 import axiosClient from "../api/axiosClient";
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/MuseumDetailsPage.css";
 import "../styles/MuseumDetailsContent.css";
+import MuseumImage from "../components/MuseumImage";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -36,7 +38,8 @@ function MuseumDetailsPage() {
       unavailable: "Not available",
       openingHours: "Opening Hours",
       startingPrice: "Starting Price",
-      museumType: "Museum Type",
+      location: "Location",
+      viewMap: "View on Google Maps",
       city: "City",
       about: "About the Museum",
       visitorInfo: "Visitor Info",
@@ -50,7 +53,8 @@ function MuseumDetailsPage() {
       unavailable: "غير متاح",
       openingHours: "مواعيد الزيارة",
       startingPrice: "يبدأ سعر التذكرة من",
-      museumType: "نوع المتحف",
+      location: "الموقع",
+      viewMap: "عرض على خرائط جوجل",
       city: "المدينة",
       about: "عن المتحف",
       visitorInfo: "معلومات الزيارة",
@@ -64,7 +68,8 @@ function MuseumDetailsPage() {
       unavailable: "No disponible",
       openingHours: "Horario de visita",
       startingPrice: "Precio desde",
-      museumType: "Tipo de museo",
+      location: "Ubicación",
+      viewMap: "Ver en Google Maps",
       city: "Ciudad",
       about: "Sobre el museo",
       visitorInfo: "Información para visitantes",
@@ -78,7 +83,8 @@ function MuseumDetailsPage() {
       unavailable: "Non disponibile",
       openingHours: "Orari di apertura",
       startingPrice: "Prezzo a partire da",
-      museumType: "Tipo di museo",
+      location: "Posizione",
+      viewMap: "Visualizza su Google Maps",
       city: "Città",
       about: "Informazioni sul museo",
       visitorInfo: "Informazioni per i visitatori",
@@ -185,12 +191,23 @@ function MuseumDetailsPage() {
       ? `${museum.startingPrice} ${museum.currency || ""}`.trim()
       : t.unavailable;
 
-  const images = Array.isArray(museum.images)
-    ? museum.images.filter(Boolean).slice(0, 3)
-    : museum.image
-      ? [museum.image]
-      : [];
+  const hasCoordinates =
+    museum.latitude !== null &&
+    museum.latitude !== undefined &&
+    museum.longitude !== null &&
+    museum.longitude !== undefined;
 
+  const mapUrl = hasCoordinates
+    ? `https://www.google.com/maps?q=${museum.latitude},${museum.longitude}`
+    : museum.address
+      ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(museum.address)}`
+      : null;
+
+const images = Array.isArray(museum.images)
+  ? museum.images.filter(Boolean).slice(0, 3)
+  : museum.image
+    ? [museum.image]
+    : [];
   const { first, last } = splitTitle(name);
 
   const rows = [
@@ -203,8 +220,23 @@ function MuseumDetailsPage() {
       value: startingPrice,
     },
     {
-      label: t.museumType,
-      value: type || t.unavailable,
+      label: t.location,
+      value: mapUrl ? (
+        <a
+          href={mapUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            color: "var(--color-gold, #B38B45)",
+            textDecoration: "underline",
+            cursor: "pointer",
+          }}
+        >
+          {t.viewMap}
+        </a>
+      ) : (
+        t.unavailable
+      ),
     },
     {
       label: t.city,
@@ -235,16 +267,18 @@ function MuseumDetailsPage() {
 
         <div className="md-layout">
           <div className="md-left">
-            <div className={`md-gallery md-gallery--${images.length}`}>
-              {images.map((src, i) => (
-                <img
-                  key={`${src}-${i}`}
-                  src={src}
-                  alt={`${name} ${i + 1}`}
-                  className={`md-img md-img--${i}`}
-                />
-              ))}
-            </div>
+             
+<div className={`md-gallery md-gallery--${images.length}`}>
+  {images.map((src, i) => (
+    <MuseumImage
+      key={`${src}-${i}`}
+      src={src}
+      alt={`${name} ${i + 1}`}
+      className={`md-img md-img--${i}`}
+    />
+  ))}
+</div>
+
 
             <section className="md-about">
               <h2>{t.about}</h2>

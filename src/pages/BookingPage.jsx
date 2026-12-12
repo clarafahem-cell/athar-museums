@@ -13,23 +13,13 @@ import BookingSummary from "../components/BookingSummary";
 import axiosClient from "../api/axiosClient";
 import { getBookingAvailability } from "../services/bookingService";
 
-import {
-  TICKET_TYPES,
-  VISITOR_TYPES,
-  formatTimeRange,
-} from "../data/bookingData";
+import { TICKET_TYPES } from "../data/bookingData";
 
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/BookingPage.css";
 
 const BASE = import.meta.env.BASE_URL;
 const STORAGE_KEY = "atharBooking";
-
-const EMPTY_COUNTS = {
-  adult: 0,
-  child: 0,
-  student: 0,
-};
 
 const API_TOUR_TYPES = {
   museum: "regular",
@@ -38,9 +28,9 @@ const API_TOUR_TYPES = {
 };
 
 const createEmptyCountsByNationality = () => ({
-  egyptian: { ...EMPTY_COUNTS },
-  other: { ...EMPTY_COUNTS },
-  expatriate: { ...EMPTY_COUNTS },
+  egyptian: {},
+  other: {},
+  expatriate: {},
 });
 
 const createEmptyBookingState = (museum = "") => ({
@@ -109,19 +99,14 @@ const parseSavedDate = (value) => {
 };
 
 const getSavedCounts = (savedBooking, nationality) => {
-  const result = createEmptyCountsByNationality();
-
   const savedCounts =
     savedBooking?.countsByNationality?.[nationality] ||
     savedBooking?.counts ||
     {};
 
-  result[nationality] = {
-    ...EMPTY_COUNTS,
+  return {
     ...savedCounts,
   };
-
-  return result;
 };
 
 const getInitialBookingsByType = (savedBooking) => {
@@ -152,10 +137,13 @@ const getInitialBookingsByType = (savedBooking) => {
     time: savedBooking.time || "",
     languageSelected: savedBooking.language || "",
     nationality: savedNationality,
-    countsByNationality: getSavedCounts(
-      savedBooking,
-      savedNationality
-    ),
+    countsByNationality: {
+      ...createEmptyCountsByNationality(),
+      [savedNationality]: getSavedCounts(
+        savedBooking,
+        savedNationality
+      ),
+    },
   };
 
   return result;
@@ -401,14 +389,7 @@ export default function BookingPage() {
     countsByNationality,
   } = currentBooking;
 
-  const counts =
-    countsByNationality[nationality] || { ...EMPTY_COUNTS };
-
-  const totalPeopleSelectedNationality = VISITOR_TYPES.reduce(
-    (total, visitor) =>
-      total + Number(counts[visitor.id] || 0),
-    0
-  );
+  const counts = countsByNationality[nationality] || {};
 
   const [museums, setMuseums] = useState([]);
   const [museumsLoading, setMuseumsLoading] = useState(true);
@@ -423,6 +404,16 @@ export default function BookingPage() {
     TICKET_TYPES.find((ticket) => ticket.id === typeId) ||
     TICKET_TYPES[0];
 
+  const visitorTypes = Array.isArray(availability?.visitorTypes)
+    ? availability.visitorTypes
+    : [];
+
+  const totalPeopleSelectedNationality = visitorTypes.reduce(
+    (total, visitorId) =>
+      total + Number(counts[visitorId] || 0),
+    0
+  );
+
   const selectedMuseum =
     museums.find(
       (item) => Number(item.id) === Number(currentMuseumId)
@@ -434,7 +425,6 @@ export default function BookingPage() {
     Boolean(requestedMuseumId) &&
     typeId === initialTypeId;
 
-  // تحميل قائمة المتاحف من الـ Backend
   useEffect(() => {
     let cancelled = false;
 
@@ -484,8 +474,7 @@ export default function BookingPage() {
         if (!cancelled) {
           setMuseums([]);
           setMuseumsError(
-            error.response?.data?.message ||
-              t.loadingMuseums
+            error.response?.data?.message || t.loadingMuseums
           );
         }
       } finally {
@@ -512,7 +501,6 @@ export default function BookingPage() {
     }));
   };
 
-  // الحد الأقصى للحجز من استجابة الـ API
   const apiBookingLimit = Number(
     availability?.maxPeople ?? availability?.maxGroupSize
   );
@@ -520,15 +508,12 @@ export default function BookingPage() {
   const hasBookingLimit =
     Number.isFinite(apiBookingLimit) && apiBookingLimit > 0;
 
-  const bookingLimit = hasBookingLimit
-    ? apiBookingLimit
-    : null;
+  const bookingLimit = hasBookingLimit ? apiBookingLimit : null;
 
   const isOverBookingLimit =
     hasBookingLimit &&
     totalPeopleSelectedNationality > bookingLimit;
 
-  // المواعيد مصدرها الوحيد هو الـ Backend
   const displayedSlots = (availability?.times || []).map(
     (slot) => ({
       ...slot,
@@ -538,7 +523,6 @@ export default function BookingPage() {
     })
   );
 
-  // تحميل المواعيد والأسعار والسعة وطرق الدفع واللغات
   useEffect(() => {
     if (!selectedMuseum?.id || !date) {
       setAvailability(null);
@@ -588,27 +572,26 @@ export default function BookingPage() {
 
   const totalTickets = totalPeopleSelectedNationality;
 
-  // الأسعار والعملات من الـ API
   const apiNationality = getApiNationality(nationality);
   const priceTable = availability?.priceTable || {};
   const currencies = availability?.currencies || {};
 
-  const selectedPriceTable =
-    priceTable[apiNationality] || {};
+  const selectedPriceTable = priceTable[apiNationality] || {};
 
   const currency =
     currencies[apiNationality] ||
     selectedPriceTable.currency ||
     "";
 
-  const selectedVisitorTypes = VISITOR_TYPES.filter(
-    (visitor) => Number(counts[visitor.id] || 0) > 0
+  const selectedVisitorTypes = visitorTypes.filter(
+    (visitorId) => Number(counts[visitorId] || 0) > 0
   );
 
   const hasPrices =
     Boolean(availability) &&
-    selectedVisitorTypes.every((visitor) => {
-      const price = selectedPriceTable[visitor.id];
+    selectedVisitorTypes.length > 0 &&
+    selectedVisitorTypes.every((visitorId) => {
+      const price = selectedPriceTable[visitorId];
 
       return (
         price !== undefined &&
@@ -619,23 +602,20 @@ export default function BookingPage() {
 
   const ticketPrice = hasPrices
     ? selectedVisitorTypes.reduce(
-        (sum, visitor) =>
+        (sum, visitorId) =>
           sum +
-          Number(counts[visitor.id] || 0) *
-            Number(selectedPriceTable[visitor.id]),
+          Number(counts[visitorId] || 0) *
+            Number(selectedPriceTable[visitorId]),
         0
       )
     : 0;
 
-  const visitorsText = VISITOR_TYPES.filter(
-    (visitor) => Number(counts[visitor.id] || 0) > 0
-  )
-    .map((visitor) => {
-      const label = isArabic
-        ? visitor.labelAr
-        : t.visitors[visitor.id] || visitor.label;
+  const visitorsText = selectedVisitorTypes
+    .map((visitorId) => {
+      const label =
+        t.visitors[visitorId] || visitorId;
 
-      return `${label} ${counts[visitor.id]}`;
+      return `${label} ${counts[visitorId]}`;
     })
     .join(isArabic ? "، " : ", ");
 
@@ -653,7 +633,7 @@ export default function BookingPage() {
   const selectedNationalityOption =
     availability?.nationalities?.find((item) => {
       const code = item.code || item.id;
-      return getApiNationality(nationality) === code;
+      return apiNationality === code;
     });
 
   const selectedNationalityExists =
@@ -671,8 +651,7 @@ export default function BookingPage() {
 
   const selectedLanguageOption =
     availability?.languages?.find(
-      (item) =>
-        (item.code || item.id) === languageSelected
+      (item) => (item.code || item.id) === languageSelected
     );
 
   const languageLabel = selectedLanguageOption
@@ -685,7 +664,6 @@ export default function BookingPage() {
         languageSelected
     : languageSelected;
 
-  // طرق الدفع لازم تكون موجودة في استجابة الـ API
   const paymentMethods = Array.isArray(
     availability?.paymentMethods
   )
@@ -700,46 +678,21 @@ export default function BookingPage() {
   const hasPaymentMethods = paymentMethods.length > 0;
 
   const missing = [
-    !selectedMuseum &&
-      t.museum,
-
+    !selectedMuseum && t.museum,
     !date && t.date,
-
     !time && t.time,
-
-    time &&
-      !selectedTimeAvailable &&
-      t.availableTime,
-
-    type.needsLanguage &&
-      !languageSelected &&
-      t.language,
-
-    totalTickets === 0 &&
-      t.tickets,
-
-    !availability &&
-      t.bookingData,
-
-    totalTickets > 0 &&
-      !hasPrices &&
-      t.ticketPrices,
-
-    !hasBookingLimit &&
-      t.bookingCapacity,
-
-    !hasNationalityOptions &&
-      t.nationalityData,
-
+    time && !selectedTimeAvailable && t.availableTime,
+    type.needsLanguage && !languageSelected && t.language,
+    totalTickets === 0 && t.tickets,
+    !availability && t.bookingData,
+    totalTickets > 0 && !hasPrices && t.ticketPrices,
+    !hasBookingLimit && t.bookingCapacity,
+    !hasNationalityOptions && t.nationalityData,
     hasNationalityOptions &&
       !selectedNationalityExists &&
       t.availableNationality,
-
-    !hasPaymentMethods &&
-      t.paymentMethods,
-
-    isOverBookingLimit &&
-      t.maximumPeople(bookingLimit),
+    !hasPaymentMethods && t.paymentMethods,
+    isOverBookingLimit && t.maximumPeople(bookingLimit),
   ].filter(Boolean);
 
   const canContinue =
@@ -799,25 +752,24 @@ export default function BookingPage() {
   };
 
   const handleNationalityChange = (newNationality) => {
-    if (
-      !["egyptian", "other", "expatriate"].includes(
-        newNationality
-      )
-    ) {
-      return;
-    }
+    const apiCode = getApiNationality(newNationality);
+
+    const exists = availability?.nationalities?.some(
+      (item) => (item.code || item.id) === apiCode
+    );
+
+    if (!exists) return;
 
     updateCurrentBooking({
       nationality: newNationality,
-      countsByNationality: {
-        ...createEmptyCountsByNationality(),
-      },
     });
 
     setShowLimitWarning(false);
   };
 
   const handleCountChange = (id, value) => {
+    if (!visitorTypes.includes(id)) return;
+
     const currentCount = Number(counts[id] || 0);
     const nextValue = Math.max(0, Number(value) || 0);
 
@@ -826,29 +778,13 @@ export default function BookingPage() {
       currentCount +
       nextValue;
 
-    if (nextValue < currentCount) {
-      setBookingsByType((previous) => ({
-        ...previous,
-        [typeId]: {
-          ...previous[typeId],
-          countsByNationality: {
-            ...previous[typeId].countsByNationality,
-            [nationality]: {
-              ...previous[typeId].countsByNationality[nationality],
-              [id]: nextValue,
-            },
-          },
-        },
-      }));
+    if (nextValue > currentCount) {
+      if (!hasBookingLimit) return;
 
-      return;
-    }
-
-    if (!hasBookingLimit) return;
-
-    if (nextValue > currentCount && nextTotalPeople > bookingLimit) {
-      setShowLimitWarning(true);
-      return;
+      if (nextTotalPeople > bookingLimit) {
+        setShowLimitWarning(true);
+        return;
+      }
     }
 
     setShowLimitWarning(false);
@@ -871,18 +807,11 @@ export default function BookingPage() {
   const handleContinue = () => {
     if (!canContinue) return;
 
-    const serviceFee = Number((ticketPrice * 0.03).toFixed(2));
-    const finalTotal = Number(
-      (ticketPrice + serviceFee).toFixed(2)
-    );
-
     const timeLabel =
       selectedSlot?.rangeLabel ||
       selectedSlot?.label ||
-      formatTimeRange(
-        toDisplayTime(time),
-        type.durationHours
-      );
+      selectedSlot?.time ||
+      time;
 
     const cleanCountsByNationality =
       createEmptyCountsByNationality();
@@ -903,7 +832,6 @@ export default function BookingPage() {
       date: formatApiDate(date),
       time,
       timeLabel,
-      durationHours: type.durationHours,
 
       nationality,
       apiNationality,
@@ -918,12 +846,9 @@ export default function BookingPage() {
       visitorsText,
 
       ticketPrice,
-      serviceFee,
-      total: finalTotal,
+      total: ticketPrice,
       currency,
 
-      // حفظ طرق الدفع القادمة من الـ Backend
-      // كل طريقة محفوظة بالـ code والاسم كما رجعوا من السيرفر
       paymentMethods: paymentMethods.map((item) => ({
         code: item.code,
         name: item.name || item.code,
@@ -964,9 +889,7 @@ export default function BookingPage() {
                 <div
                   className="booking__types"
                   role="radiogroup"
-                  aria-label={
-                    t.ticketType
-                  }
+                  aria-label={t.ticketType}
                 >
                   {TICKET_TYPES.map((ticket) => (
                     <button
@@ -975,13 +898,9 @@ export default function BookingPage() {
                       role="radio"
                       aria-checked={typeId === ticket.id}
                       className={`booking__type ${
-                        typeId === ticket.id
-                          ? "is-selected"
-                          : ""
+                        typeId === ticket.id ? "is-selected" : ""
                       }`}
-                      onClick={() =>
-                        handleTypeChange(ticket.id)
-                      }
+                      onClick={() => handleTypeChange(ticket.id)}
                     >
                       <span className="booking__radio" />
                       {isArabic
@@ -994,9 +913,7 @@ export default function BookingPage() {
                 <div className="booking__redesign-fields">
                   <div
                     className={`booking__museum-lang ${
-                      type.needsLanguage
-                        ? "has-language"
-                        : ""
+                      type.needsLanguage ? "has-language" : ""
                     }`}
                   >
                     <div className="booking__museum">
@@ -1015,9 +932,7 @@ export default function BookingPage() {
                         />
 
                         {museumsError && (
-                          <p role="alert">
-                            {museumsError}
-                          </p>
+                          <p role="alert">{museumsError}</p>
                         )}
                       </div>
                     </div>
@@ -1032,6 +947,7 @@ export default function BookingPage() {
                           <LanguageSelect
                             value={languageSelected}
                             onChange={handleLanguageChange}
+                            options={availability?.languages || []}
                           />
                         </div>
                       </div>
@@ -1069,11 +985,8 @@ export default function BookingPage() {
                   <div className="booking__ticket">
                     <div className="booking__field booking__field--tickets">
                       <TicketSelector
-                        typeId={typeId}
                         nationality={nationality}
-                        onNationalityChange={
-                          handleNationalityChange
-                        }
+                        onNationalityChange={handleNationalityChange}
                         counts={counts}
                         onCountChange={handleCountChange}
                         onViewDiscounts={() =>
@@ -1084,6 +997,7 @@ export default function BookingPage() {
                         nationalities={
                           availability?.nationalities || []
                         }
+                        visitorTypes={visitorTypes}
                       />
                     </div>
                   </div>
@@ -1251,30 +1165,22 @@ export default function BookingPage() {
             </p>
 
             <div className="booking-instructions__item">
-              <strong>
-                {t.transferTitle}
-              </strong>{" "}
+              <strong>{t.transferTitle}</strong>{" "}
               {t.transferText}
             </div>
 
             <div className="booking-instructions__item">
-              <strong>
-                {t.photographyTitle}
-              </strong>{" "}
+              <strong>{t.photographyTitle}</strong>{" "}
               {t.photographyText}
             </div>
 
             <div className="booking-instructions__item">
-              <strong>
-                {t.prohibitedTitle}
-              </strong>{" "}
+              <strong>{t.prohibitedTitle}</strong>{" "}
               {t.prohibitedText}
             </div>
 
             <div className="booking-instructions__item">
-              <strong>
-                {t.groupTitle}
-              </strong>{" "}
+              <strong>{t.groupTitle}</strong>{" "}
               {t.groupText}
             </div>
 
@@ -1291,8 +1197,3 @@ export default function BookingPage() {
     </main>
   );
 }
-const BOOKING_LIMITS = {
-  museum: 30,
-  self: 30,
-  robot: 10,
-};

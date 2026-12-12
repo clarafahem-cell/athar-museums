@@ -1,4 +1,3 @@
-
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/TotalPaidCard.css";
 import { Ornament, Skyline } from "./PaymentIcons";

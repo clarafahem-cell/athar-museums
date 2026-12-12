@@ -36,10 +36,9 @@ export const getProfile = async () => {
   const response = await axiosClient.get("/api/auth/profile");
   return response.data;
 };
-
-// Logout
 export const logout = () => {
   localStorage.removeItem("token");
+  sessionStorage.removeItem("token"); // ده السطر الجديد
   localStorage.removeItem("athar_users");
   localStorage.removeItem("atharBooking");
   localStorage.removeItem("atharCompletedBooking");

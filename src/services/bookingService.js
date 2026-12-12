@@ -25,8 +25,8 @@ export const createBooking = async (bookingData) => {
 };
 
 // Get user's bookings
-export const getMyBookings = async () => {
-  const response = await axiosClient.get("/api/bookings");
+export const getMyBookings = async (params = {}) => {
+  const response = await axiosClient.get("/api/bookings", { params });
   return response.data;
 };
 

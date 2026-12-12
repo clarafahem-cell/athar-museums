@@ -628,3 +628,16 @@
     font-size: 15px;
   }
 }
+.home-card__image {
+  position: relative;
+  overflow: hidden;
+}
+
+.home-card__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}

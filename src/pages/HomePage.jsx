@@ -20,7 +20,7 @@ import { useLanguage } from "../context/LanguageContext";
 import axiosClient from "../api/axiosClient";
 import "../styles/HomePage.css";
 import heroBg from "../assets/images/home-bg.png";
-
+import MuseumImage from "../components/MuseumImage";
 const BASE = import.meta.env.BASE_URL;
 
 const translations = {
@@ -323,27 +323,28 @@ export default function HomePage() {
                 key={museum.id}
                 className="home-card home-card--museum"
               >
-                <div
-                  className="home-card__image"
-                  style={{
-                    backgroundImage: museum.image
-                      ? `url("${museum.image}")`
-                      : "none",
-                  }}
-                >
-                  <span className="home-card__tag">
-                    <MapPin size={10} fill="currentColor" />
-                    {museum.city}
-                  </span>
+                      
+<div className="home-card__image">
+  <MuseumImage
+    src={museum.image || museum.images?.[0]}
+    alt={museum.name || ""}
+    className="home-card__photo"
+  />
 
-                  <button
-                    type="button"
-                    className="home-card__heart"
-                    aria-label={content.save}
-                  >
-                    <Heart size={22} />
-                  </button>
-                </div>
+  <span className="home-card__tag">
+    <MapPin size={10} fill="currentColor" />
+    {museum.city}
+  </span>
+
+  <button
+    type="button"
+    className="home-card__heart"
+    aria-label={content.save}
+  >
+    <Heart size={22} />
+  </button>
+</div>
+
 
                 <h3>{museum.name}</h3>
 

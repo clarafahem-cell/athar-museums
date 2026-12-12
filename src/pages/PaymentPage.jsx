@@ -84,6 +84,7 @@ function PaymentPage() {
   const contactEmail =
     bookingData.contact?.email ||
     bookingData.email ||
+      bookingData.contact?.email ||
     "";
 
   const apiResponse = bookingData.apiResponse || {};
@@ -147,10 +148,10 @@ function PaymentPage() {
           />
 
           <TotalPaidCard
-            ticketPrice={bookingData.ticketPrice || 0}
-            serviceFee={bookingData.serviceFee || 0}
-            total={bookingData.total || 0}
-            currency={bookingData.currency || "EGP"}
+            ticketPrice={booking.ticketType?.price ?? bookingData.ticketPrice ?? 0}
+serviceFee={bookingData.serviceFee ?? 0}
+total={booking.totalPrice ?? bookingData.total ?? 0}
+currency={booking.currency || bookingData.currency || "EGP"}
           />
         </div>
       </main>

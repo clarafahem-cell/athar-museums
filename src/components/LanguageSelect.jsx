@@ -1,27 +1,18 @@
 import { useState, useRef, useEffect } from "react";
 import { Languages, ChevronDown } from "lucide-react";
-import { LANGUAGES } from "../data/bookingData";
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/LanguageSelect.css";
 
 const TRANSLATIONS = {
-  EN: {
-    placeholder: "Select a Language",
-  },
-  AR: {
-    placeholder: "اختر اللغة",
-  },
-  ES: {
-    placeholder: "Selecciona un idioma",
-  },
-  IT: {
-    placeholder: "Seleziona una lingua",
-  },
+  EN: { placeholder: "Select a Language" },
+  AR: { placeholder: "اختر اللغة" },
+  ES: { placeholder: "Selecciona un idioma" },
+  IT: { placeholder: "Seleziona una lingua" },
 };
 
-export default function LanguageSelect({ value, onChange }) {
+// options جاية من الباك إند (availability.languages)
+export default function LanguageSelect({ value, onChange, options = [] }) {
   const { language } = useLanguage();
-
   const t = TRANSLATIONS[language] || TRANSLATIONS.EN;
 
   const [open, setOpen] = useState(false);
@@ -47,21 +38,23 @@ export default function LanguageSelect({ value, onChange }) {
     };
   }, []);
 
-  const pick = (lang) => {
-    onChange(lang.id);
+  // بيقبل اللغة سواء كانت نص أو object
+  const items = options.map((item) =>
+    typeof item === "string"
+      ? { code: item, label: item }
+      : {
+          code: item.code || item.id,
+          label:
+            (language === "AR" && item.nameAr) || item.name || item.label,
+        }
+  );
+
+  const selected = items.find((item) => item.code === value);
+
+  const pick = (code) => {
+    onChange(code);
     setOpen(false);
   };
-
-  const getLanguageLabel = (lang) => {
-    if (language === "AR") return lang.labelAr;
-    if (language === "ES") return lang.labelEs;
-    if (language === "IT") return lang.labelIt;
-    return lang.label;
-  };
-
-  const selectedLanguage = LANGUAGES.find(
-    (lang) => lang.id === value
-  );
 
   return (
     <div className="lang-select" ref={wrapRef}>
@@ -69,14 +62,13 @@ export default function LanguageSelect({ value, onChange }) {
         type="button"
         className={`lang-select__field ${value ? "has-value" : ""}`}
         aria-expanded={open}
+        disabled={items.length === 0}
         onClick={() => setOpen((o) => !o)}
       >
         <Languages className="lang-select__icon" strokeWidth={1.8} />
 
         <span className="lang-select__text">
-          {selectedLanguage
-            ? getLanguageLabel(selectedLanguage)
-            : t.placeholder}
+          {selected ? selected.label : t.placeholder}
         </span>
 
         <ChevronDown
@@ -87,20 +79,20 @@ export default function LanguageSelect({ value, onChange }) {
 
       {open && (
         <ul className="lang-select__list" role="listbox">
-          {LANGUAGES.map((lang) => (
+          {items.map((item) => (
             <li
-              key={lang.id}
+              key={item.code}
               role="option"
-              aria-selected={value === lang.id}
+              aria-selected={value === item.code}
             >
               <button
                 type="button"
                 className={`lang-select__option ${
-                  value === lang.id ? "is-selected" : ""
+                  value === item.code ? "is-selected" : ""
                 }`}
-                onClick={() => pick(lang)}
+                onClick={() => pick(item.code)}
               >
-                {getLanguageLabel(lang)}
+                {item.label}
               </button>
             </li>
           ))}
