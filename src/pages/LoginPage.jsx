@@ -117,14 +117,15 @@ export default function LoginPage() {
       if (data.user) {
         storage.setItem("user", JSON.stringify(data.user));
       }
-
-      // Show loading screen after successful login.
-      await showLoader();
-
-      // Open the home page after the animation finishes.
-      window.location.assign(
-        `${import.meta.env.BASE_URL}?page=home`
-      );
+            // Navigate while the loader fully covers the screen.
+await showLoader({
+  onCovered: () => {
+    window.location.assign(
+      `${import.meta.env.BASE_URL}?page=home`
+    );
+  },
+});
+        
     } catch (err) {
       if (err.response) {
         setError("invalidCredentials");

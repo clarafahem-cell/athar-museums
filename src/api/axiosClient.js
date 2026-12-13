@@ -32,8 +32,7 @@ axiosClient.interceptors.response.use(
     if ((status === 401 || expired) && !isLogin) {
       localStorage.removeItem("token");
       sessionStorage.removeItem("token");
-      window.location.href = "/login"; // مسار صفحة الدخول عندك
-    }
+window.location.href = `${import.meta.env.BASE_URL}`;    }
 
     return Promise.reject(error);
   }
