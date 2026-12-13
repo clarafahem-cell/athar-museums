@@ -1,5 +1,5 @@
-
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import Navbar from "./Navbar";
 import { useLanguage } from "../context/LanguageContext";
 import "../styles/ContactDetails.css";
@@ -34,8 +34,7 @@ const TEXT = {
   EN: {
     contactDetails: "Contact Details",
     visitorContact: "Visitor Contact Information",
-    explanation:
-      "We’ll send your 4-digit verification code, booking confirmation, and QR tickets to these details.",
+    explanation: "We’ll send your 4-digit verification code, booking confirmation, and QR tickets to these details.",
     fullName: "Full Name",
     nameHint: "Name as it appears on ID / Passport",
     email: "Email Address",
@@ -49,8 +48,7 @@ const TEXT = {
     phoneError: "Enter a valid mobile number.",
     nationalityError: "Choose your nationality.",
     countriesError: "Could not load the countries list. Please try again.",
-    emailNote:
-      "Please ensure your email is accurate — an OTP verification code will be sent before checkout.",
+    emailNote: "Please ensure your email is accurate — an OTP verification code will be sent before checkout.",
     backTickets: "← Back to Tickets",
     sending: "Sending code…",
     verifyContinue: "Verify Email & Continue ›",
@@ -70,8 +68,7 @@ const TEXT = {
     foreign: "Foreign",
     expatriate: "Expatriate",
     otpTitle: "Enter Verification Code",
-    otpExplanation:
-      "We’ve sent a 4-digit verification code to your email:",
+    otpExplanation: "We’ve sent a 4-digit verification code to your email:",
     digit: "Digit",
     didNotReceive: "Didn’t receive OTP?",
     resendIn: "Resend in",
@@ -98,8 +95,7 @@ const TEXT = {
   AR: {
     contactDetails: "بيانات التواصل",
     visitorContact: "بيانات التواصل للزائر",
-    explanation:
-      "هنبعت رمز التحقق المكوّن من 4 أرقام وتأكيد الحجز وتذاكر QR على البيانات دي.",
+    explanation: "هنبعت رمز التحقق المكوّن من 4 أرقام وتأكيد الحجز وتذاكر QR على البيانات دي.",
     fullName: "الاسم بالكامل",
     nameHint: "كما هو مدوّن في بطاقة الهوية أو جواز السفر",
     email: "البريد الإلكتروني",
@@ -111,10 +107,9 @@ const TEXT = {
     nameError: "اكتبي الاسم بالكامل كما هو في بطاقة الهوية أو جواز السفر.",
     emailError: "أدخلي بريدًا إلكترونيًا صحيحًا.",
     phoneError: "أدخلي رقم هاتف صحيحًا.",
-    nationalityError: "اختاري الجنسية.",
+    nationalityError: "اختاري جنسيتك.",
     countriesError: "تعذّر تحميل قائمة الدول. حاولي مرة أخرى.",
-    emailNote:
-      "تأكدي من صحة بريدك الإلكتروني — سيتم إرسال رمز تحقق قبل إتمام الحجز.",
+    emailNote: "تأكدي من صحة بريدك الإلكتروني — سيتم إرسال رمز تحقق قبل إتمام الحجز.",
     backTickets: "العودة إلى التذاكر ←",
     sending: "جارٍ إرسال الرمز…",
     verifyContinue: "تحقق من البريد والمتابعة ›",
@@ -134,8 +129,7 @@ const TEXT = {
     foreign: "أجنبي",
     expatriate: "مقيم",
     otpTitle: "أدخلي رمز التحقق",
-    otpExplanation:
-      "بعتنالك رمز تحقق مكوّن من 4 أرقام على بريدك الإلكتروني:",
+    otpExplanation: "بعتنالك رمز تحقق مكوّن من 4 أرقام على بريدك الإلكتروني:",
     digit: "الخانة",
     didNotReceive: "موصلش رمز التحقق؟",
     resendIn: "إعادة الإرسال خلال",
@@ -162,8 +156,7 @@ const TEXT = {
   ES: {
     contactDetails: "Datos de contacto",
     visitorContact: "Información de contacto del visitante",
-    explanation:
-      "Enviaremos un código de verificación de 4 dígitos, la confirmación de la reserva y las entradas QR a estos datos.",
+    explanation: "Enviaremos un código de verificación de 4 dígitos, la confirmación de la reserva y las entradas QR a estos datos.",
     fullName: "Nombre completo",
     nameHint: "Tal como aparece en el documento de identidad o pasaporte",
     email: "Correo electrónico",
@@ -172,15 +165,12 @@ const TEXT = {
     nationality: "Nacionalidad",
     selectNationality: "Selecciona la nacionalidad",
     loadingCountries: "Cargando países...",
-    nameError:
-      "Introduce tu nombre completo tal como aparece en tu documento de identidad o pasaporte.",
+    nameError: "Introduce tu nombre completo tal como aparece en tu documento de identidad o pasaporte.",
     emailError: "Introduce una dirección de correo electrónico válida.",
     phoneError: "Introduce un número de móvil válido.",
     nationalityError: "Selecciona tu nacionalidad.",
-    countriesError:
-      "No se pudo cargar la lista de países. Inténtalo de nuevo.",
-    emailNote:
-      "Asegúrate de que tu correo electrónico sea correcto. Se enviará un código de verificación antes de completar la reserva.",
+    countriesError: "No se pudo cargar la lista de países. Inténtalo de nuevo.",
+    emailNote: "Asegúrate de que tu correo electrónico sea correcto. Se enviará un código de verificación antes de completar la reserva.",
     backTickets: "← Volver a las entradas",
     sending: "Enviando código…",
     verifyContinue: "Verificar correo y continuar ›",
@@ -200,14 +190,12 @@ const TEXT = {
     foreign: "Extranjero",
     expatriate: "Residente",
     otpTitle: "Introduce el código de verificación",
-    otpExplanation:
-      "Hemos enviado un código de verificación de 4 dígitos a tu correo electrónico:",
+    otpExplanation: "Hemos enviado un código de verificación de 4 dígitos a tu correo electrónico:",
     digit: "Dígito",
     didNotReceive: "¿No recibiste el código?",
     resendIn: "Reenviar en",
     resend: "Reenviar",
-    resendError:
-      "No se pudo reenviar el código. Inténtalo de nuevo.",
+    resendError: "No se pudo reenviar el código. Inténtalo de nuevo.",
     incorrectCode: "El código no es correcto. Inténtalo de nuevo.",
     cancel: "Cancelar",
     confirming: "Confirmando…",
@@ -229,8 +217,7 @@ const TEXT = {
   IT: {
     contactDetails: "Dati di contatto",
     visitorContact: "Informazioni di contatto del visitatore",
-    explanation:
-      "Invieremo un codice di verifica a 4 cifre, la conferma della prenotazione e i biglietti QR a questi recapiti.",
+    explanation: "Invieremo un codice di verifica a 4 cifre, la conferma della prenotazione e i biglietti QR a questi recapiti.",
     fullName: "Nome completo",
     nameHint: "Come riportato sulla carta d'identità o sul passaporto",
     email: "Indirizzo email",
@@ -239,15 +226,12 @@ const TEXT = {
     nationality: "Nazionalità",
     selectNationality: "Seleziona la nazionalità",
     loadingCountries: "Caricamento dei paesi...",
-    nameError:
-      "Inserisci il nome completo come riportato sulla carta d'identità o sul passaporto.",
+    nameError: "Inserisci il nome completo come riportato sulla carta d'identità o sul passaporto.",
     emailError: "Inserisci un indirizzo email valido.",
     phoneError: "Inserisci un numero di cellulare valido.",
     nationalityError: "Seleziona la tua nazionalità.",
-    countriesError:
-      "Impossibile caricare l'elenco dei paesi. Riprova.",
-    emailNote:
-      "Assicurati che il tuo indirizzo email sia corretto. Prima di completare la prenotazione verrà inviato un codice di verifica.",
+    countriesError: "Impossibile caricare l'elenco dei paesi. Riprova.",
+    emailNote: "Assicurati che il tuo indirizzo email sia corretto. Prima di completare la prenotazione verrà inviato un codice di verifica.",
     backTickets: "← Torna ai biglietti",
     sending: "Invio del codice…",
     verifyContinue: "Verifica email e continua ›",
@@ -267,14 +251,12 @@ const TEXT = {
     foreign: "Straniero",
     expatriate: "Residente",
     otpTitle: "Inserisci il codice di verifica",
-    otpExplanation:
-      "Abbiamo inviato un codice di verifica a 4 cifre al tuo indirizzo email:",
+    otpExplanation: "Abbiamo inviato un codice di verifica a 4 cifre al tuo indirizzo email:",
     digit: "Cifra",
     didNotReceive: "Non hai ricevuto il codice?",
     resendIn: "Invia di nuovo tra",
     resend: "Invia di nuovo",
-    resendError:
-      "Impossibile inviare nuovamente il codice. Riprova.",
+    resendError: "Impossibile inviare nuovamente il codice. Riprova.",
     incorrectCode: "Il codice non è corretto. Riprova.",
     cancel: "Annulla",
     confirming: "Conferma in corso…",
@@ -535,8 +517,7 @@ function translateSummaryValue(value, language) {
     AR: {
       "Grand Egyptian Museum": "المتحف المصري الكبير",
       "The Egyptian Museum": "المتحف المصري",
-      "National Museum of Egyptian Civilization":
-        "المتحف القومي للحضارة المصرية",
+      "National Museum of Egyptian Civilization": "المتحف القومي للحضارة المصرية",
       "Luxor Museum": "متحف الأقصر",
       "Museum of Islamic Art": "متحف الفن الإسلامي",
       "Nubian Museum": "متحف النوبة",
@@ -554,8 +535,7 @@ function translateSummaryValue(value, language) {
     ES: {
       "Grand Egyptian Museum": "Gran Museo Egipcio",
       "The Egyptian Museum": "Museo Egipcio",
-      "National Museum of Egyptian Civilization":
-        "Museo Nacional de la Civilización Egipcia",
+      "National Museum of Egyptian Civilization": "Museo Nacional de la Civilización Egipcia",
       "Luxor Museum": "Museo de Luxor",
       "Museum of Islamic Art": "Museo de Arte Islámico",
       "Nubian Museum": "Museo Nubio",
@@ -573,10 +553,9 @@ function translateSummaryValue(value, language) {
     IT: {
       "Grand Egyptian Museum": "Grande Museo Egizio",
       "The Egyptian Museum": "Museo Egizio",
-      "National Museum of Egyptian Civilization":
-        "Museo Nazionale della Civiltà Egizia",
-      "Luxor Museum": "Museo di Luxor",
-      "Museum of Islamic Art": "Museo di Arte Islamica",
+      "National Museum of Egyptian Civilization": "Museo Nazionale della Civiltà Egizia",
+      "Luxor Museum": "Museo di Arte Egizia",
+      "Museum of Islamic Art": "Museo di Arte Islamico",
       "Nubian Museum": "Museo Nubiano",
       "Admission Ticket": "Biglietto d'ingresso",
       "Museum Ticket": "Biglietto del museo",
@@ -627,10 +606,7 @@ function translateSummaryValue(value, language) {
   if (!words) return result;
 
   Object.entries(words).forEach(([source, translated]) => {
-    result = result.replace(
-      new RegExp(`\\b${source}\\b`, "g"),
-      translated
-    );
+    result = result.replace(new RegExp(`\\b${source}\\b`, "g"), translated);
   });
 
   return result;
@@ -672,7 +648,6 @@ export default function ContactDetails({
   const [apiError, setApiError] = useState("");
   const [otpOpen, setOtpOpen] = useState(false);
 
-  // Load countries from the Backend.
   useEffect(() => {
     let active = true;
 
@@ -692,47 +667,32 @@ export default function ContactDetails({
 
         setCountries(list);
 
-        // Match the saved nationality and phone country with API data.
         setForm((previous) => {
           const savedNationality = previous.nationality?.trim().toLowerCase();
 
           const matchedNationality = list.find((country) =>
             [country.name, country.code, country.label].some(
-              (value) =>
-                value?.trim().toLowerCase() === savedNationality
+              (value) => value?.trim().toLowerCase() === savedNationality
             )
           );
 
           const savedPhoneCode = previous.phoneCode;
 
           const matchedPhoneCountry =
-            list.find(
-              (country) =>
-                country.code === previous.phoneCountryCode
-            ) ||
-            list.find(
-              (country) =>
-                country.dialCode &&
-                country.dialCode === savedPhoneCode
-            ) ||
+            list.find((country) => country.code === previous.phoneCountryCode) ||
+            list.find((country) => country.dialCode && country.dialCode === savedPhoneCode) ||
             list.find((country) => country.code === "EG");
 
           return {
             ...previous,
-            nationality: matchedNationality
-              ? matchedNationality.name
-              : "",
+            nationality: matchedNationality ? matchedNationality.name : "",
             phoneCountryCode: matchedPhoneCountry?.code || "",
-            phoneCode:
-              matchedPhoneCountry?.dialCode || previous.phoneCode,
+            phoneCode: matchedPhoneCountry?.dialCode || previous.phoneCode,
           };
         });
       } catch (err) {
         if (!active) return;
-
-        setCountriesError(
-          apiMessage(err, t("countriesError"))
-        );
+        setCountriesError(apiMessage(err, t("countriesError")));
       } finally {
         if (active) setCountriesLoading(false);
       }
@@ -759,10 +719,7 @@ export default function ContactDetails({
   };
 
   const changePhoneCountry = (countryCode) => {
-    const selectedCountry = countries.find(
-      (country) => country.code === countryCode
-    );
-
+    const selectedCountry = countries.find((country) => country.code === countryCode);
     if (!selectedCountry) return;
 
     const next = {
@@ -788,18 +745,12 @@ export default function ContactDetails({
       nationality: true,
     });
 
-    if (countriesLoading || countriesError || countries.length === 0) {
-      return;
-    }
-
+    if (countriesLoading || countriesError || countries.length === 0) return;
     if (Object.keys(errors).length) return;
 
     setApiError("");
 
-    if (
-      booking.verifiedEmail &&
-      booking.verifiedEmail === form.email.trim()
-    ) {
+    if (booking.verifiedEmail && booking.verifiedEmail === form.email.trim()) {
       onNext?.();
       return;
     }
@@ -810,9 +761,7 @@ export default function ContactDetails({
       await sendOtp(form.email.trim());
       setOtpOpen(true);
     } catch (err) {
-      setApiError(
-        apiMessage(err, t("sendError"))
-      );
+      setApiError(apiMessage(err, t("sendError")));
     } finally {
       setSending(false);
     }
@@ -825,10 +774,7 @@ export default function ContactDetails({
   };
 
   return (
-    <div
-      className={`cd-page ${isArabic ? "rtl" : ""}`}
-      dir={isArabic ? "rtl" : "ltr"}
-    >
+    <div className={`cd-page ${isArabic ? "rtl" : ""}`} dir={isArabic ? "rtl" : "ltr"}>
       <Navbar variant="booking" />
 
       <div className="cd-content">
@@ -837,7 +783,6 @@ export default function ContactDetails({
         <main className="cd-layout">
           <section className="cd-card cd-form">
             <h2>{t("visitorContact")}</h2>
-
             <p className="cd-muted">{t("explanation")}</p>
 
             <div className="cd-field">
@@ -846,11 +791,7 @@ export default function ContactDetails({
                 <span className="cd-hint">{t("nameHint")}</span>
               </div>
 
-              <div
-                className={`cd-input ${
-                  showError("fullName") ? "has-error" : ""
-                }`}
-              >
+              <div className={`cd-input ${showError("fullName") ? "has-error" : ""}`}>
                 <Icon name="user" />
                 <input
                   id="fullName"
@@ -864,9 +805,7 @@ export default function ContactDetails({
               </div>
 
               {showError("fullName") && (
-                <p className="cd-error" role="alert">
-                  {errors.fullName}
-                </p>
+                <p className="cd-error" role="alert">{errors.fullName}</p>
               )}
             </div>
 
@@ -876,11 +815,7 @@ export default function ContactDetails({
                   <label htmlFor="email">{t("email")}</label>
                 </div>
 
-                <div
-                  className={`cd-input ${
-                    showError("email") ? "has-error" : ""
-                  }`}
-                >
+                <div className={`cd-input ${showError("email") ? "has-error" : ""}`}>
                   <Icon name="mail" />
                   <input
                     id="email"
@@ -894,9 +829,7 @@ export default function ContactDetails({
                 </div>
 
                 {showError("email") && (
-                  <p className="cd-error" role="alert">
-                    {errors.email}
-                  </p>
+                  <p className="cd-error" role="alert">{errors.email}</p>
                 )}
               </div>
 
@@ -905,32 +838,18 @@ export default function ContactDetails({
                   <label htmlFor="phone">{t("mobile")}</label>
                 </div>
 
-                <div
-                  className={`cd-input ${
-                    showError("phone") ? "has-error" : ""
-                  }`}
-                >
+                <div className={`cd-input ${showError("phone") ? "has-error" : ""}`}>
                   <Icon name="phone" />
 
                   <div className="cd-dial">
                     <select
                       aria-label={t("countryCode")}
                       value={form.phoneCountryCode}
-                      onChange={(e) =>
-                        changePhoneCountry(e.target.value)
-                      }
-                      disabled={
-                        countriesLoading ||
-                        !!countriesError ||
-                        countries.length === 0
-                      }
+                      onChange={(e) => changePhoneCountry(e.target.value)}
+                      disabled={countriesLoading || !!countriesError || countries.length === 0}
                     >
                       {countries.map((country) => (
-                        <option
-                          key={country.code}
-                          value={country.code}
-                          disabled={!country.dialCode}
-                        >
+                        <option key={country.code} value={country.code} disabled={!country.dialCode}>
                           {country.code} {country.dialCode || ""}
                         </option>
                       ))}
@@ -946,21 +865,14 @@ export default function ContactDetails({
                     inputMode="numeric"
                     autoComplete="tel-national"
                     value={form.phone}
-                    onChange={(e) =>
-                      change(
-                        "phone",
-                        e.target.value.replace(/[^\d\s]/g, "")
-                      )
-                    }
+                    onChange={(e) => change("phone", e.target.value.replace(/[^\d\s]/g, ""))}
                     onBlur={() => blur("phone")}
                     aria-invalid={!!showError("phone")}
                   />
                 </div>
 
                 {showError("phone") && (
-                  <p className="cd-error" role="alert">
-                    {errors.phone}
-                  </p>
+                  <p className="cd-error" role="alert">{errors.phone}</p>
                 )}
               </div>
             </div>
@@ -970,38 +882,23 @@ export default function ContactDetails({
                 <label htmlFor="nationality">{t("nationality")}</label>
               </div>
 
-              <div
-                className={`cd-input cd-select ${
-                  showError("nationality") ? "has-error" : ""
-                }`}
-              >
+              <div className={`cd-input cd-select ${showError("nationality") ? "has-error" : ""}`}>
                 <Icon name="globe" />
 
                 <select
                   id="nationality"
                   value={form.nationality}
-                  onChange={(e) =>
-                    change("nationality", e.target.value)
-                  }
+                  onChange={(e) => change("nationality", e.target.value)}
                   onBlur={() => blur("nationality")}
                   aria-invalid={!!showError("nationality")}
-                  disabled={
-                    countriesLoading ||
-                    !!countriesError ||
-                    countries.length === 0
-                  }
+                  disabled={countriesLoading || !!countriesError || countries.length === 0}
                 >
                   <option value="" disabled>
-                    {countriesLoading
-                      ? t("loadingCountries")
-                      : t("selectNationality")}
+                    {countriesLoading ? t("loadingCountries") : t("selectNationality")}
                   </option>
 
                   {countries.map((country) => (
-                    <option
-                      key={country.code}
-                      value={country.name}
-                    >
+                    <option key={country.code} value={country.name}>
                       {country.label}
                     </option>
                   ))}
@@ -1011,15 +908,11 @@ export default function ContactDetails({
               </div>
 
               {showError("nationality") && (
-                <p className="cd-error" role="alert">
-                  {errors.nationality}
-                </p>
+                <p className="cd-error" role="alert">{errors.nationality}</p>
               )}
 
               {countriesError && (
-                <p className="cd-error" role="alert">
-                  {countriesError}
-                </p>
+                <p className="cd-error" role="alert">{countriesError}</p>
               )}
             </div>
 
@@ -1029,17 +922,11 @@ export default function ContactDetails({
             </div>
 
             {apiError && (
-              <p className="cd-error cd-api-error" role="alert">
-                {apiError}
-              </p>
+              <p className="cd-error cd-api-error" role="alert">{apiError}</p>
             )}
 
             <div className="cd-actions">
-              <button
-                type="button"
-                className="cd-btn ghost"
-                onClick={onBack}
-              >
+              <button type="button" className="cd-btn ghost" onClick={onBack}>
                 {t("backTickets")}
               </button>
 
@@ -1047,12 +934,7 @@ export default function ContactDetails({
                 type="button"
                 className="cd-btn primary"
                 onClick={handleVerify}
-                disabled={
-                  sending ||
-                  countriesLoading ||
-                  !!countriesError ||
-                  countries.length === 0
-                }
+                disabled={sending || countriesLoading || !!countriesError || countries.length === 0}
               >
                 {sending ? t("sending") : t("verifyContinue")}
               </button>
@@ -1062,54 +944,21 @@ export default function ContactDetails({
           <aside className="cd-card cd-summary">
             <div className="cd-summary-head">
               <h2>{t("bookingSummary")}</h2>
-
-              <button
-                type="button"
-                className="cd-link"
-                onClick={onEditBooking || onBack}
-              >
+              <button type="button" className="cd-link" onClick={onEditBooking || onBack}>
                 {t("edit")}
               </button>
             </div>
 
             <dl>
-              <SummaryRow
-                icon="museum"
-                label={t("museum")}
-                value={translateSummaryValue(booking.museum, language)}
-              />
-              <SummaryRow
-                icon="ticket"
-                label={t("ticketType")}
-                value={translateSummaryValue(
-                  booking.ticketType,
-                  language
-                )}
-              />
-              <SummaryRow
-                icon="calendar"
-                label={t("date")}
-                value={booking.date}
-              />
-              <SummaryRow
-                icon="clock"
-                label={t("entryTime")}
-                value={booking.entryTime}
-              />
-              <SummaryRow
-                icon="users"
-                label={t("visitors")}
-                value={translateSummaryValue(
-                  booking.visitors,
-                  language
-                )}
-              />
+              <SummaryRow icon="museum" label={t("museum")} value={translateSummaryValue(booking.museum, language)} />
+              <SummaryRow icon="ticket" label={t("ticketType")} value={translateSummaryValue(booking.ticketType, language)} />
+              <SummaryRow icon="calendar" label={t("date")} value={booking.date} />
+              <SummaryRow icon="clock" label={t("entryTime")} value={booking.entryTime} />
+              <SummaryRow icon="users" label={t("visitors")} value={translateSummaryValue(booking.visitors, language)} />
             </dl>
 
             <div className="cd-total">
-              <span>
-                {translateSummaryValue(booking.totalLabel, language)}
-              </span>
+              <span>{translateSummaryValue(booking.totalLabel, language)}</span>
               <strong>{booking.total}</strong>
             </div>
           </aside>
@@ -1148,14 +997,60 @@ function OtpModal({ email, onClose, onVerified }) {
   const isArabic = language === "AR";
   const t = (key) => getText(language, key);
 
-  const [digits, setDigits] = useState(
-    Array(OTP_LENGTH).fill("")
-  );
+  const [digits, setDigits] = useState(Array(OTP_LENGTH).fill(""));
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const [seconds, setSeconds] = useState(RESEND_SECONDS);
 
   const inputs = useRef([]);
+
+  // Freeze the page behind the modal and restore its original position on close.
+  useEffect(() => {
+    const scrollY = window.scrollY;
+    const body = document.body;
+    const html = document.documentElement;
+
+    const previousBodyStyles = {
+      position: body.style.position,
+      top: body.style.top,
+      left: body.style.left,
+      right: body.style.right,
+      width: body.style.width,
+      overflow: body.style.overflow,
+    };
+
+    const previousHtmlOverflow = html.style.overflow;
+
+    body.style.position = "fixed";
+    body.style.top = `-${scrollY}px`;
+    body.style.left = "0";
+    body.style.right = "0";
+    body.style.width = "100%";
+    body.style.overflow = "hidden";
+    html.style.overflow = "hidden";
+
+    const preventScroll = (event) => {
+      event.preventDefault();
+    };
+
+    document.addEventListener("touchmove", preventScroll, { passive: false });
+    document.addEventListener("wheel", preventScroll, { passive: false });
+
+    return () => {
+      document.removeEventListener("touchmove", preventScroll);
+      document.removeEventListener("wheel", preventScroll);
+
+      body.style.position = previousBodyStyles.position;
+      body.style.top = previousBodyStyles.top;
+      body.style.left = previousBodyStyles.left;
+      body.style.right = previousBodyStyles.right;
+      body.style.width = previousBodyStyles.width;
+      body.style.overflow = previousBodyStyles.overflow;
+
+      html.style.overflow = previousHtmlOverflow;
+      window.scrollTo(0, scrollY);
+    };
+  }, []);
 
   useEffect(() => {
     inputs.current[0]?.focus();
@@ -1164,23 +1059,18 @@ function OtpModal({ email, onClose, onVerified }) {
   useEffect(() => {
     if (seconds <= 0) return undefined;
 
-    const timer = setTimeout(
-      () => setSeconds((previous) => previous - 1),
-      1000
-    );
-
+    const timer = setTimeout(() => setSeconds((previous) => previous - 1), 1000);
     return () => clearTimeout(timer);
   }, [seconds]);
 
   useEffect(() => {
     const onKey = (e) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && !loading) onClose();
     };
 
     window.addEventListener("keydown", onKey);
-
     return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  }, [onClose, loading]);
 
   const reset = () => {
     setDigits(Array(OTP_LENGTH).fill(""));
@@ -1197,9 +1087,7 @@ function OtpModal({ email, onClose, onVerified }) {
       await verifyOtp(email, code);
       onVerified();
     } catch (err) {
-      setError(
-        apiMessage(err, t("incorrectCode"))
-      );
+      setError(apiMessage(err, t("incorrectCode")));
       reset();
     } finally {
       setLoading(false);
@@ -1228,11 +1116,7 @@ function OtpModal({ email, onClose, onVerified }) {
   };
 
   const handleKeyDown = (index, e) => {
-    if (
-      e.key === "Backspace" &&
-      !digits[index] &&
-      index > 0
-    ) {
+    if (e.key === "Backspace" && !digits[index] && index > 0) {
       inputs.current[index - 1]?.focus();
     }
 
@@ -1240,10 +1124,7 @@ function OtpModal({ email, onClose, onVerified }) {
       inputs.current[index - 1]?.focus();
     }
 
-    if (
-      e.key === "ArrowRight" &&
-      index < OTP_LENGTH - 1
-    ) {
+    if (e.key === "ArrowRight" && index < OTP_LENGTH - 1) {
       inputs.current[index + 1]?.focus();
     }
   };
@@ -1251,11 +1132,7 @@ function OtpModal({ email, onClose, onVerified }) {
   const handlePaste = (e) => {
     e.preventDefault();
 
-    const pasted = e.clipboardData
-      .getData("text")
-      .replace(/\D/g, "")
-      .slice(0, OTP_LENGTH);
-
+    const pasted = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, OTP_LENGTH);
     if (!pasted) return;
 
     const next = Array(OTP_LENGTH).fill("");
@@ -1264,10 +1141,7 @@ function OtpModal({ email, onClose, onVerified }) {
       next[index] = digit;
     });
 
-    inputs.current[
-      Math.min(pasted.length, OTP_LENGTH - 1)
-    ]?.focus();
-
+    inputs.current[Math.min(pasted.length, OTP_LENGTH - 1)]?.focus();
     fill(next);
   };
 
@@ -1281,19 +1155,19 @@ function OtpModal({ email, onClose, onVerified }) {
       setSeconds(RESEND_SECONDS);
       reset();
     } catch (err) {
-      setError(
-        apiMessage(err, t("resendError"))
-      );
+      setError(apiMessage(err, t("resendError")));
     }
   };
 
-  return (
+  return createPortal(
     <div
       className={`cd-overlay ${isArabic ? "rtl" : ""}`}
       dir={isArabic ? "rtl" : "ltr"}
-      onMouseDown={(e) =>
-        e.target === e.currentTarget && onClose()
-      }
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget && !loading) {
+          onClose();
+        }
+      }}
     >
       <div
         className="cd-modal"
@@ -1304,8 +1178,9 @@ function OtpModal({ email, onClose, onVerified }) {
         <button
           type="button"
           className="cd-modal-x"
-          onClick={onClose}
+          onClick={() => !loading && onClose()}
           aria-label={t("close")}
+          disabled={loading}
         >
           <Icon name="x" size={14} />
         </button>
@@ -1330,18 +1205,12 @@ function OtpModal({ email, onClose, onVerified }) {
               }}
               type="text"
               inputMode="numeric"
-              autoComplete={
-                index === 0 ? "one-time-code" : "off"
-              }
+              autoComplete={index === 0 ? "one-time-code" : "off"}
               maxLength={1}
               value={digit}
               disabled={loading}
-              onChange={(e) =>
-                handleChange(index, e.target.value)
-              }
-              onKeyDown={(e) =>
-                handleKeyDown(index, e)
-              }
+              onChange={(e) => handleChange(index, e.target.value)}
+              onKeyDown={(e) => handleKeyDown(index, e)}
               onFocus={(e) => e.target.select()}
               className={error ? "has-error" : ""}
               aria-label={`${t("digit")} ${index + 1}`}
@@ -1359,15 +1228,10 @@ function OtpModal({ email, onClose, onVerified }) {
           {t("didNotReceive")}{" "}
           {seconds > 0 ? (
             <strong>
-              {t("resendIn")} 00:
-              {String(seconds).padStart(2, "0")}
+              {t("resendIn")} 00:{String(seconds).padStart(2, "0")}
             </strong>
           ) : (
-            <button
-              type="button"
-              className="cd-link"
-              onClick={handleResend}
-            >
+            <button type="button" className="cd-link" onClick={handleResend} disabled={loading}>
               {t("resend")}
             </button>
           )}
@@ -1377,7 +1241,8 @@ function OtpModal({ email, onClose, onVerified }) {
           <button
             type="button"
             className="cd-btn ghost"
-            onClick={onClose}
+            onClick={() => !loading && onClose()}
+            disabled={loading}
           >
             {t("cancel")}
           </button>
@@ -1385,15 +1250,14 @@ function OtpModal({ email, onClose, onVerified }) {
           <button
             type="button"
             className="cd-btn primary"
-            disabled={
-              loading || digits.some((digit) => !digit)
-            }
+            disabled={loading || digits.some((digit) => !digit)}
             onClick={() => submit(digits.join(""))}
           >
             {loading ? t("confirming") : t("confirmContinue")}
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }
