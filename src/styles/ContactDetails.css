@@ -760,18 +760,18 @@
     font-size: 13px;
   }
 }
-
-/* Lock background only while OTP is open */
+/* Lock background while OTP is open */
 html:has(.cd-overlay),
 body:has(.cd-overlay) {
   overflow: hidden !important;
-  overscroll-behavior: none;
+  overscroll-behavior: none !important;
+  touch-action: none !important;
 }
 
-.cd-overlay {
-  touch-action: none;
-}
-
+/* Prevent scrolling on OTP overlay and modal */
+.cd-overlay,
 .cd-modal {
-  touch-action: pan-x pan-y;
+  touch-action: none !important;
+  overscroll-behavior: none !important;
+  overflow: hidden !important;
 }
