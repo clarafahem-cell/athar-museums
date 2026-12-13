@@ -1,3 +1,4 @@
+
 .cd-page {
   --bg: #f7f1e7;
   --card: #fff;
@@ -10,10 +11,13 @@
   --muted: #7d7667;
   --danger: #b3342b;
 
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  overflow-x: hidden;
+  overflow-x: clip;
   background: var(--bg);
   color: var(--navy);
   font-family: "Poppins", "Segoe UI", system-ui, sans-serif;
@@ -24,6 +28,7 @@
 .cd-page *::before,
 .cd-page *::after {
   box-sizing: border-box;
+  min-width: 0;
 }
 
 .cd-page h1,
@@ -39,6 +44,8 @@
 
 .cd-content {
   flex: 1;
+  width: 100%;
+  min-width: 0;
   padding: 16px 24px 30px;
 }
 
@@ -54,6 +61,7 @@
 .cd-layout {
   width: 100%;
   max-width: 1180px;
+  min-width: 0;
   margin: 0 auto;
   display: grid;
   grid-template-columns: minmax(0, 2.25fr) minmax(0, 1fr);
@@ -63,6 +71,7 @@
 
 .cd-card {
   min-width: 0;
+  width: 100%;
   background: var(--card);
   border-radius: 24px;
   padding: 24px 28px;
@@ -89,7 +98,7 @@
 
 .cd-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 20px;
   min-width: 0;
 }
@@ -139,6 +148,7 @@
 .cd-input select {
   flex: 1;
   min-width: 0;
+  width: 0;
   border: 0;
   outline: 0;
   background: transparent;
@@ -173,6 +183,7 @@
   position: relative;
   display: flex;
   align-items: center;
+  flex: 0 0 auto;
   gap: 4px;
 }
 
@@ -190,6 +201,7 @@
 }
 
 .cd-divider {
+  flex: 0 0 1px;
   width: 1px;
   height: 22px;
   background: var(--field-border);
@@ -385,6 +397,7 @@
   background: rgba(140, 156, 184, 0.5);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
+  overscroll-behavior: none;
 }
 
 .cd-modal {
@@ -456,7 +469,6 @@
   word-break: break-all;
 }
 
-/* خانات الأرقام: حجمها الأصلي */
 .cd-otp {
   display: flex;
   justify-content: center;
@@ -601,7 +613,8 @@
   .cd-page {
     height: auto;
     min-height: 100vh;
-    overflow: visible;
+    min-height: 100dvh;
+    overflow-x: clip;
   }
 
   .cd-content {
@@ -610,7 +623,7 @@
 
   .cd-layout {
     max-width: 650px;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .cd-summary {
@@ -621,8 +634,18 @@
 /* MOBILE */
 
 @media (max-width: 720px) {
+  .cd-page {
+    width: 100%;
+    max-width: 100vw;
+    overflow-x: clip;
+    overscroll-behavior-x: none;
+  }
+
   .cd-content {
+    width: 100%;
+    max-width: 100%;
     padding: 16px 14px 36px;
+    overflow-x: clip;
   }
 
   .cd-title {
@@ -630,13 +653,20 @@
     margin-bottom: 14px;
   }
 
+  .cd-layout {
+    width: 100%;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
   .cd-card {
+    width: 100%;
     padding: 20px 16px;
     border-radius: 20px;
   }
 
   .cd-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0;
   }
 
@@ -653,7 +683,12 @@
     width: 100%;
   }
 
-  /* Keep the OTP dialog centered and fully visible on every phone. */
+  .cd-input input,
+  .cd-input select,
+  .cd-dial select {
+    font-size: 16px !important;
+  }
+
   .cd-overlay {
     position: fixed;
     inset: 0;
@@ -726,16 +761,7 @@
   }
 }
 
-/* FIX: Prevent automatic zoom when focusing form fields on mobile */
-@media (max-width: 720px) {
-  .cd-input input,
-  .cd-input select,
-  .cd-dial select {
-    font-size: 16px !important;
-  }
-}
-
-/* Lock the background page while OTP modal is open */
+/* Lock background only while OTP is open */
 html:has(.cd-overlay),
 body:has(.cd-overlay) {
   overflow: hidden !important;
@@ -743,12 +769,6 @@ body:has(.cd-overlay) {
 }
 
 .cd-overlay {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100dvh;
-  overflow: hidden;
-  overscroll-behavior: none;
   touch-action: none;
 }
 
