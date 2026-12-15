@@ -4,28 +4,28 @@ import { Ornament, Skyline } from "./PaymentIcons";
 
 const TEXT = {
   EN: {
-    title: "Total Paid",
+    title: "Due at Museum",
     ticketPrice: "Ticket Price",
     serviceFee: "Service Fee (3%)",
     total: "Total",
   },
 
   AR: {
-    title: "إجمالي المدفوعات",
+    title: "المبلغ المستحق في المتحف",
     ticketPrice: "سعر التذاكر",
     serviceFee: "رسوم الخدمة (3%)",
     total: "الإجمالي",
   },
 
   ES: {
-    title: "Total pagado",
+    title: "A pagar en el museo",
     ticketPrice: "Precio de las entradas",
     serviceFee: "Tarifa de servicio (3%)",
     total: "Total",
   },
 
   IT: {
-    title: "Totale pagato",
+    title: "Da pagare al museo",
     ticketPrice: "Prezzo dei biglietti",
     serviceFee: "Commissione di servizio (3%)",
     total: "Totale",
