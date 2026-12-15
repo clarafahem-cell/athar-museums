@@ -1,5 +1,6 @@
-
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import axiosClient from "./api/axiosClient";
+import { preloadMuseumImages } from "./components/MuseumImage";
 import LoginPage from "./pages/LoginPage";
 import HomePage from "./pages/HomePage";
 import SignupPage from "./pages/SignupPage";
@@ -156,6 +157,17 @@ function AppContent() {
 }
 
 function App() {
+  // تحميل صور المتاحف أول ما الموقع يفتح، قبل ما المستخدم يوصل لصفحة Museums
+  useEffect(() => {
+    axiosClient
+      .get("/api/museums")
+      .then((response) => {
+        const list = response.data?.museums || [];
+        preloadMuseumImages(list.map((m) => m.images?.[0]));
+      })
+      .catch(() => {});
+  }, []);
+
   return (
     <LanguageProvider>
       <LoaderProvider>

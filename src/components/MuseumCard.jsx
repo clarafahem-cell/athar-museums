@@ -34,8 +34,7 @@ function MuseumCard({ museum }) {
   const t = translations[language] || translations.EN;
 
   // صفحة التفاصيل متاحة حاليًا للمتحف المصري الكبير فقط
-  const hasDetailsPage = Number(museum.id) === 1;
-
+const hasDetailsPage = [1, 2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20].includes(Number(museum.id));
   const detailsHref = hasDetailsPage
     ? `${BASE}?page=museum-details&id=${museum.id}`
     : null;

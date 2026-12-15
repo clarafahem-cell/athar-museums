@@ -19,7 +19,6 @@ export default function TicketSelector({
   visitorTypes = [],
 }) {
   const { language } = useLanguage();
-  const isArabic = language === "AR";
 
   const translations = {
     EN: {
@@ -28,42 +27,65 @@ export default function TicketSelector({
       discounts: "View Discounts & Free Admission",
       remove: (label) => `Remove one ${label}`,
       add: (label) => `Add one ${label}`,
+      nationalities: {
+        egyptian: "Egyptian",
+        foreigner: "Other Nationality",
+        expatriate: "Expatriate",
+      },
       visitors: {
         adult: "Adult",
         child: "Child",
         student: "Student",
       },
     },
+
     AR: {
       selectTicket: "اختر التذاكر",
       nationality: "الجنسية",
       discounts: "عرض الخصومات والدخول المجاني",
       remove: (label) => `إزالة تذكرة ${label}`,
       add: (label) => `إضافة تذكرة ${label}`,
+      nationalities: {
+        egyptian: "مصري",
+        foreigner: "جنسيات أخرى",
+        expatriate: "مغترب",
+      },
       visitors: {
         adult: "بالغ",
         child: "طفل",
         student: "طالب",
       },
     },
+
     ES: {
       selectTicket: "Selecciona las entradas",
       nationality: "Nacionalidad",
       discounts: "Ver descuentos y entrada gratuita",
       remove: (label) => `Eliminar una entrada de ${label}`,
       add: (label) => `Añadir una entrada de ${label}`,
+      nationalities: {
+        egyptian: "Egipcio",
+        foreigner: "Otra nacionalidad",
+        expatriate: "Residente en el extranjero",
+      },
       visitors: {
         adult: "Adulto",
         child: "Niño",
         student: "Estudiante",
       },
     },
+
     IT: {
       selectTicket: "Seleziona i biglietti",
       nationality: "Nazionalità",
       discounts: "Visualizza sconti e ingresso gratuito",
       remove: (label) => `Rimuovi un biglietto ${label}`,
       add: (label) => `Aggiungi un biglietto ${label}`,
+      nationalities: {
+        egyptian: "Egiziano",
+        foreigner: "Altra nazionalità",
+        expatriate: "Espatriato",
+      },
       visitors: {
         adult: "Adulto",
         child: "Bambino",
@@ -93,12 +115,15 @@ export default function TicketSelector({
         >
           {nationalities.map((item) => {
             const apiCode = item.code || item.id;
+
             const nationalityId =
               apiCode === "foreigner" ? "other" : apiCode;
 
-            const label = isArabic
-              ? item.nameAr || item.name
-              : item.name || item.label;
+            const label =
+              t.nationalities[apiCode] ||
+              (language === "AR"
+                ? item.nameAr || item.name || item.label
+                : item.name || item.label);
 
             return (
               <button
