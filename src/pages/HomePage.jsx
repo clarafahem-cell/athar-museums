@@ -242,25 +242,7 @@ export default function HomePage() {
             {content.heroDescription}
           </p>
 
-          <div className="home-actions">
-            <button
-              className="home-primary-button"
-              type="button"
-              disabled
-            >
-              {content.meetAthar}
-              <ArrowRight size={19} />
-            </button>
-
-            <button
-              className="home-secondary-button"
-              type="button"
-              disabled
-            >
-              <Play size={13} fill="currentColor" />
-              {content.virtualTour}
-            </button>
-          </div>
+          
         </div>
       </main>
 
@@ -350,28 +332,13 @@ export default function HomePage() {
 
                 <p>{museum.category || ""}</p>
 
-                {Number(museum.id) === 1 ? (
-                  <a
-                    href={`${BASE}?page=museum-details&id=${museum.id}`}
-                    className="home-card__link"
-                  >
-                    {content.viewDetails}
-                    <ArrowRight size={14} />
-                  </a>
-                ) : (
-                  <span
-                    className="home-card__link"
-                    style={{
-                      cursor: "not-allowed",
-                      opacity: 0.5,
-                      pointerEvents: "none",
-                    }}
-                    aria-disabled="true"
-                  >
-                    {content.viewDetails}
-                    <ArrowRight size={14} />
-                  </span>
-                )}
+                <a
+  href={`${BASE}?page=museum-details&id=${museum.id}`}
+  className="home-card__link"
+>
+  {content.viewDetails}
+  <ArrowRight size={14} />
+</a>
               </article>
             ))}
           </div>

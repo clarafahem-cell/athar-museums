@@ -393,6 +393,7 @@ export default function BookingPage() {
   const [museums, setMuseums] = useState([]);
   const [museumsLoading, setMuseumsLoading] = useState(true);
   const [museumsError, setMuseumsError] = useState("");
+  const [museumOpeningHours, setMuseumOpeningHours] = useState("");
 
   const [availability, setAvailability] = useState(null);
   const [availabilityLoading, setAvailabilityLoading] =
@@ -419,6 +420,10 @@ export default function BookingPage() {
     ) ||
     museums.find((item) => item.name === museum) ||
     null;
+
+  const openingHoursMuseumName = (
+    selectedMuseum?.name || museum || "Grand Egyptian Museum"
+  ).replace(/^the\\s+/i, "");
 
   const museumLocked =
     Boolean(requestedMuseumId) &&
@@ -489,6 +494,43 @@ export default function BookingPage() {
       cancelled = true;
     };
   }, [requestedMuseumId, initialTypeId, language]);
+
+  useEffect(() => {
+    if (!requestedMuseumId) {
+      setMuseumOpeningHours("");
+      return;
+    }
+
+    let cancelled = false;
+
+    const fetchMuseumDetails = async () => {
+      setMuseumOpeningHours("");
+
+      try {
+        const response = await axiosClient.get(
+          `/api/museums/${requestedMuseumId}`
+        );
+
+        if (!cancelled) {
+          setMuseumOpeningHours(
+            typeof response.data?.openingHours === "string"
+              ? response.data.openingHours.trim()
+              : ""
+          );
+        }
+      } catch {
+        if (!cancelled) {
+          setMuseumOpeningHours("");
+        }
+      }
+    };
+
+    fetchMuseumDetails();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [requestedMuseumId]);
 
   const updateCurrentBooking = (updates) => {
     setBookingsByType((previous) => ({
@@ -1162,6 +1204,19 @@ export default function BookingPage() {
             <p className="booking-instructions__subtitle">
               {t.instructionsSubtitle}
             </p>
+
+            {requestedMuseumId && museumOpeningHours && (
+              <div className="booking-instructions__item">
+                <strong>
+                  Museum Opening Hours ({openingHoursMuseumName}):
+                </strong>
+                <div style={{ whiteSpace: "pre-line" }}>
+                  {museumOpeningHours}
+                    {"\n\nLast entry is 1 hour before galleries closing time."}
+
+                </div>
+              </div>
+            )}
 
             <div className="booking-instructions__item">
               <strong>{t.transferTitle}</strong>{" "}

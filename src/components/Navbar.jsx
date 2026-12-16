@@ -65,9 +65,9 @@ function Navbar({
     });
   };
 
-  const handleLeaveBooking = (event) => {
-    handleNavigation(event, `${BASE}?page=museums`, true);
-  };
+ const handleLeaveBooking = (event) => {
+  handleNavigation(event, `${BASE}?page=home`, true);
+};
 
   useEffect(() => {
     const onKey = (e) => {
@@ -101,7 +101,7 @@ function Navbar({
 
         <a
           className="navbar__back"
-          href={`${BASE}?page=museums`}
+          href={`${BASE}?page=home`}
           onClick={handleLeaveBooking}
         >
           <ArrowLeft size={18} strokeWidth={2.2} />
