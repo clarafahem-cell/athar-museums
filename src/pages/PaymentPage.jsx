@@ -147,11 +147,12 @@ function PaymentPage() {
             resending={resending}
           />
 
-          <TotalPaidCard
+                     <TotalPaidCard
             ticketPrice={booking.ticketType?.price ?? bookingData.ticketPrice ?? 0}
-serviceFee={bookingData.serviceFee ?? 0}
-total={booking.totalPrice ?? bookingData.total ?? 0}
-currency={booking.currency || bookingData.currency || "EGP"}
+            serviceFee={bookingData.serviceFee ?? 0}
+            total={booking.totalPrice ?? bookingData.total ?? 0}
+            currency={booking.currency || bookingData.currency || "EGP"}
+            typeId={bookingData.typeId}
           />
         </div>
       </main>

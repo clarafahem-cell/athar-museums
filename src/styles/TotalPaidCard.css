@@ -59,6 +59,7 @@
   border-bottom: 1px solid #e9e5d9;
 }
 
+/* ATHAR Mobile Application QR */
 .total-paid__qr {
   display: flex;
   flex-direction: column;
@@ -68,11 +69,13 @@
   margin: 12px 0;
 }
 
-.total-paid__qr svg {
+.total-paid__qr svg,
+.total-paid__qr img {
   display: block;
-  width: 88px;
-  height: 88px;
+  width: 105px;
+  height: 105px;
   padding: 5px;
+  object-fit: contain;
   background: white;
   border: 1px solid #e6e2d6;
   border-radius: 7px;
@@ -83,6 +86,23 @@
   font-size: 9px;
   letter-spacing: 1.5px;
   font-weight: 600;
+}
+
+.total-paid__qr h3 {
+  margin: 5px 0 0;
+  color: var(--color-navy);
+  font-family: "Lora", Georgia, serif;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.total-paid__qr p {
+  max-width: 240px;
+  margin: 0;
+  color: #77766f;
+  font-family: "Poppins", sans-serif;
+  font-size: 10px;
+  line-height: 1.6;
 }
 
 .total-paid__divider {
