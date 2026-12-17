@@ -175,13 +175,16 @@ function Navbar({
           {t("home")}
         </a>
 
-        <a
-          href={`${BASE}?page=museums`}
-          className={currentPage === "museums" ? "active" : ""}
-          onClick={handleLeaveBooking}
-        >
-          {t("museums")}
-        </a>
+        
+<a
+  href={`${BASE}?page=museums`}
+  className={currentPage === "museums" ? "active" : ""}
+  onClick={(event) =>
+    handleNavigation(event, `${BASE}?page=museums`, true)
+  }
+>
+  {t("museums")}
+</a>
 
         <a href="#about" onClick={closeMenu}>
           {t("about")}
